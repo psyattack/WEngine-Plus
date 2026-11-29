@@ -1,10 +1,7 @@
 # WEngine-Plus documentation
 
-This directory holds the detailed documentation. Each topic has one owner; update that file and link
-to it instead of copying its content elsewhere.
-
-This index is the only place where the document set is enumerated. Other files link here instead of
-keeping their own list.
+Detailed documentation, one owner per topic. Update the owning file and link to it instead of
+copying its content; this index is the only place where the document set is enumerated.
 
 ## Users
 
@@ -35,9 +32,6 @@ keeping their own list.
 
 - **One owner per topic.** Behavior belongs to `ARCHITECTURE.md`, the HTTP surface to `API.md`, user
   questions to `FAQ.md`, release mechanics to `RELEASING.md`.
-- **Link, do not copy.** When a detail is already documented in its owner file, reference it. This
-  keeps the READMEs and the docs from drifting.
 - **Keep all three languages in sync.** `README.md`, `README.ru.md` and `README.zh.md` are mirrors.
-  UI strings live in the `ui_wep_*` tables of `frontend/wengine-plus.js` for English, Russian and
-  Simplified Chinese.
+  UI strings live in the `ui_wep_*` tables of `frontend/wengine-plus.js`.
 - **Update this index** when a document is added, renamed or removed.
