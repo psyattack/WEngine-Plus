@@ -1,5 +1,40 @@
 # Changelog
 
+## [2.2.0](https://github.com/psyattack/WEngine-Plus/compare/v2.1.0...v2.2.0) - 2026-11-29
+
+Workshop items are now described by the listing Steam already returns, so browsing costs fewer requests
+and rate limits surface as a short notice instead of a half-filled panel. Extraction and deletion got
+clearer answers, and collection browsing was dropped.
+
+### Added
+- Extract checks the selection for a `.pkg` package before asking for a folder. Video, web and application wallpapers are explained with a single OK button, and a mixed selection continues with the scene wallpapers only.
+- A rate-limited details request shows a notice under the title and pauses further details requests for a minute; the wallpaper can still be downloaded and applied.
+- Download progress is shown on the wallpaper thumbnail with the same radial indicator Steam uses for its own downloads, so the card reflects the running task.
+
+### Changed
+- Workshop cards and the details panel read the author, tags, rating, size, short description and dates from Steam's listing itself. The shared-file page is requested only for installed wallpapers without a local record and for author pages, which means far fewer requests and fewer rate-limit errors.
+- A wallpaper is protected from deletion only while it is applied to a monitor. A wallpaper that is merely previewed is rolled back to the applied one and then deleted, and a multi-selection deletes the rest and reports the ones it kept.
+- The settings tab in the Workshop browser sidebar is now titled WEngine-Plus instead of Plugin Settings.
+- The READMEs, the FAQ, the API reference and the architecture guide were rewritten to be shorter, with each topic explained in one place.
+
+### Removed
+- Steam collections can no longer be opened in the Workshop browser, and the preset "Browse workshop" button in the details properties menu is gone with them. A browse request now targets the Workshop list or an author page.
+
+### Fixed
+- Cancelling a download removes the partial folder even while DepotDownloaderMod is still authenticating, instead of leaving it behind until the output stream closes.
+- The details panel no longer leaves the author row on "pending" when Steam rate-limits the request.
+
+<details><summary>Detailed Changelog</summary>
+
+### Added
+- **workshop:** use listing metadata and drop preset browsing (by @psyattack in 5c783d7)
+
+### Changed
+- trim documentation and rename the plugin settings tab (by @psyattack in bcdfe96)
+
+</details>
+
+
 ## [2.1.0](https://github.com/psyattack/WEngine-Plus/compare/v2.0.0...v2.1.0) - 2026-11-26
 
 **Upgrading from 2.0.0 or older:** download `WEngine-Plus-v2.1.0-Windows-x64.zip`, extract it and run `wengine-helper.exe` once. Those versions look for a standalone executable in the release and can no longer update themselves automatically; from this version on the in-app update works again.
