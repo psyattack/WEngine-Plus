@@ -9,10 +9,10 @@ use super::types::{WorkshopItem, WorkshopPage};
 static RE_QUERIES: Lazy<Regex> =
     Lazy::new(|| Regex::new(r#"(?s)queries"\s*:\s*"((?:\\.|[^"\\])*)""#).expect("queries regex"));
 static RE_AUTHOR_PREFIX: Lazy<Regex> =
-    Lazy::new(|| Regex::new(r"(?i)^\s*(?:by|collection\s+by)\s+").expect("author prefix regex"));
+    Lazy::new(|| Regex::new(r"(?i)^\s*by\s+").expect("author prefix regex"));
 static RE_AUTHOR_BY_LINK: Lazy<Regex> = Lazy::new(|| {
     Regex::new(
-        r#"<a href="(https://steamcommunity\.com/(?:id|profiles)/[^"]+/(?:myworkshopfiles|myworkshopcollections)/[^"]*)"[^>]*>By\s+([^<]+)</a>"#,
+        r#"<a href="(https://steamcommunity\.com/(?:id|profiles)/[^"]+/myworkshopfiles/[^"]*)"[^>]*>By\s+([^<]+)</a>"#,
     )
     .expect("author link regex")
 });
@@ -89,9 +89,6 @@ pub fn parse_browse(html: &str, _current_page: u32, token: u64) -> WorkshopPage 
     }
 
     for it in &mut items {
-        if it.preview.is_empty() {
-            it.is_collection = true;
-        }
         if it.previewsmall.is_empty() {
             it.previewsmall = it.preview.clone();
         }
@@ -137,6 +134,89 @@ pub fn parse_browse(html: &str, _current_page: u32, token: u64) -> WorkshopPage 
         token,
         isbackup: false,
         total_items,
+    }
+}
+
+/// Steam renders workshop sizes in decimal units with three decimals
+/// ("2.194 MB", "1.719 GB"); the browse listing reports the same size in bytes.
+fn format_file_size(bytes: u64) -> String {
+    const UNITS: [&str; 5] = ["B", "KB", "MB", "GB", "TB"];
+    let mut value = bytes as f64;
+    let mut unit = 0;
+    while value >= 1000.0 && unit + 1 < UNITS.len() {
+        value /= 1000.0;
+        unit += 1;
+    }
+    if unit == 0 {
+        format!("{bytes} B")
+    } else {
+        format!("{value:.3} {}", UNITS[unit])
+    }
+}
+
+/// `file_size` arrives as a number in the browse SSR data; older payloads may
+/// carry an already formatted string.
+fn listing_size_text(value: Option<&Value>) -> String {
+    match value {
+        Some(Value::Number(n)) => n
+            .as_u64()
+            .filter(|bytes| *bytes > 0)
+            .map(format_file_size)
+            .unwrap_or_default(),
+        Some(Value::String(s)) => {
+            let text = s.trim();
+            if text.is_empty() {
+                String::new()
+            } else if text.chars().all(|c| c.is_ascii_digit()) {
+                text.parse::<u64>()
+                    .map(format_file_size)
+                    .unwrap_or_else(|_| text.to_string())
+            } else {
+                text.to_string()
+            }
+        }
+        _ => String::new(),
+    }
+}
+
+/// Listing timestamps are Unix seconds (`time_created` / `time_updated`); the
+/// overlay parses numeric date strings, so keep them as seconds.
+fn listing_unix_text(value: Option<&Value>) -> String {
+    match value {
+        Some(Value::Number(n)) => n
+            .as_u64()
+            .filter(|seconds| *seconds > 0)
+            .map(|seconds| seconds.to_string())
+            .unwrap_or_default(),
+        Some(Value::String(s)) => {
+            let text = s.trim();
+            if text.is_empty() {
+                String::new()
+            } else if text.chars().all(|c| c.is_ascii_digit()) {
+                text.parse::<u64>()
+                    .ok()
+                    .filter(|seconds| *seconds > 0)
+                    .map(|seconds| seconds.to_string())
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            }
+        }
+        _ => String::new(),
+    }
+}
+
+/// Steam truncates `short_description` to 256 characters; mark the cut with an
+/// ellipsis so the UI shows that the full text lives on the details page.
+fn listing_description_text(value: Option<&Value>) -> String {
+    let text = value
+        .and_then(|v| v.as_str())
+        .unwrap_or("")
+        .to_string();
+    if text.chars().count() >= 256 && !text.ends_with('…') {
+        format!("{text}…")
+    } else {
+        text
     }
 }
 
@@ -361,8 +441,10 @@ fn parse_browse_ssr(html: &str) -> (Vec<WorkshopItem>, Option<(u32, u64)>) {
             let rating = (star_rating as f32) * 20.0;
             let votesup = i.get("total_votes").and_then(|v| v.as_u64()).unwrap_or(0);
             let hasrating = star_rating > 0 || votesup > 0;
-            let description = i.get("short_description").and_then(|v| v.as_str()).unwrap_or("").to_string();
-            let file_size = i.get("file_size").and_then(|v| v.as_str()).unwrap_or("").to_string();
+            let description = listing_description_text(i.get("short_description"));
+            let file_size = listing_size_text(i.get("file_size"));
+            let posted_date = listing_unix_text(i.get("time_created"));
+            let updated_date = listing_unix_text(i.get("time_updated"));
 
             Some(WorkshopItem {
                 workshopid: pubfileid,
@@ -379,7 +461,15 @@ fn parse_browse_ssr(html: &str) -> (Vec<WorkshopItem>, Option<(u32, u64)>) {
                 hasrating,
                 votesup,
                 description,
-                file_size,
+                file_size: file_size.clone(),
+                filesizelabel: file_size,
+                posted_date,
+                updated_date,
+                num_ratings: if votesup > 0 {
+                    votesup.to_string()
+                } else {
+                    String::new()
+                },
                 ..Default::default()
             })
         })
@@ -390,8 +480,7 @@ fn parse_browse_ssr(html: &str) -> (Vec<WorkshopItem>, Option<(u32, u64)>) {
 
 fn parse_browse_html(doc: &Html) -> Vec<WorkshopItem> {
     let container_sel = Selector::parse(
-        ".tmIrUKf-Mh8-, .sDK5fonBQMA-, .workshopItem, .workshopItemCollection, \
-         a.workshopItemCollection",
+        ".tmIrUKf-Mh8-, .sDK5fonBQMA-, .workshopItem",
     )
     .unwrap();
     let link_sel = Selector::parse(r#"a[href*="filedetails"]"#).unwrap();
@@ -400,7 +489,7 @@ fn parse_browse_html(doc: &Html) -> Vec<WorkshopItem> {
     let author_link_sel = Selector::parse(
         ".CmHGWYJjMk0- a, .workshopItemAuthorName a, \
          a.workshop_author_link, \
-         a[href*=\"/myworkshopfiles/\"], a[href*=\"/myworkshopcollections/\"], a[href*=\"/profiles/\"]",
+         a[href*=\"/myworkshopfiles/\"], a[href*=\"/profiles/\"]",
     )
     .unwrap();
     let author_text_sel = Selector::parse(".workshopItemAuthorName").unwrap();
@@ -911,6 +1000,48 @@ mod tests {
     fn unescapes_ssr_json_strings() {
         assert_eq!(unescape_json_string(r#"a\"b\\c\nd\u0041"#), "a\"b\\c\ndA");
         assert_eq!(unescape_json_string("plain"), "plain");
+    }
+
+    #[test]
+    fn marks_truncated_listing_description() {
+        let long = serde_json::json!("a".repeat(256));
+        let text = listing_description_text(Some(&long));
+        assert!(text.ends_with('…'));
+        assert_eq!(text.chars().count(), 257);
+
+        let short = serde_json::json!("Short");
+        assert_eq!(listing_description_text(Some(&short)), "Short");
+    }
+
+    #[test]
+    fn formats_listing_file_sizes_like_steam() {
+        assert_eq!(format_file_size(999), "999 B");
+        assert_eq!(format_file_size(1000), "1.000 KB");
+        assert_eq!(format_file_size(1_147_743), "1.148 MB");
+        assert_eq!(format_file_size(101_753_532), "101.754 MB");
+        assert_eq!(format_file_size(1_718_583_253), "1.719 GB");
+    }
+
+    #[test]
+    fn parses_listing_metadata_without_details_page() {
+        let ssr = r#"{"queries":[{"state":{"data":{"results":[{"publishedfileid":"42","title":"Test","preview_url":"https://img","creator":"76561198000000000","tags":[{"tag":"Video"},{"tag":"Anime"}],"star_rating":4,"total_votes":51,"short_description":"Short description","file_size":2194177,"time_created":1794379225,"time_updated":1795683337}],"total_pages":3,"total_count":120}}}]}"#;
+        let escaped = ssr.replace('\\', "\\\\").replace('"', "\\\"");
+        let html = format!("\"queryData\":\"{escaped}\"");
+
+        let (items, pagination) = parse_browse_ssr(&html);
+        assert_eq!(pagination, Some((3, 120)));
+        assert_eq!(items.len(), 1);
+        let item = &items[0];
+        assert_eq!(item.file_size, "2.194 MB");
+        assert_eq!(item.filesizelabel, "2.194 MB");
+        assert_eq!(item.description, "Short description");
+        assert_eq!(item.posted_date, "1794379225");
+        assert_eq!(item.updated_date, "1795683337");
+        assert_eq!(item.num_ratings, "51");
+        assert_eq!(item.tags, "Video,Anime");
+        assert_eq!(item.rating, 80.0);
+        assert_eq!(item.ratingrounded, 4);
+        assert!(item.hasrating);
     }
 }
 

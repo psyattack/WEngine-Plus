@@ -214,7 +214,6 @@ when a session exists.
 
 `url_builder::build_browse_url`:
 
-- `preset` turns a request into `sharedfiles/filedetails/?id=<id>` (used for collections).
 - `itemid` turns a request into an author page (`/profiles/<id>/myworkshopfiles/`, `/id/<name>/...`,
   or a full URL), with `numperpage=30`; otherwise the workshop browser is used with
   `appid=431960`, `section=readytouseitems`, `num_per_page=50`.
@@ -226,20 +225,37 @@ when a session exists.
 
 `parser::parse_browse` is layered:
 
-1. Steam's SSR `queries` JSON (complete items with tags and author data).
+1. Steam's SSR `queries` JSON (complete items with tags, author data, rating, short description,
+   byte size and creation/update timestamps).
 2. HTML tiles (`parse_browse_html`).
 3. A loose regular-expression fallback when the markup changed.
 4. Metadata merge from the HTML tiles into SSR items (author, avatar, preview, tags).
-5. Item normalization: type from tags, rating rounding to stars, `file` as
-   `workshop/<id>`, readable placeholders for empty titles, collection detection when there is no
-   preview.
+5. Item normalization: type from tags, rating rounding to stars, `file` as `workshop/<id>`,
+   readable placeholders for empty titles.
 6. Pagination: SSR data, then "Showing X–Y of Z", then paging controls, then `pagelink` /
    `page_current` cells; a full page without pagination data is treated as "many pages".
 
-Details requests use `parser::parse_item_details` with selector fallbacks (title, description,
-preview image, author block, rating). Results are merged with the in-memory workshop cache for
-missing fields (cleared once it grows past 1000 items) and persisted to `metadata.json` only when
-the wallpaper is installed on disk.
+The browse listing is the only source for workshop items. The SSR size is a byte count and is
+formatted like Steam (`2.194 MB`, decimal units, three decimals); `time_created` / `time_updated`
+are kept as Unix seconds so the overlay can sort by date. The description is Steam's
+`short_description`, which Steam truncates to 256 characters. The HTML and loose-regex fallbacks
+carry only tile data (title, preview, author), so fields that only the SSR payload provides stay
+empty when Steam changes the markup.
+
+`parser::parse_item_details` is used for installed wallpapers that have no record in
+`metadata.json` — installed outside WEngine+ or subscribed directly through Steam — and for items
+selected from an author-profile page, which has no SSR listing payload (only tiles and the hover
+snapshot). A listing tile without an author also triggers it, so the details panel does not stay on
+the engine's pending-author placeholder. A details request is merged with the in-memory workshop
+cache for missing fields (cleared once it grows past 1000 items) and persisted to `metadata.json`
+only when the wallpaper is installed on disk. A Steam `429` is always returned as `429`, even when a
+cached listing snapshot exists — hiding it was what made the overlay show a pending author with no
+explanation; the overlay then shows a compact notice under the details title (the wallpaper can still
+be downloaded and applied, only its metadata is unavailable) and backs off details requests for a
+minute. Other failures fall back to the persisted record and then to the listing snapshot.
+
+Steam collection browsing is not supported: the `preset` browse parameter and collection detection
+were removed, so a browse request always targets the workshop list or an author page.
 
 Browse results are cached for 300 seconds; when the map exceeds 60 pages, entries older than the TTL
 are dropped and the next page is prefetched in the background. The cache key is the normalized
@@ -292,9 +308,14 @@ DepotDownloaderMod.exe -app 431960 -pubfile <id> -verify-all
 Output is streamed with a 20-second connection window before the next credential is tried; progress
 comes from `NN%` matches and is reported as `TaskStatus` with a phase (`starting`, `running`,
 `completed`, `failed`, `cancelled`). Success is a zero exit code or any file in the target directory.
-Cancelling kills the child and removes the partial folder only when that call cancelled an active
-task, so cancelling a finished wallpaper cannot delete installed content. The overlay polls
-`/api/workshop/download/all` and marks a wallpaper installed when its task completes.
+The wait for output is capped at 500 ms, so a cancel is noticed even while DepotDownloaderMod is
+still authenticating; cancelling kills the child and removes the partial folder (with retries, after
+the child exits) only when that call cancelled an active task, so cancelling a finished wallpaper
+cannot delete installed content. The overlay polls `/api/workshop/download/all`, mirrors each task
+onto the matching listing card (the thumbnail renders the engine's radial progress from
+`status: "downloading"`, `downloadpercent` and `downloadlabel`), and switches the card to `installed`
+when the task completes. The listing record of a WEP-started download is written to `metadata.json`
+on completion, so no shared-file request is needed for it.
 
 `ExtractManager::start` locates a `.pkg` next to a caller-supplied file/directory or in the known
 wallpaper directories for a pubfile id, then runs:
@@ -303,9 +324,12 @@ wallpaper directories for a pubfile id, then runs:
 RePKG.exe extract -c -n -o <output> <package.pkg>
 ```
 
-The output defaults to the wallpaper folder; a caller-chosen folder becomes
-`<output>\<pubfileid>`. Files appearing in the output directory count as success even if RePKG exits
-non-zero, because RePKG reports warnings on partially recoverable packages.
+The same lookup is exposed through `/api/workshop/extract/check`, which the overlay calls before it
+asks for a destination folder: a video, web or application wallpaper has no `.pkg`, so the user gets
+a single-OK notice instead of a folder picker followed by a failed task. The output defaults to the
+wallpaper folder; a caller-chosen folder becomes `<output>\<pubfileid>`. Files appearing in the
+output directory count as success even if RePKG exits non-zero, because RePKG reports warnings on
+partially recoverable packages.
 
 ## Plugins and the .NET runtime
 
@@ -461,8 +485,8 @@ set, the heartbeat interval and the update state.
 | Service | `ping`, `waitForPing`, `ensureRunning`, `startHeartbeat`, `shutdown`, `restart` |
 | Accounts | `getAccounts`, `selectAccount`, `addAccount`, `removeAccount`, `startAccountQr`, `pollAccountQr`, `cancelAccountQr` |
 | Steam auth | `getAuthStatus`, `loginWithCookie`, `loginSystemAccount` |
-| Workshop | `browse`, `getItemDetails`, `downloadItem`, `cancelDownload`, `getDownloadsAll`, `getExtractStatus`, `extractItem`, `pickFolder`, `deleteWallpaper` |
-| Metadata | `getAllMetadata`, `saveMetadata`, `deleteMetadata` |
+| Workshop | `browse`, `getItemDetails`, `downloadItem`, `cancelDownload`, `getDownloadsAll`, `getExtractStatus`, `checkExtractable`, `extractItem`, `pickFolder`, `deleteWallpaper` |
+| Metadata | `getAllMetadata`, `saveMetadata`, `saveAllMetadata`, `deleteMetadata` |
 | Plugins | `getPluginStatus`, `ensurePlugins`, `getDotnetStatus`, `ensureDotnet` |
 | Updates | `checkUpdate`, `getUpdateStatus`, `startUpdateDownload`, `applyUpdate` |
 
@@ -476,20 +500,41 @@ The endpoint each method calls is listed in [API.md](API.md#overlay-bridge-summa
 - **Three-state filter chips.** Category, type, age, resolution, asset type, asset genre, script type,
   miscellaneous and genre tags cycle off → include → exclude; the chip label is translated but the
   value sent to Steam stays the English tag.
-- **Installed details and offline metadata.** Size, posted/updated dates, rating, author and tags
-  come from `metadata.json` when Steam is unreachable; selection enrichment fetches missing metadata
-  in the background.
+- **Consistent tag and type translation.** Filter chips, the details panel and metadata-provided
+  tags all resolve through `getTagLabel`, and the type label through `getDisplayType`, so a tag or
+  type renders identically in every surface. The Steam queries still use the English values.
+- **Installed details and offline metadata.** Workshop items are described entirely by the browse
+  listing; author-profile pages carry no listing metadata, so the first selection there fetches the
+  shared-file page once to fill the details panel. Installed wallpapers use `metadata.json`, and only
+  a missing record triggers the background details request. Engine updates are de-duplicated by file
+  or workshop id, and existing date strings are migrated to Unix seconds when metadata is loaded.
+- **Download progress on the card.** The polling loop mirrors daemon tasks onto the listing items,
+  so the thumbnail shows the engine's own radial progress and the installed state without a
+  separate details request. A completed task is sticky until a new download starts, and the card
+  renderer asks the controller for the download state first, so stale engine folder rescans cannot
+  put the card back into "downloading".
 - **Steam session and download accounts.** The login modal and the account card are in the browse
   toolbar; sessions survive restarts through `steam_session.json`.
 - **Download, extract, delete.** Per-item and multi-selection actions, progress toasts, an
-  unpacking queue, and active-wallpaper protection: a wallpaper currently applied to the desktop
-  cannot be deleted until another one is applied.
+  unpacking queue, and active-wallpaper protection. A click previews the wallpaper on the desktop and
+  cancels cleanly when the window is closed without OK, so the live config is not the committed
+  state. The controller captures the committed desktop selection from the config the engine reports
+  when the browser opens and after an explicit commit (OK, history apply, monitor copy/swap, profile
+  load); the delete guard reads only that snapshot, never playlist members or the screensaver config.
+  Deleting a previewed wallpaper rolls the preview back to the committed wallpaper first so the
+  engine releases the files.
+  Multi-selection skips the committed wallpapers, deletes the rest and then shows the same
+  single-OK notice for the wallpapers it kept.
+  Extract asks the daemon whether the wallpaper has a `.pkg` first and shows a single-OK notice for
+  videos and other non-scene wallpapers.
 - **Plugin and .NET bootstrap.** Progress rows in the toolbar while the plugins and the runtime are
   downloaded; download/extract buttons are disabled until the plugins are ready.
 - **Update widget.** The version chip in the title bar runs checks and downloads, and applies an
   update through the daemon.
-- **Service banner.** On startup the overlay reports whether the helper is reachable and whether
-  Steam login succeeded.
+- **Service banner.** On startup the overlay reports only whether the helper daemon is reachable;
+  Steam login has its own session card and is not part of the daemon status. Download, extract and
+  delete actions stay disabled until the daemon answers, and reachability is refreshed together with
+  the download polling.
 
 ### Localization
 
@@ -502,7 +547,7 @@ The patched `localeLoader` merges, lowest precedence first:
 
 Because WEP keys are namespaced `ui_wep_`, the engine dictionary can never overwrite them; a language
 without a WEP table simply shows English for WEP strings while keeping its own translations. There
-are three complete tables with 187 keys each: `en-us`, `ru-ru`, `zh-chs` (Simplified Chinese).
+are three complete tables with 190 keys each: `en-us`, `ru-ru`, `zh-chs` (Simplified Chinese).
 Traditional Chinese (`zh-cht`) is a Wallpaper Engine language but has no WEP table yet and therefore
 falls back to English.
 

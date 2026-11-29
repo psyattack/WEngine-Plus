@@ -25,6 +25,91 @@ pub struct ExtractManager {
     tasks: Arc<Mutex<HashMap<String, ExtractStatus>>>,
 }
 
+/// Package file and the folder it belongs to.
+pub struct PackageLocation {
+    pub pkg_file: PathBuf,
+    pub source_folder: PathBuf,
+}
+
+fn find_pkg_in_dir(dir: &Path) -> Option<PathBuf> {
+    let entries = std::fs::read_dir(dir).ok()?;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_file() {
+            if let Some(ext) = path.extension().and_then(|s| s.to_str()) {
+                if ext.eq_ignore_ascii_case("pkg") {
+                    return Some(path);
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Locate the `.pkg` package of a wallpaper without starting an extraction.
+///
+/// Only scene wallpapers ship a `.pkg`; videos, web wallpapers and applications
+/// have nothing the extractor can open, so callers use `None` to tell the user
+/// up front instead of starting a failing task.
+pub fn resolve_package(
+    we_dir: &Path,
+    pubfileid: &str,
+    file_path: Option<&Path>,
+) -> Option<PackageLocation> {
+    if let Some(fp) = file_path {
+        let full_p = if fp.is_absolute() {
+            fp.to_path_buf()
+        } else {
+            we_dir.join(fp)
+        };
+        if full_p.is_file() {
+            if full_p
+                .extension()
+                .and_then(|s| s.to_str())
+                .is_some_and(|ext| ext.eq_ignore_ascii_case("pkg"))
+            {
+                let source_folder = full_p.parent()?.to_path_buf();
+                return Some(PackageLocation {
+                    pkg_file: full_p,
+                    source_folder,
+                });
+            }
+            if let Some(parent) = full_p.parent() {
+                if let Some(pkg_file) = find_pkg_in_dir(parent) {
+                    return Some(PackageLocation {
+                        pkg_file,
+                        source_folder: parent.to_path_buf(),
+                    });
+                }
+            }
+        } else if full_p.is_dir() {
+            if let Some(pkg_file) = find_pkg_in_dir(&full_p) {
+                return Some(PackageLocation {
+                    pkg_file,
+                    source_folder: full_p,
+                });
+            }
+        }
+    }
+
+    let pubfileid = pubfileid.trim();
+    if pubfileid.is_empty() {
+        return None;
+    }
+    for candidate in crate::api_security::wallpaper_dirs(we_dir, pubfileid) {
+        if !candidate.exists() {
+            continue;
+        }
+        if let Some(pkg_file) = find_pkg_in_dir(&candidate) {
+            return Some(PackageLocation {
+                pkg_file,
+                source_folder: candidate,
+            });
+        }
+    }
+    None
+}
+
 impl ExtractManager {
     pub fn new() -> Self {
         Self {
@@ -77,69 +162,14 @@ impl ExtractManager {
             anyhow::bail!("RePKG.exe not found");
         }
 
-        let find_pkg_in_dir = |dir: &Path| -> Option<PathBuf> {
-            if let Ok(entries) = std::fs::read_dir(dir) {
-                for entry in entries.flatten() {
-                    let p = entry.path();
-                    if p.is_file() {
-                        if let Some(ext) = p.extension().and_then(|s| s.to_str()) {
-                            if ext.eq_ignore_ascii_case("pkg") {
-                                return Some(p);
-                            }
-                        }
-                    }
-                }
-            }
-            None
-        };
-
-        let mut pkg_file: Option<PathBuf> = None;
-        let mut source_folder: Option<PathBuf> = None;
-
-        if let Some(ref fp) = file_path {
-            let full_p = if fp.is_absolute() {
-                fp.clone()
-            } else {
-                we_dir.join(fp)
-            };
-            if full_p.is_file() {
-                if let Some(ext) = full_p.extension().and_then(|s| s.to_str()) {
-                    if ext.eq_ignore_ascii_case("pkg") {
-                        pkg_file = Some(full_p.clone());
-                        source_folder = full_p.parent().map(|p| p.to_path_buf());
-                    }
-                }
-                if pkg_file.is_none() {
-                    if let Some(parent) = full_p.parent() {
-                        if let Some(pkg) = find_pkg_in_dir(parent) {
-                            pkg_file = Some(pkg);
-                            source_folder = Some(parent.to_path_buf());
-                        }
-                    }
-                }
-            } else if full_p.is_dir() {
-                if let Some(pkg) = find_pkg_in_dir(&full_p) {
-                    pkg_file = Some(pkg);
-                    source_folder = Some(full_p);
-                }
-            }
-        }
-
-        if pkg_file.is_none() && !pubfileid.is_empty() {
-            let candidates = crate::api_security::wallpaper_dirs(&we_dir, &pubfileid);
-            for cand in &candidates {
-                if cand.exists() {
-                    if let Some(pkg) = find_pkg_in_dir(cand) {
-                        pkg_file = Some(pkg);
-                        source_folder = Some(cand.clone());
-                        break;
-                    }
-                }
-            }
-        }
-
-        let Some(pkg_file) = pkg_file else {
-            anyhow::bail!("No .pkg package found in this wallpaper (only scene wallpapers with .pkg can be unpacked)");
+        let Some(PackageLocation {
+            pkg_file,
+            source_folder,
+        }) = resolve_package(&we_dir, &pubfileid, file_path.as_deref())
+        else {
+            anyhow::bail!(
+                "No .pkg package found in this wallpaper (only scene wallpapers with .pkg can be unpacked)"
+            );
         };
 
         let subfolder_name = if !pubfileid.trim().is_empty() {
@@ -164,10 +194,10 @@ impl ExtractManager {
                 let _ = std::fs::create_dir_all(&target);
                 target
             } else {
-                source_folder.unwrap_or_else(|| pkg_file.parent().unwrap().to_path_buf())
+                source_folder
             }
         } else {
-            source_folder.unwrap_or_else(|| pkg_file.parent().unwrap().to_path_buf())
+            source_folder
         };
 
         let initial_status = ExtractStatus {
@@ -292,4 +322,77 @@ fn dir_has_extracted_files(dir: &Path) -> bool {
         }
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct TempTree {
+        root: PathBuf,
+    }
+
+    impl TempTree {
+        fn new(tag: &str) -> Self {
+            use std::sync::atomic::{AtomicU32, Ordering};
+            static SERIAL: AtomicU32 = AtomicU32::new(0);
+            let root = std::env::temp_dir().join(format!(
+                "wep-extract-{tag}-{}-{}",
+                std::process::id(),
+                SERIAL.fetch_add(1, Ordering::Relaxed)
+            ));
+            let _ = std::fs::remove_dir_all(&root);
+            std::fs::create_dir_all(&root).expect("temp tree");
+            Self { root }
+        }
+    }
+
+    impl Drop for TempTree {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.root);
+        }
+    }
+
+    #[test]
+    fn finds_a_pkg_next_to_a_project_file() {
+        let tree = TempTree::new("next-to-project");
+        let project = tree.root.join("projects").join("myprojects").join("1");
+        std::fs::create_dir_all(&project).unwrap();
+        std::fs::write(project.join("project.json"), "{}").unwrap();
+        std::fs::write(project.join("scene.pkg"), b"pkg").unwrap();
+
+        let located = resolve_package(&tree.root, "", Some(&project.join("project.json")))
+            .expect("package must be found");
+        assert_eq!(located.pkg_file, project.join("scene.pkg"));
+        assert_eq!(located.source_folder, project);
+    }
+
+    #[test]
+    fn finds_a_pkg_by_workshop_id() {
+        let tree = TempTree::new("by-id");
+        let wallpaper = tree
+            .root
+            .join("workshop")
+            .join("content")
+            .join("431960")
+            .join("1234567890");
+        std::fs::create_dir_all(&wallpaper).unwrap();
+        std::fs::write(wallpaper.join("scene.pkg"), b"pkg").unwrap();
+
+        let located =
+            resolve_package(&tree.root, "1234567890", None).expect("package must be found");
+        assert_eq!(located.pkg_file, wallpaper.join("scene.pkg"));
+    }
+
+    #[test]
+    fn reports_wallpapers_without_a_pkg() {
+        let tree = TempTree::new("no-pkg");
+        let wallpaper = tree.root.join("projects").join("myprojects").join("2");
+        std::fs::create_dir_all(&wallpaper).unwrap();
+        std::fs::write(wallpaper.join("project.json"), "{}").unwrap();
+        std::fs::write(wallpaper.join("video.mp4"), b"mp4").unwrap();
+
+        assert!(resolve_package(&tree.root, "2", None).is_none());
+        assert!(resolve_package(&tree.root, "", Some(&wallpaper)).is_none());
+    }
 }

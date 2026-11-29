@@ -16,6 +16,7 @@ pub fn pick_folder(title: &str) -> Option<PathBuf> {
         SHBrowseForFolderW, SHGetPathFromIDListW, BIF_NEWDIALOGSTYLE, BIF_RETURNONLYFSDIRS,
         BROWSEINFOW,
     };
+    use windows_sys::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
 
     let title_wide: Vec<u16> = std::ffi::OsStr::new(title)
         .encode_wide()
@@ -31,6 +32,10 @@ pub fn pick_folder(title: &str) -> Option<PathBuf> {
         let mut browse: BROWSEINFOW = std::mem::zeroed();
         browse.pszDisplayName = display_name.as_mut_ptr();
         browse.lpszTitle = title_wide.as_ptr();
+        // Own the dialog to the window the user is looking at. Without an owner
+        // the daemon's dialog can open behind the Wallpaper Engine window, which
+        // makes the Extract button look like it does nothing.
+        browse.hwndOwner = GetForegroundWindow();
         browse.ulFlags = BIF_RETURNONLYFSDIRS | BIF_NEWDIALOGSTYLE;
 
         let pidl = SHBrowseForFolderW(&browse);

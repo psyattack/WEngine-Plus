@@ -39,8 +39,6 @@ pub struct WorkshopItem {
     #[serde(default)]
     pub votesup: u64,
     #[serde(default)]
-    pub is_collection: bool,
-    #[serde(default)]
     pub approved: bool,
     #[serde(default)]
     pub portrait: bool,
@@ -88,8 +86,6 @@ pub struct BrowseQuery {
     pub incompatible: Option<bool>,
     #[serde(default)]
     pub itemid: Option<String>,
-    #[serde(default)]
-    pub preset: Option<String>,
     #[serde(default)]
     pub token: u64,
     #[serde(default = "default_num_per_page")]

@@ -6,14 +6,6 @@ const STEAM_APP_ID: &str = "431960";
 const BASE_URL: &str = "https://steamcommunity.com/workshop/browse/";
 
 pub fn build_browse_url(query: &BrowseQuery) -> String {
-    // If preset / collection is queried directly
-    if let Some(ref pid) = query.preset {
-        let trimmed = pid.trim();
-        if !trimmed.is_empty() {
-            return format!("https://steamcommunity.com/sharedfiles/filedetails/?id={trimmed}");
-        }
-    }
-
     // Determine base URL: community workshop browse or author workshop items
     let (base_url, is_author) = if let Some(ref sid) = query.itemid {
         let trimmed = sid.trim();
@@ -176,7 +168,6 @@ mod tests {
             required_flags: None,
             incompatible: None,
             itemid: None,
-            preset: None,
             token: 0,
             num_per_page: 50,
             numperpage: None,
@@ -237,15 +228,5 @@ mod tests {
         ));
         assert!(url.contains("numperpage=30"), "{url}");
         assert!(!url.contains("section="), "{url}");
-    }
-
-    #[test]
-    fn preset_returns_filedetails() {
-        let mut query = base_query();
-        query.preset = Some("123456789".to_string());
-        assert_eq!(
-            build_browse_url(&query),
-            "https://steamcommunity.com/sharedfiles/filedetails/?id=123456789"
-        );
     }
 }

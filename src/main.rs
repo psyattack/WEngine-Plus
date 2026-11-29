@@ -288,6 +288,7 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/workshop/download/status", get(handle_workshop_download_status))
         .route("/api/workshop/download/cancel", post(handle_workshop_download_cancel))
         .route("/api/workshop/extract", post(handle_workshop_extract))
+        .route("/api/workshop/extract/check", post(handle_workshop_extract_check))
         .route("/api/workshop/extract/status", get(handle_workshop_extract_status))
         .route("/api/workshop/delete", post(handle_workshop_delete))
         .layer(middleware::from_fn(api_security::guard_request))
@@ -648,7 +649,7 @@ fn make_browse_cache_key(query: &BrowseQuery) -> String {
         50
     };
     format!(
-        "p={}&n={}&s={}&t={}&rt={}&et={}&id={}&pr={}&inc={}&rf={}",
+        "p={}&n={}&s={}&t={}&rt={}&et={}&id={}&inc={}&rf={}",
         query.page.max(1),
         per_page,
         query.sort.trim(),
@@ -656,7 +657,6 @@ fn make_browse_cache_key(query: &BrowseQuery) -> String {
         query.required_tags.as_deref().unwrap_or(""),
         query.excluded_tags.as_deref().unwrap_or(""),
         query.itemid.as_deref().unwrap_or(""),
-        query.preset.as_deref().unwrap_or(""),
         query.incompatible.unwrap_or(false),
         query.required_flags.as_deref().unwrap_or("")
     )
@@ -885,24 +885,44 @@ async fn handle_workshop_item(
             (StatusCode::OK, Json(serde_json::to_value(item).unwrap_or_default()))
         }
         Err(e) => {
-            // 1. Fallback to in-memory workshop_cache
-            {
-                let wcache = state.workshop_cache.read().await;
-                if let Some(cached) = wcache.get(clean_id) {
-                    return (StatusCode::OK, Json(serde_json::to_value(cached).unwrap_or_default()));
-                }
+            let error = e.to_string();
+            // A rate-limited details request must stay visible: serving the
+            // sparse listing snapshot here would hide the 429 from the overlay
+            // and leave the details panel without any explanation.
+            if is_rate_limited_error(&error) {
+                log_warn!("item details rate limited for {clean_id}: {e}");
+                return (
+                    StatusCode::TOO_MANY_REQUESTS,
+                    Json(serde_json::json!({ "error": error })),
+                );
             }
-            // 2. Fallback to disk metadata
+            // 1. Fallback to the persisted record; metadata.json is complete.
             if let Some(cached) = state.metadata.get_item(clean_id) {
                 return (StatusCode::OK, Json(cached));
+            }
+            // 2. Fallback to the in-memory listing snapshot for offline tolerance.
+            let cached = state.workshop_cache.read().await.get(clean_id).cloned();
+            if let Some(cached) = cached {
+                log_warn!("item details error for {clean_id}, serving cached listing: {e}");
+                return (
+                    StatusCode::OK,
+                    Json(serde_json::to_value(cached).unwrap_or_default()),
+                );
             }
             log_warn!("item details error for {clean_id}: {e}");
             (
                 StatusCode::INTERNAL_SERVER_ERROR,
-                Json(serde_json::json!({ "error": e.to_string() })),
+                Json(serde_json::json!({ "error": error })),
             )
         }
     }
+}
+
+fn is_rate_limited_error(error: &str) -> bool {
+    let lower = error.to_ascii_lowercase();
+    lower.contains("http 429")
+        || lower.contains("status 429")
+        || lower.contains("too many requests")
 }
 
 #[derive(Deserialize)]
@@ -985,6 +1005,21 @@ struct ExtractReq {
     output_dir: Option<String>,
 }
 
+/// Resolve the workshop id of a request from either the explicit `pubfileid`
+/// or the numeric folder inside a wallpaper path.
+fn resolve_request_pubfileid(pubfileid: Option<&str>, file: Option<&str>) -> String {
+    let direct = pubfileid
+        .and_then(api_security::sanitize_pubfileid)
+        .unwrap_or_default();
+    if !direct.is_empty() {
+        return direct;
+    }
+    file.and_then(|raw| WALLPAPER_PATH_ID_RE.captures(raw))
+        .and_then(|caps| caps.get(1))
+        .and_then(|m| api_security::sanitize_pubfileid(m.as_str()))
+        .unwrap_or_default()
+}
+
 async fn handle_workshop_extract(
     State(state): State<AppState>,
     Json(req): Json<ExtractReq>,
@@ -1000,20 +1035,7 @@ async fn handle_workshop_extract(
         }
     };
 
-    let mut target_pid = req
-        .pubfileid
-        .as_deref()
-        .and_then(api_security::sanitize_pubfileid)
-        .unwrap_or_default();
-    if target_pid.is_empty() {
-        if let Some(ref f) = req.file {
-            if let Some(caps) = WALLPAPER_PATH_ID_RE.captures(f) {
-                if let Some(m) = caps.get(1) {
-                    target_pid = api_security::sanitize_pubfileid(m.as_str()).unwrap_or_default();
-                }
-            }
-        }
-    }
+    let target_pid = resolve_request_pubfileid(req.pubfileid.as_deref(), req.file.as_deref());
 
     // Only archives/directories from the Wallpaper Engine installation may be
     // handed to the extractor; the output folder stays user-controlled.
@@ -1042,6 +1064,34 @@ async fn handle_workshop_extract(
         Ok(_) => Json(serde_json::json!({ "ok": true, "pubfileid": target_pid })),
         Err(e) => Json(serde_json::json!({ "ok": false, "error": e.to_string() })),
     }
+}
+
+/// Answer whether the wallpaper has a `.pkg` the extractor can open, before the
+/// overlay asks for a destination folder. The extraction itself validates the
+/// same package again; this only lets the UI explain a non-scene wallpaper.
+async fn handle_workshop_extract_check(
+    State(state): State<AppState>,
+    Json(req): Json<ExtractReq>,
+) -> Json<serde_json::Value> {
+    let target_pid = resolve_request_pubfileid(req.pubfileid.as_deref(), req.file.as_deref());
+    let file_path = req.file.as_deref().and_then(|raw| {
+        api_security::resolve_readable_target(&state.we_dir, std::path::Path::new(raw))
+    });
+    if req.file.is_some() && file_path.is_none() && target_pid.is_empty() {
+        return Json(serde_json::json!({
+            "ok": true,
+            "extractable": false,
+            "pubfileid": target_pid,
+        }));
+    }
+    let extractable =
+        services::extract::resolve_package(&state.we_dir, &target_pid, file_path.as_deref())
+            .is_some();
+    Json(serde_json::json!({
+        "ok": true,
+        "extractable": extractable,
+        "pubfileid": target_pid,
+    }))
 }
 
 async fn handle_workshop_extract_status(
@@ -1130,21 +1180,7 @@ async fn handle_workshop_delete(
 ) -> Json<serde_json::Value> {
     let mut deleted = false;
     let mut file_resolved = false;
-    let mut target_pid = req
-        .pubfileid
-        .as_deref()
-        .and_then(api_security::sanitize_pubfileid)
-        .unwrap_or_default();
-
-    if target_pid.is_empty() {
-        if let Some(ref f) = req.file {
-            if let Some(caps) = WALLPAPER_PATH_ID_RE.captures(f) {
-                if let Some(m) = caps.get(1) {
-                    target_pid = api_security::sanitize_pubfileid(m.as_str()).unwrap_or_default();
-                }
-            }
-        }
-    }
+    let target_pid = resolve_request_pubfileid(req.pubfileid.as_deref(), req.file.as_deref());
 
     if let Some(ref file_path) = req.file {
         if let Some(d) = api_security::resolve_wallpaper_target(
@@ -1247,6 +1283,34 @@ async fn handle_dialog_folder() -> Json<serde_json::Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn classifies_rate_limit_errors() {
+        assert!(is_rate_limited_error(
+            "Steam returned HTTP 429 for https://steamcommunity.com/sharedfiles/filedetails/?id=1"
+        ));
+        assert!(is_rate_limited_error("Too Many Requests"));
+        assert!(!is_rate_limited_error(
+            "Steam returned HTTP 500 for https://steamcommunity.com/workshop/browse/?id=431960"
+        ));
+        assert!(!is_rate_limited_error(
+            "error decoding response body for id=4291234567"
+        ));
+    }
+
+    #[test]
+    fn resolves_the_pubfileid_of_a_request() {
+        assert_eq!(resolve_request_pubfileid(Some("1234567890"), None), "1234567890");
+        assert_eq!(
+            resolve_request_pubfileid(None, Some(r"C:\WE\projects\myprojects\45\project.json")),
+            "45"
+        );
+        assert_eq!(
+            resolve_request_pubfileid(Some("../bad"), Some("workshop/77/scene.pkg")),
+            "77"
+        );
+        assert_eq!(resolve_request_pubfileid(None, Some("C:/elsewhere/project.json")), "");
+    }
 
     #[test]
     fn mock_update_archive_matches_its_digest() {

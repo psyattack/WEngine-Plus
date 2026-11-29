@@ -144,12 +144,13 @@ The mock routes exist for local end-to-end testing and are guarded like every ot
 | Method | Path | Body / query | Response |
 |---|---|---|---|
 | `GET` | `/api/workshop/browse` | `BrowseQuery` | `WorkshopPage`; `500` with an empty backup page on failure |
-| `GET` | `/api/workshop/item` | `id=<pubfile id>` | `WorkshopItem`; `400` without an id; `500` when nothing is cached |
+| `GET` | `/api/workshop/item` | `id=<pubfile id>` | `WorkshopItem`; `400` without an id; `429` whenever Steam rate-limits the request; `500` on other failures with nothing cached |
 | `POST` | `/api/workshop/download` | `{ "pubfileid": "…" }` | `{ "ok": true, "pubfileid": "…" }` or `{ "ok": false, "error": … }` |
 | `GET` | `/api/workshop/download/all` | — | Map of pubfile id → `TaskStatus` |
 | `GET` | `/api/workshop/download/status` | `pubfileid=<id>` | `TaskStatus` or `null` |
 | `POST` | `/api/workshop/download/cancel` | `{ "pubfileid": "…" }` | `{ "ok": true\|false, "pubfileid": "…" }` |
 | `POST` | `/api/workshop/extract` | `{ "pubfileid": "…"?, "file": "…"?, "output_dir": "…"? }` | `{ "ok": true, "pubfileid": "…" }` or `{ "ok": false, "error": … }` |
+| `POST` | `/api/workshop/extract/check` | `{ "pubfileid": "…"?, "file": "…"? }` | `{ "ok": true, "extractable": true\|false, "pubfileid": "…" }` |
 | `GET` | `/api/workshop/extract/status` | `pubfileid=<id>` | `ExtractStatus` or `null` |
 | `POST` | `/api/workshop/delete` | `{ "pubfileid": "…"?, "file": "…"? }` | `{ "ok": true, "deleted": true\|false, "pubfileid": "…" }` or `{ "ok": false, "error": … }` |
 
@@ -165,14 +166,15 @@ The mock routes exist for local end-to-end testing and are guarded like every ot
 | `required_flags` | string | — | Comma-separated Steam flags (`incompatible`, …) |
 | `incompatible` | boolean | `false` | Adds `requiredflags[]=incompatible` |
 | `itemid` | string | — | Author id, vanity name, profile path or full author URL |
-| `preset` | string | — | Collection/shared-file id; the Steam URL becomes the shared-file details page |
 | `token` | integer | `0` | Opaque pagination token echoed back |
 | `num_per_page` / `numperpage` | integer | `50` (`30` for authors) | Page size |
 
 Downloads are per wallpaper and run as child processes; the routes return as soon as the task is
 registered, and progress is polled from `/api/workshop/download/all`. Extraction resolves the package
 from the wallpaper directory or from the supplied `file`, and writes into the wallpaper directory or
-`<output_dir>\<pubfileid>`.
+`<output_dir>\<pubfileid>`. `/api/workshop/extract/check` runs the same package lookup without
+starting a task, so the overlay can tell the user that only scene wallpapers (`.pkg`) can be
+unpacked before it asks for a destination folder.
 
 Deletion accepts a wallpaper path (`file`), a pubfile id, or both. A path is accepted only when it is
 a direct child of one of the known wallpaper roots and looks like a wallpaper (a `project.json` or
@@ -303,14 +305,25 @@ A Steam failure produces HTTP `500` with a page-shaped body so the overlay can r
 | `status` | string | `downloadable` for workshop items |
 | `file` | string | `workshop/<id>` |
 | `author`, `authorsteamid`, `author_url`, `author_avatar` | string | Author fields, possibly empty |
-| `description` | string | Details page only |
-| `file_size`, `filesizelabel` | string | Human-readable size |
+| `description` | string | Steam's `short_description` from the listing, truncated to 256 characters and marked with an ellipsis; the details fallback (installed wallpapers or author-profile items) fills it in full |
+| `file_size`, `filesizelabel` | string | Human-readable size formatted from the listing byte count (`2.194 MB`) |
 | `rating`, `ratingrounded`, `hasrating` | number/bool | Rating is 0–100; stars are 1–5 |
 | `votesup` | integer | Upvotes |
-| `is_collection`, `approved`, `portrait` | bool | Derived flags |
-| `posted_date`, `updated_date` | string | Steam date strings |
-| `rating_star_file`, `num_ratings` | string | Steam sprite file / rating count text |
+| `approved`, `portrait` | bool | Derived from the listing tags |
+| `posted_date`, `updated_date` | string | Unix seconds from the listing (`time_created` / `time_updated`); the details fallback fills Steam-formatted date strings |
+| `rating_star_file` | string | Steam sprite file, filled only by the details fallback |
+| `num_ratings` | string | Rating count text; mirrors `votesup` for listing items |
 | `installed_ts` | integer | Local install timestamp (metadata only) |
+
+Browse results are built from Steam's listing. Author-profile pages carry no listing metadata
+(only tiles and the hover snapshot), so `/api/workshop/item` is also used once when such an item is
+selected; installed wallpapers without a `metadata.json` record, and workshop tiles whose author did
+not come through, use the same endpoint. The shared-file page is never requested for regular
+workshop listing items that already carry every listing field. A rate-limited request stays `429`
+even when a cached listing snapshot exists, so the overlay can show a small notice under the details
+title (downloading and applying still work; only the metadata is unavailable) and suppress further
+details requests for 60 seconds; non-rate-limit failures fall back to the persisted metadata record
+and then to the listing snapshot.
 
 ### WorkshopPage
 
@@ -365,12 +378,12 @@ The overlay wraps these routes. See `frontend/wengine-plus.js` for the exact sig
 | `startAccountQr`, `pollAccountQr`, `cancelAccountQr` | `/api/accounts/qr/*` |
 | `getPluginStatus`, `ensurePlugins` | `/api/plugins/*` |
 | `getDotnetStatus`, `ensureDotnet` | `/api/dotnet/*` |
-| `getAllMetadata`, `saveMetadata`, `deleteMetadata` | `/api/metadata/*` |
+| `getAllMetadata`, `saveMetadata`, `saveAllMetadata`, `deleteMetadata` | `/api/metadata/*` |
 | `checkUpdate`, `getUpdateStatus`, `startUpdateDownload`, `applyUpdate` | `/api/update/*` |
 | `browse` | `GET /api/workshop/browse` |
 | `getItemDetails` | `GET /api/workshop/item` |
 | `downloadItem`, `cancelDownload`, `getDownloadsAll` | `/api/workshop/download*` |
-| `extractItem`, `getExtractStatus`, `pickFolder` | `/api/workshop/extract*`, `/api/dialog/folder` |
+| `checkExtractable`, `extractItem`, `getExtractStatus`, `pickFolder` | `/api/workshop/extract*`, `/api/dialog/folder` |
 | `deleteWallpaper` | `POST /api/workshop/delete` |
 
 `POST /api/auth/logout` is called directly by the overlay's logout handler, outside the bridge.

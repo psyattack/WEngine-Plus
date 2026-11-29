@@ -134,10 +134,11 @@ available when the plugins report ready. If the download stalls, see
 ### How do the filters work?
 
 Most filter chips have three states: off, include (the tag must be present) and exclude (the tag must
-be absent). The chip label is translated into the current UI language, but the value sent to Steam is
-always the original English tag, so translated and untranslated tags filter identically. Filters are
-kept separately for the Installed and Workshop sources, and the search field supports an exact
-phrase when the query is wrapped in double quotes.
+be absent). The chip label is translated into the current UI language — the details panel and
+metadata-provided tags use the same label lookup — but the value sent to Steam is always the original
+English tag, so translated and untranslated tags filter identically. Filters are kept separately for
+the Installed and Workshop sources, and the search field supports an exact phrase when the query is
+wrapped in double quotes.
 
 ### How do I sign in to Steam?
 
@@ -166,24 +167,31 @@ by the API and are not logged.
 ### How do I unpack a scene wallpaper?
 
 Installed scene wallpapers that contain a `.pkg` file can be unpacked. Select one or more wallpapers
-and use Extract. The unpacker asks for a destination the first time (or uses the wallpaper folder),
-runs RePKG and reports progress. Video, web and application wallpapers have no package to unpack and
-report that no `.pkg` was found.
+and use Extract. The unpacker first checks that every selected wallpaper has a package, then asks for
+a destination the first time (or uses the wallpaper folder), runs RePKG and reports progress. Video,
+web and application wallpapers have no package to unpack: WEngine+ shows a short notice with a single
+OK button instead of asking for a folder, and a mixed selection continues with the scene wallpapers
+only.
 
 ### Why can I not delete a wallpaper?
 
 A wallpaper currently applied to a monitor is protected: switching it off and deleting the files
-would leave Wallpaper Engine showing a broken background. Apply another wallpaper first, then delete
-the old one. Merely selecting or previewing a wallpaper in the browser does not block deletion: the
-overlay reverts the preview to the applied wallpaper and then removes the files. Files outside the
-known wallpaper folders, and paths that are not wallpapers, are refused for safety.
+would leave Wallpaper Engine showing a broken background. Apply another wallpaper (OK in the browser)
+first, then delete the old one. A click only previews the wallpaper on the desktop — closing the
+browser without OK, or pressing Cancel, restores the previous wallpaper — so a preview does not block
+deletion; the overlay rolls the preview back to the committed wallpaper and then removes the files.
+With a multi-selection, the applied wallpapers are skipped, the rest are deleted and the overlay then
+shows the same notice for the wallpapers it kept. Files outside the known wallpaper folders, and
+paths that are not wallpapers, are refused for safety.
 
 ### Where do offline details come from?
 
-When a wallpaper's details page loads, the daemon stores the metadata in `metadata.json`. The overlay
-prefers that local metadata when Steam is unreachable or rate-limiting, so size, dates, rating,
-author and tags remain visible. Metadata for wallpapers that no longer exist on disk is pruned when
-the daemon starts.
+Workshop items are described by the browse listing itself: title, author, tags, rating, size and
+Steam's short description come from the listing, and WEngine+ stores that record when it downloads a
+wallpaper, so no extra page request is made. Installed wallpapers without a record in `metadata.json`
+(installed outside WEngine+ or subscribed through Steam) get one details request on selection, and
+that record is saved too. The overlay prefers local metadata when Steam is unreachable or
+rate-limiting. Metadata for wallpapers that no longer exist on disk is pruned when the daemon starts.
 
 ### Which languages are translated?
 
@@ -232,16 +240,18 @@ DepotDownloaderMod output is streamed into the task status. Common causes:
 - Steam is unreachable or rate-limiting;
 - the plugins were still downloading when the download was requested.
 
-Cancel the task and retry. Cancelling removes the partial
-`projects\myprojects\<id>` folder only when that task was active. The full DepotDownloaderMod output
-is not written to the log; the last status line is shown in the UI.
+Cancel the task and retry. Cancelling removes the partial `projects\myprojects\<id>` folder only when
+that task was active; this also works while DepotDownloaderMod is still authenticating, not only
+after the download has started. The full DepotDownloaderMod output is not written to the log; the
+last status line is shown in the UI.
 
 ### Extraction fails
 
 The unpacker only handles scene wallpapers with a `.pkg` file. A wallpaper that is still downloading,
-a video/web wallpaper or a folder without a package reports "No .pkg package found". If RePKG itself
-fails, the log contains the spawn error; re-running the extraction usually helps after the plugin
-download finishes.
+a video/web wallpaper or a folder without a package reports "No .pkg package found"; the overlay
+checks for the package first and explains this with a single OK button before asking for a folder. If
+RePKG itself fails, the log contains the spawn error; re-running the extraction usually helps after
+the plugin download finishes.
 
 ### Plugin or .NET download fails
 
@@ -255,7 +265,10 @@ force a clean download.
 
 Steam answers the workshop browser with 429 when too many pages are requested quickly. The helper
 caches pages for five minutes and prefetches only the next page, and the overlay keeps local metadata
-for installed items. Wait a few minutes before retrying; logging in can also raise the rate limit.
+for installed items. When Steam rate-limits the details request, the details panel shows a notice
+under the title and stops asking for a minute instead of leaving the author row on "pending"; the
+wallpaper can still be downloaded and applied, only its metadata is unavailable. Wait a few minutes
+before retrying; logging in can also raise the rate limit.
 
 ### Where is the log?
 

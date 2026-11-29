@@ -84,24 +84,29 @@ flowchart LR
 
 ## Features
 
-* **Full Workshop browser inside Wallpaper Engine** — search, sort, author pages, collections and
-  pagination, served by the helper instead of the built-in Steam page.
+* **Full Workshop browser inside Wallpaper Engine** — search, sort, author pages and pagination,
+  served by the helper instead of the built-in Steam page.
 * **Three-state filters** — category, type, age rating, resolution, asset type, asset genre, script
   type and tag chips cycle off → include → exclude, with separate state for Installed and Workshop.
 * **One-click downloads** — DepotDownloaderMod runs with multiple parallel connections, live
-  progress and automatic fallback through the configured accounts.
+  progress on the wallpaper card and automatic fallback through the configured accounts.
 * **Scene unpacking** — RePKG extracts `.pkg` packages, per wallpaper or for a multi-selection.
 * **Offline metadata** — installed wallpapers keep their size, dates, rating, author and tags in
   `metadata.json`, so details stay available when Steam is slow or rate-limiting.
 * **Steam sign-in without the Steam client** — QR code, username and password, cookie, or the system
   account, with the session stored locally.
 * **Download accounts** — choose a custom account, the built-in pool or anonymous access.
-* **Safe deletion** — active wallpapers are protected, paths are confined to the known wallpaper
-  folders, and read-only Steam files are cleaned before removal.
+* **Safe deletion** — wallpapers currently applied to a monitor are protected (previews are not),
+  paths are confined to the known wallpaper folders, and read-only Steam files are cleaned before
+  removal.
 * **Self-updating** — a version chip in the title bar checks GitHub Releases, downloads the release
   archive, verifies its size and SHA-256 digest, replaces itself and reinstalls the frontend patch.
 * **Three UI languages** — English, Russian and Simplified Chinese for the WEngine-Plus strings; the
   rest of the interface follows Wallpaper Engine's own language setting.
+
+> **Steam collections are not a standard feature of the app itself.** Implementing them would
+> require writing a separate tab and its logic from scratch; if enough requests come in, it will be
+> done.
 
 ## Requirements
 
@@ -193,9 +198,10 @@ logs, plugins, the portable runtime and the executable.
 - **Download** — click Download on a Workshop item. Progress is shown in the UI; downloads can be
   cancelled and the partial folder is removed.
 - **Extract** — select installed scene wallpapers and use Extract; choose a destination folder when
-  asked. Video and web wallpapers have no package to unpack.
-- **Delete** — installed wallpapers can be removed from disk, except the one currently applied to the
-  desktop.
+  asked. Video and web wallpapers have no package to unpack, so they get a short notice with a single
+  OK button instead of a folder prompt.
+- **Delete** — installed wallpapers can be removed from disk, except the wallpapers committed to a
+  monitor; a preview on the desktop is discarded before the files are removed.
 - **Update** — click the version chip to check manually, or let it check automatically.
 
 ## Development

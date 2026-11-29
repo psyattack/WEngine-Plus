@@ -245,18 +245,21 @@ impl DownloadManager {
                 let mut download_started = false;
 
                 loop {
-                    let current_timeout = if !download_started {
+                    let wait = if !download_started {
                         let elapsed = start_time.elapsed();
                         if elapsed >= std::time::Duration::from_secs(20) {
                             connection_failed = true;
                             break;
                         }
-                        std::time::Duration::from_secs(20).saturating_sub(elapsed)
+                        std::cmp::min(
+                            std::time::Duration::from_millis(500),
+                            std::time::Duration::from_secs(20).saturating_sub(elapsed),
+                        )
                     } else {
-                        std::time::Duration::from_secs(86400)
+                        std::time::Duration::from_millis(500)
                     };
 
-                    match tokio::time::timeout(current_timeout, rx.recv()).await {
+                    match tokio::time::timeout(wait, rx.recv()).await {
                         Ok(Some(msg)) => {
                             if let Some(line) = msg.strip_prefix("OUT:") {
                                 let cleaned = line
@@ -284,10 +287,18 @@ impl DownloadManager {
                         }
                         Ok(None) => break,
                         Err(_) => {
-                            if !download_started {
-                                connection_failed = true;
+                            // The wait is capped so a cancel that arrives while
+                            // DepotDownloaderMod is still authenticating does not
+                            // have to wait for the output stream to close.
+                            if cancelled.lock().contains(&pubfileid) {
+                                break;
                             }
-                            break;
+                            if !download_started
+                                && start_time.elapsed() >= std::time::Duration::from_secs(20)
+                            {
+                                connection_failed = true;
+                                break;
+                            }
                         }
                     }
                 }
@@ -309,6 +320,7 @@ impl DownloadManager {
                 }
 
                 if was_cancelled {
+                    remove_partial_folder(Path::new(&output_dir_str)).await;
                     let mut guard = tasks.lock();
                     if let Some(t) = guard.get_mut(&pubfileid) {
                         t.status = "Cancelled".to_string();
@@ -385,13 +397,26 @@ impl DownloadManager {
         // cancel for a finished/installed wallpaper must never delete it.
         if was_active || had_handle {
             let folder = we_dir.join("projects").join("myprojects").join(&pubfileid);
-            if folder.exists() {
-                let _ = std::fs::remove_dir_all(&folder);
-            }
+            remove_partial_folder(&folder).await;
         }
 
         was_active || had_handle
     }
+}
+
+/// Windows keeps directory handles open for a short while after a killed child
+/// exits, so retry the removal before giving up on the partial folder.
+async fn remove_partial_folder(path: &Path) {
+    for _ in 0..5 {
+        if !path.exists() {
+            return;
+        }
+        if tokio::fs::remove_dir_all(path).await.is_ok() {
+            return;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(120)).await;
+    }
+    let _ = std::fs::remove_dir_all(path);
 }
 
 fn dir_has_files(dir: &Path) -> bool {
