@@ -122,9 +122,10 @@ a stale `.old` executable and creates `plugins/`.
 
 `AppState` holds `AuthManager`, `SteamClient`, `LifecycleManager`, `AccountsManager`,
 `DownloadManager`, `ExtractManager`, `DotnetManager`, `PluginManager`, `QrDownloadAuthManager`,
-`MetadataManager`, `UpdateManager` and two in-memory caches. Managers are `Arc`-shared and carry their
-own locking (`parking_lot` for short critical sections, `tokio::sync` for async handles). Handlers take
-`State<AppState>`; nothing is global.
+`MetadataManager`, `UpdateManager` and three in-memory caches (browse pages, collection contents and
+workshop items). Managers are `Arc`-shared and carry their own locking (`parking_lot` for short
+critical sections, `tokio::sync` for async handles). Handlers take `State<AppState>`; nothing is
+global.
 
 A background login with the built-in system account is spawned when no session exists. The router is
 then served, and an automatic update check runs 1.5 seconds after start unless `WENGINE_MOCK_UPDATE`
@@ -203,14 +204,51 @@ has no listing payload; a listing tile without an author also triggers it. A det
 with the in-memory workshop cache and persisted only when the wallpaper is installed on disk. Other
 failures fall back to the persisted record and then to the listing snapshot.
 
-Steam collection browsing is not supported: the `preset` browse parameter and collection detection
-were removed, so a browse request always targets the workshop list or an author page.
+`url_builder::build_collections_url` targets the same browser with `section=collections`: the same
+sort vocabulary maps to `browsesort` (`trend`/`days`, `toprated`, `mostrecent`, `lastupdated`,
+`totaluniquesubscribers`; an empty sort is `trend/7`), `num_per_page` is clamped to 1–50, quoted
+text becomes `search_text_mode=1`, and a digits-only `childpublishedfileid` is appended to list the
+collections containing one item. `url_builder::build_collection_url` builds the shared-file URL for
+one collection.
+
+`parser::parse_collections_browse` reuses the SSR query extraction, creator map and listing-item
+builder of `parse_browse_ssr`, then normalizes cards for the collections browser: `is_collection`,
+`item_count` from `num_children`, `file` as `collection/<id>`, `status: "collection"`, type
+`Collection`, `approved` from `workshop_accepted`, and zero rating/votes. The SSR `preview_url` is
+empty for collections without a custom image, so the rendered cards are scanned by href and
+document order (the `filedetails/?id=<id>` image link followed by its `By <author>` link) to recover
+the fallback preview and an author fallback without depending on Steam's hashed class names; SSR
+data stays authoritative. Without a usable SSR payload the cards become the item list and
+pagination falls back to the page controls. A valid empty SSR result (for example the
+`subscriptions` sort, which Steam normalizes to `accepted` for collections and answers with no
+results) stays an empty 200 page.
+
+`parser::parse_collection_contents` parses `filedetails/?id=<id>`: the title comes from the header
+`.workshopItemTitle` (falling back to `og:title`/`<title>`), the full description from
+`.workshopItemDescription` with `<br>` and block elements kept as line breaks (falling back to
+`og:description` without the generic app prefix), and the hero image from `og:image` because the
+current page has no collection background/preview element. The creator is the `.creatorsBlock`
+friend block ("created by", or "Collection assembled by" when several authors contribute);
+`.collectionItemAuthor` is only a fallback when that block is absent. Items are the
+`div.collectionItem` cards in page order (deduplicated, never the collection itself): the full
+preview is the card thumbnail src without its query string, `previewsmall` keeps the 200px src,
+authors come from `.workshopItemAuthorName a`, ratings from the `img.fileRating` sprite
+(`5-star`…`1-star`; `not-yet.png` or missing is unrated), and the short description from
+`.workshopItemShortDesc`. `item_count` prefers `.childCount` / the sidebar "A collection of N items".
+Malformed or partial pages return what could be parsed (empty strings/lists) instead of failing.
 
 Browse results are cached for 300 seconds; when the map exceeds 60 pages, entries older than the TTL
 are dropped and the next page is prefetched in the background. The cache key is the normalized query;
-the token is rewritten into the cached page so pagination stays consistent. A failed Steam request is
-answered with a 500 and an empty page carrying `isbackup: true` and an `error` field, which the overlay
-renders as a fallback state.
+the token is rewritten into the cached page so pagination stays consistent. Collections pages share
+this page cache under a `collections:`-prefixed key built from the normalized page, page size, sort,
+text and child filter, so they cannot collide with regular browse keys. Parsed collection contents
+are cached separately by id for 300 seconds in a map bounded to 60 entries (the oldest entry is
+evicted when full); only successful parses are stored, and their items refresh the workshop-item
+cache. Both collection routes use the session cookies first and retry with the anonymous age-gate
+cookies when the authenticated request fails or comes back empty. A failed Steam request on either
+browse route is answered with a 500 and an empty page carrying `isbackup: true` and an `error`
+field, which the overlay renders as a fallback state; `/api/workshop/collection` answers 500 (or 429
+when rate limited) with `{ "error": … }`.
 
 ## Authentication and accounts
 
@@ -342,8 +380,8 @@ Requirements that must not break:
 3. **Stage 2 IIFE** — WEP versions of `titlebar`, `localeLoader`, `wallpaperThumbnail`, `modals` and
    `BrowseWallpapersCtrl`. They are not registered again; the IIFE rewrites the already queued
    registrations.
-4. **Stage 3 IIFE** — the same mechanism for `utils`, `host` and `EditorEffectListModalCtrl`, plus the
-   `window.effectListModalGalleryMode` global the controller reads.
+4. **Stage 3 IIFE** — the same mechanism for `utils`, `host`, `radialProgress` and
+   `EditorEffectListModalCtrl`, plus the `window.effectListModalGalleryMode` global the controller reads.
 5. **Run block** — one `run(["$templateCache", ...])` that puts ten templates. Run blocks execute in
    registration order, and the overlay's block is registered last, so its `put` wins.
 
@@ -370,13 +408,14 @@ Patched registrations and why they exist:
 
 | Registration | WEP delta |
 |---|---|
-| `titlebar` | strips " - Steam Edition" from the caption, exposes `appUpdate`/`initUpdateCheck`/`startAppUpdate` to the version widget |
+| `titlebar` | strips " - Steam Edition" from the caption, exposes `appUpdate`/`initUpdateCheck`/`startAppUpdate`/`openWepSettings` to the version widget; the settings gear sits immediately before the WEngine+ label |
 | `localeLoader` | merges `WEP_LOCALES` between the engine dictionary and the English fallback |
-| `wallpaperThumbnail` | installed badge and tooltip driven by `WengineHelper.isWallpaperInstalled` |
+| `wallpaperThumbnail` | installed badge and tooltip driven by `WengineHelper.isWallpaperInstalled`; radial download overlay lifecycle (immediate teardown for cancelled/failed tasks, 100 % finish animation) and the collection count badge |
 | `modals` | adds the `steamLogin` and `addDownloadAccount` modal cases |
-| `BrowseWallpapersCtrl` | daemon browsing, filters, pagination, downloads, extraction, deletion, metadata, accounts, update widget |
-| `utils` | tag translation, language helpers, quieter error toasts, `canUseDiscover` disabled |
+| `BrowseWallpapersCtrl` | daemon browsing, filters, pagination, downloads, extraction, deletion, metadata, accounts, update widget, the Collections source with its own pagers/filters, and the WEngine-Plus settings page opened from the titlebar gear |
+| `utils` | tag translation, language helpers, quieter error toasts; Discover stays disabled (no Recommendations tab) |
 | `host` | suppresses the `queryWorkshopCallback` error toast |
+| `radialProgress` | ignores missing or non-finite percentages instead of rendering `NaN%` while the overlay is being cleared |
 | `EditorEffectListModalCtrl` | opens author profile links through the platform browser |
 
 The bodies inside the IIFEs are copies of the upstream registrations and must stay verbatim so the
@@ -388,10 +427,10 @@ The run block replaces ten templates:
 
 | Template | Surface |
 |---|---|
-| `views/templates/titlebar.html` | title bar and the WEngine+ version/update widget |
+| `views/templates/titlebar.html` | title bar, the WEngine+ version/update widget and the gear that opens the WEngine-Plus settings page |
 | `views/modals/steamloginmodal.html` | Steam Workshop login dialog (QR, password, cookie, system) |
 | `views/modals/addaccountmodal.html` | add a download account (QR or credentials) |
-| `views/views/browsewallpapers.html` | browse view: filters, accounts card, download/extract/delete, plugin progress, service banner |
+| `views/views/browsewallpapers.html` | browse view: sources (Installed, Workshop, Collections), filters, native author-style collection alert, collection item search/sort/filters, accounts card, download/extract/delete, plugin progress, service banner, collections list in wallpaper details |
 | `views/modals/queryworkshopmodal.html` | editor asset picker with tag chips |
 | `views/templates/workshopauthordynamic.html` | author block while the author resolves |
 | `views/templates/workshopauthorstatic.html` | author block, static variant |
@@ -414,12 +453,93 @@ owns the installed-id set, the heartbeat interval and the update state.
 | Service | `ping`, `waitForPing`, `ensureRunning`, `startHeartbeat`, `shutdown`, `restart` |
 | Accounts | `getAccounts`, `selectAccount`, `addAccount`, `removeAccount`, `startAccountQr`, `pollAccountQr`, `cancelAccountQr` |
 | Steam auth | `getAuthStatus`, `loginWithCookie`, `loginSystemAccount` |
-| Workshop | `browse`, `getItemDetails`, `downloadItem`, `cancelDownload`, `getDownloadsAll`, `getExtractStatus`, `checkExtractable`, `extractItem`, `pickFolder`, `deleteWallpaper` |
+| Workshop | `browse`, `getCollections`, `getCollection`, `getItemDetails`, `downloadItem`, `cancelDownload`, `getDownloadsAll`, `getExtractStatus`, `checkExtractable`, `extractItem`, `pickFolder`, `deleteWallpaper` |
 | Metadata | `getAllMetadata`, `saveMetadata`, `saveAllMetadata`, `deleteMetadata` |
 | Plugins | `getPluginStatus`, `ensurePlugins`, `getDotnetStatus`, `ensureDotnet` |
 | Updates | `checkUpdate`, `getUpdateStatus`, `startUpdateDownload`, `applyUpdate` |
 
 The endpoint each method calls is listed in [API.md](API.md#overlay-bridge-summary).
+
+### Collections
+
+The Recommendations/Discover tab has been removed: `utils.canUseDiscover` returns false, the explore
+source button is gone from the template, and the copied upstream Explore code stays dormant. The
+WEngine-Plus settings page is no longer a source tab; the gear immediately before the WEngine+ label
+in the titlebar calls `openWepSettingsFromTitlebar`, which records history and opens
+`pluginSettings`.
+
+**Collections** is a WEP-only source. Its list is `/api/workshop/collections` (Steam's collections
+browse with search, pagination at Steam's 50/page and nine sort orders: trend today/week/month/
+3 months/6 months/year, top rated, newest, recently updated; `subscriptions` is not offered because
+Steam normalizes it to an empty page). Clicking a card opens the collection via
+`/api/workshop/collection`, whose full item list is shown in the regular wallpaper grid so downloads,
+details and extraction behave like in Workshop. Collection cards arrive with `status: "collection"`
+and `file: "collection/<id>"`; the overlay normalizes them to `status: "downloadable"` while
+keeping `is_collection: true`, so thumbnails render them with a count badge and the click handler
+opens the collection instead of selecting or downloading it.
+
+**Opened collection.** The header is the native Workshop author-view notice: a `browseAlert` with a
+`uib-alert close="backToCollections()"` warning bar showing the title, author, wallpaper count and
+description (the × returns to the list). While contents load, the grid shows the native
+`emptyGrid` "Waiting for Steam response…" label with `<wp-anim class="wpAnimQuery"
+wpa-file="anims/logo_white.json">` inside that same `emptyGrid` (like the native Workshop loader,
+keeping the label and animation together); errors keep the native error block. A rate-limited
+request (HTTP 429 from the daemon) shows a dedicated message with Steam's retry wait
+("Steam temporarily rate-limited requests. Try again in N seconds.") and the same reload button;
+other failures keep the generic "Could not load collections" text. The collection endpoint
+returns every item in Steam order, so the opened collection applies its own client-side
+`collectionDetailFilter`: search over title/author/description/tags (quoted text is an exact
+phrase), sort by collection order / title / rating, and filters by wallpaper type (the types present
+in that collection), minimum rating (4+ or 5 stars) and installed-only. `collectionDetailPager`
+paginates the filtered list at 100 per page; `collectionPager` paginates the collections list.
+Both pagers survive source switches: leaving Collections keeps `activeCollection`, the child filter
+and both pages; returning restores the opened collection at its current page (re-requesting only when
+the detail request was still in flight) or reloads the list at its saved page. `backToCollections`
+closes the detail and returns to the list at its preserved page (keeping a child filter when the
+collection was opened from it), and both the list content and its pagination stay on that page;
+`clearCollectionChildFilter` (the × of the "In collections: X" native alert) resets that filter,
+restores `trend_week` and page 1. Filter/search/sort edits reset only the pager of the view being
+edited: the filter watcher never touches Workshop's or Installed's saved page while another source
+changes its filter, so closing a collection cannot snap the list pagination back to page 1 and
+changing a collection filter cannot lose the Workshop page.
+
+**Author view.** Steam's profile workshop pages honor tag filters but ignore search and sort query
+parameters and expose neither ratings nor update dates. `WengineHelper.browse` therefore aggregates
+the author's pages (bounded to 50 pages per request, cached for 300 s) when an author request carries
+a search phrase or a non-default sort, filters by text/author/description/tags locally, sorts by
+"Recently added" (original order) or "Name", then returns the requested page with a matching
+pagecount/token so the controller's existing pagination and token guards work unchanged. The author
+sort list is reduced to those two working options. The Workshop page saved before opening an author
+comes from Workshop's own pager (not from the Collections pager the author was opened from) and
+survives filter changes made while browsing another source; closing the author restores that page in
+both the grid and pagination.
+
+**Details membership.** The details panel of any wallpaper asks
+`/api/workshop/collections?childpublishedfileid=<id>` for the six most recent collections containing
+it and links to a filtered list of all of them; selecting a collection there opens it in the
+Collections tab. Steam removed the per-item parent-collection list from the details page, so
+`childpublishedfileid` is the source of truth. The daemon caches collection pages, contents and
+membership for 300 s. A failed membership lookup (including a 429 rate limit) is no longer hidden:
+the "In collections" block stays visible with the error/rate-limit message and a reload action that
+calls `retryItemCollections` and re-requests the preview for the selected wallpaper. The main
+wallpaper details come from the wallpaper's own listing/details data and are unaffected by this
+failure.
+
+**Source switching.** Switching to another source clears `currentSelection` and the details panel as
+before; no selection is carried between tabs. In the Installed view the Workshop Metadata block is
+rendered before the collections membership block. The WEngine-Plus settings page opened from the
+titlebar gear keeps its source state like any other tab.
+
+**Download progress overlay.** The radial progress element reads `wallpaper.downloadpercent` and
+stays mounted for a 700 ms finish/hide transition after the task reaches a terminal phase. A
+cleared (`undefined`) or `NaN` percent used to render `NaN%` in that window and on cancellation,
+because the engine's `radialProgress` treats every non-positive-or-NaN value as "show the label".
+The overlay therefore (1) patches `radialProgress` to ignore non-finite values, (2) writes a finite
+terminal percent (100 for a completed task, 0 otherwise) instead of deleting the field, (3) removes
+the overlay immediately for cancelled/failed cards and keeps the finish animation only for
+completed ones, and (4) records a sticky `_cancelledDownloads` marker so a stale `starting`/`running`
+task snapshot from before the cancel cannot re-create the overlay or revive the pending window.
+`startWorkshopDownload` clears the marker and the completed flag for a fresh download.
 
 ### Localization
 

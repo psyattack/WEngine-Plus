@@ -56,15 +56,21 @@ use services::lifecycle::LifecycleManager;
 use services::metadata::MetadataManager;
 use services::plugins::PluginManager;
 use services::update::{UpdateInfo, UpdateManager};
-use steam::client::SteamClient;
+use steam::client::{FetchError, SteamClient};
 use steam::parser;
-use steam::types::{self, BrowseQuery};
+use steam::types::{self, BrowseQuery, CollectionsQuery};
 use steam::url_builder;
 
 #[derive(Clone)]
 struct CachedBrowsePage {
     created_at: Instant,
     page: types::WorkshopPage,
+}
+
+#[derive(Clone)]
+struct CachedCollection {
+    created_at: Instant,
+    collection: types::CollectionContents,
 }
 
 #[derive(Clone)]
@@ -81,6 +87,7 @@ struct AppState {
     metadata: Arc<MetadataManager>,
     update: Arc<UpdateManager>,
     browse_cache: Arc<RwLock<HashMap<String, CachedBrowsePage>>>,
+    collection_cache: Arc<RwLock<HashMap<String, CachedCollection>>>,
     workshop_cache: Arc<RwLock<HashMap<String, types::WorkshopItem>>>,
     we_dir: PathBuf,
 }
@@ -217,6 +224,7 @@ async fn main() -> anyhow::Result<()> {
         api_token.clone(),
     ));
     let browse_cache = Arc::new(RwLock::new(HashMap::new()));
+    let collection_cache = Arc::new(RwLock::new(HashMap::new()));
     let workshop_cache = Arc::new(RwLock::new(HashMap::new()));
 
     // Auto-login to system account if not logged in
@@ -240,6 +248,7 @@ async fn main() -> anyhow::Result<()> {
         metadata,
         update,
         browse_cache,
+        collection_cache,
         workshop_cache,
         we_dir,
     };
@@ -279,6 +288,8 @@ async fn main() -> anyhow::Result<()> {
         .route("/api/update/mock/release", get(handle_update_mock_release))
         .route("/api/update/mock/binary", get(handle_update_mock_binary))
         .route("/api/workshop/browse", get(handle_workshop_browse))
+        .route("/api/workshop/collections", get(handle_workshop_collections))
+        .route("/api/workshop/collection", get(handle_workshop_collection))
         .route("/api/workshop/item", get(handle_workshop_item))
         .route(
             "/api/workshop/download",
@@ -658,7 +669,7 @@ fn make_browse_cache_key(query: &BrowseQuery) -> String {
         query.excluded_tags.as_deref().unwrap_or(""),
         query.itemid.as_deref().unwrap_or(""),
         query.incompatible.unwrap_or(false),
-        query.required_flags.as_deref().unwrap_or("")
+        query.required_flags.as_deref().unwrap_or(""),
     )
 }
 
@@ -805,6 +816,311 @@ async fn handle_workshop_browse(
     }
 }
 
+// Workshop collections browse & collection contents
+/// Cache key for a collections browse request. The `collections:` prefix keeps
+/// these entries disjoint from regular browse keys in the shared page cache.
+fn make_collections_cache_key(query: &CollectionsQuery) -> String {
+    format!(
+        "collections:p={}&n={}&s={}&t={}&c={}",
+        query.page.max(1),
+        query.clamped_num_per_page(),
+        query.sort.trim(),
+        query.text.trim().to_lowercase(),
+        query.normalized_childpublishedfileid()
+    )
+}
+
+/// Page-shaped failure body of `/api/workshop/collections`: the overlay renders
+/// it like a browse fallback page, with `total_items: 0` and the echoed token.
+fn collections_failure_body(token: u64, error: &str) -> serde_json::Value {
+    serde_json::json!({
+        "action": "queryWorkshop",
+        "wallpapers": [],
+        "pagecount": 1,
+        "token": token,
+        "isbackup": true,
+        "total_items": 0,
+        "error": error
+    })
+}
+
+/// Page-shaped rate-limit answer of `/api/workshop/collections`: the same
+/// fallback page plus the retry hint the overlay shows to the user.
+fn collections_rate_limited_body(
+    token: u64,
+    error: &str,
+    retry_after_secs: u64,
+) -> serde_json::Value {
+    let mut body = collections_failure_body(token, error);
+    if let Some(object) = body.as_object_mut() {
+        object.insert("rate_limited".to_string(), serde_json::Value::Bool(true));
+        object.insert(
+            "retry_after_secs".to_string(),
+            serde_json::json!(retry_after_secs),
+        );
+    }
+    body
+}
+
+/// Fetches the collections browser with the session cookies and retries
+/// anonymously (age-gate cookies) when the authenticated request fails or comes
+/// back without any usable collection payload.
+async fn fetch_collections_page(
+    client: &SteamClient,
+    auth: &AuthManager,
+    query: &CollectionsQuery,
+) -> Result<types::WorkshopPage, anyhow::Error> {
+    let url = url_builder::build_collections_url(query);
+    let cookie_header = auth.get_cookie_header();
+    let anon_cookies = "Steam_Language=english; mature_content=1; wants_mature_content=1; birthtime=283996801; lastagecheckage=1-0-1990; ";
+
+    match client.fetch_html(&url, &cookie_header).await {
+        Ok(html) => {
+            let mut page = parser::parse_collections_browse(&html, query.page, query.token);
+            if page.wallpapers.is_empty()
+                && cookie_header.contains("steamLoginSecure")
+            {
+                if let Ok(anon_html) = client.fetch_html(&url, anon_cookies).await {
+                    let anon_page =
+                        parser::parse_collections_browse(&anon_html, query.page, query.token);
+                    if !anon_page.wallpapers.is_empty() {
+                        page = anon_page;
+                    }
+                }
+            }
+            Ok(page)
+        }
+        Err(e) => {
+            log_warn!("collections browse auth error: {e}; retrying anonymously");
+            match client.fetch_html(&url, anon_cookies).await {
+                Ok(anon_html) => {
+                    let page =
+                        parser::parse_collections_browse(&anon_html, query.page, query.token);
+                    Ok(page)
+                }
+                Err(e2) => Err(e2),
+            }
+        }
+    }
+}
+
+async fn handle_workshop_collections(
+    State(state): State<AppState>,
+    Query(query): Query<CollectionsQuery>,
+) -> impl IntoResponse {
+    let cache_key = make_collections_cache_key(&query);
+
+    // 1. Check the shared page cache for a fresh hit.
+    {
+        let cache = state.browse_cache.read().await;
+        if let Some(cached) = cache.get(&cache_key) {
+            if cached.created_at.elapsed().as_secs() < 300 {
+                let mut page = cached.page.clone();
+                page.token = query.token;
+                return (StatusCode::OK, Json(serde_json::to_value(page).unwrap_or_default()));
+            }
+        }
+    }
+
+    // 2. Fetch from Steam and parse.
+    match fetch_collections_page(&state.client, &state.auth, &query).await {
+        Ok(page) => {
+            log_info!(
+                "collections browse fetched: page={} total_pages={} total_items={} items={}",
+                query.page.max(1),
+                page.pagecount,
+                page.total_items,
+                page.wallpapers.len()
+            );
+
+            // Only successful pages are cached; the same bounded strategy as
+            // the regular browser keeps the shared page cache from growing.
+            {
+                let mut cache = state.browse_cache.write().await;
+                if cache.len() > 60 {
+                    cache.retain(|_, v| v.created_at.elapsed().as_secs() < 300);
+                }
+                cache.insert(
+                    cache_key,
+                    CachedBrowsePage {
+                        created_at: Instant::now(),
+                        page: page.clone(),
+                    },
+                );
+            }
+
+            (StatusCode::OK, Json(serde_json::to_value(page).unwrap_or_default()))
+        }
+        Err(e) => {
+            let error = e.to_string();
+            if is_rate_limited_error(&error) {
+                let retry_after_secs = rate_limit_wait_secs(&e);
+                log_warn!(
+                    "collections browse rate limited (retry in {retry_after_secs}s): {e}"
+                );
+                return (
+                    StatusCode::TOO_MANY_REQUESTS,
+                    Json(collections_rate_limited_body(
+                        query.token,
+                        &error,
+                        retry_after_secs,
+                    )),
+                );
+            }
+            log_warn!("collections browse error: {e}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(collections_failure_body(query.token, &error)),
+            )
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct CollectionQuery {
+    #[serde(default)]
+    id: Option<String>,
+}
+
+/// Fetches one collection page with the session cookies; a failed or empty
+/// authenticated response is retried with the anonymous age-gate cookies.
+async fn fetch_collection_page(
+    client: &SteamClient,
+    auth: &AuthManager,
+    id: &str,
+) -> Result<types::CollectionContents, anyhow::Error> {
+    let url = url_builder::build_collection_url(id);
+    let cookie_header = auth.get_cookie_header();
+    let anon_cookies = "Steam_Language=english; mature_content=1; wants_mature_content=1; birthtime=283996801; lastagecheckage=1-0-1990; ";
+
+    match client.fetch_html(&url, &cookie_header).await {
+        Ok(html) => {
+            let mut collection = parser::parse_collection_contents(&html, id);
+            let looks_empty = collection.title.is_empty() && collection.items.is_empty();
+            if looks_empty && cookie_header.contains("steamLoginSecure") {
+                if let Ok(anon_html) = client.fetch_html(&url, anon_cookies).await {
+                    let anon = parser::parse_collection_contents(&anon_html, id);
+                    if !(anon.title.is_empty() && anon.items.is_empty()) {
+                        collection = anon;
+                    }
+                }
+            }
+            Ok(collection)
+        }
+        Err(e) => {
+            log_warn!("collection {id} auth error: {e}; retrying anonymously");
+            let anon_html = client.fetch_html(&url, anon_cookies).await?;
+            Ok(parser::parse_collection_contents(&anon_html, id))
+        }
+    }
+}
+
+async fn handle_workshop_collection(
+    State(state): State<AppState>,
+    Query(query): Query<CollectionQuery>,
+) -> impl IntoResponse {
+    let raw_id = query.id.as_deref().unwrap_or("").trim();
+    if raw_id.is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": "Missing collection id" })),
+        );
+    }
+    let Some(clean_id) = api_security::sanitize_pubfileid(raw_id) else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(serde_json::json!({ "error": "Invalid collection id" })),
+        );
+    };
+
+    // 1. Parsed collection contents are cached for 300 seconds by id.
+    {
+        let cache = state.collection_cache.read().await;
+        if let Some(cached) = cache.get(&clean_id) {
+            if cached.created_at.elapsed().as_secs() < 300 {
+                return (
+                    StatusCode::OK,
+                    Json(serde_json::to_value(&cached.collection).unwrap_or_default()),
+                );
+            }
+        }
+    }
+
+    // 2. Fetch and parse the collection page.
+    match fetch_collection_page(&state.client, &state.auth, &clean_id).await {
+        Ok(collection) => {
+            log_info!(
+                "collection {clean_id} loaded: items={} reported_count={}",
+                collection.items.len(),
+                collection.item_count
+            );
+
+            // Refresh the in-memory listing snapshots for the contained items.
+            {
+                let mut wcache = state.workshop_cache.write().await;
+                if wcache.len() > 1000 {
+                    wcache.clear();
+                }
+                for item in &collection.items {
+                    wcache.insert(item.workshopid.clone(), item.clone());
+                }
+            }
+
+            // Cache only successful parses; the map is bounded to 60 entries.
+            {
+                let mut cache = state.collection_cache.write().await;
+                if cache.len() >= 60 {
+                    cache.retain(|_, v| v.created_at.elapsed().as_secs() < 300);
+                }
+                while cache.len() >= 60 {
+                    let oldest = cache
+                        .iter()
+                        .min_by_key(|(_, v)| v.created_at)
+                        .map(|(key, _)| key.clone());
+                    match oldest {
+                        Some(key) => {
+                            cache.remove(&key);
+                        }
+                        None => break,
+                    }
+                }
+                cache.insert(
+                    clean_id.clone(),
+                    CachedCollection {
+                        created_at: Instant::now(),
+                        collection: collection.clone(),
+                    },
+                );
+            }
+
+            (
+                StatusCode::OK,
+                Json(serde_json::to_value(collection).unwrap_or_default()),
+            )
+        }
+        Err(e) => {
+            let error = e.to_string();
+            if is_rate_limited_error(&error) {
+                let retry_after_secs = rate_limit_wait_secs(&e);
+                log_warn!("collection {clean_id} rate limited: {e}");
+                return (
+                    StatusCode::TOO_MANY_REQUESTS,
+                    Json(serde_json::json!({
+                        "error": error,
+                        "rate_limited": true,
+                        "retry_after_secs": retry_after_secs,
+                    })),
+                );
+            }
+            log_warn!("collection {clean_id} error: {e}");
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(serde_json::json!({ "error": error })),
+            )
+        }
+    }
+}
+
 #[derive(Deserialize)]
 struct ItemQuery {
     id: String,
@@ -916,6 +1232,19 @@ async fn handle_workshop_item(
             )
         }
     }
+}
+
+/// Fallback wait suggested to the overlay when Steam answers 429 without a
+/// usable `Retry-After` header.
+const DEFAULT_RATE_LIMIT_WAIT_SECS: u64 = 30;
+
+/// Extracts the wait hint from a `FetchError`; other error types use the
+/// default cooldown.
+fn rate_limit_wait_secs(error: &anyhow::Error) -> u64 {
+    error
+        .downcast_ref::<FetchError>()
+        .and_then(|fetch_error| fetch_error.retry_after_secs)
+        .unwrap_or(DEFAULT_RATE_LIMIT_WAIT_SECS)
 }
 
 fn is_rate_limited_error(error: &str) -> bool {
@@ -1328,5 +1657,94 @@ mod tests {
         use std::io::Read as _;
         entry.read_to_end(&mut contents).unwrap();
         assert_eq!(contents, b"MZmock executable");
+    }
+
+    #[test]
+    fn collections_cache_key_normalizes_query_fields() {
+        let base = CollectionsQuery {
+            page: 1,
+            sort: "trend_week".to_string(),
+            text: "Winter".to_string(),
+            childpublishedfileid: "1275921440".to_string(),
+            token: 5,
+            num_per_page: 50,
+        };
+        let key = make_collections_cache_key(&base);
+        assert!(key.starts_with("collections:"), "{key}");
+
+        // Trimmed / lower-cased fields and an echoed token do not change the key.
+        let normalized = CollectionsQuery {
+            page: 1,
+            sort: " trend_week ".to_string(),
+            text: "  winter ".to_string(),
+            childpublishedfileid: " 1275921440 ".to_string(),
+            token: 99,
+            num_per_page: 50,
+        };
+        assert_eq!(key, make_collections_cache_key(&normalized));
+
+        // Every normalized field participates in the key.
+        for changed in [
+            CollectionsQuery { page: 2, ..base.clone() },
+            CollectionsQuery { sort: "top_rated".to_string(), ..base.clone() },
+            CollectionsQuery { text: "summer".to_string(), ..base.clone() },
+            CollectionsQuery { childpublishedfileid: String::new(), ..base.clone() },
+            CollectionsQuery { num_per_page: 10, ..base.clone() },
+        ] {
+            assert_ne!(key, make_collections_cache_key(&changed));
+        }
+
+        // An invalid child filter is normalized away, matching the URL builder.
+        let mut bad_filter = base.clone();
+        bad_filter.childpublishedfileid = "abc".to_string();
+        let mut empty_filter = base.clone();
+        empty_filter.childpublishedfileid.clear();
+        assert_eq!(
+            make_collections_cache_key(&bad_filter),
+            make_collections_cache_key(&empty_filter)
+        );
+    }
+
+    #[test]
+    fn collections_failure_body_is_page_shaped() {
+        let body = collections_failure_body(
+            42,
+            "Steam returned HTTP 429 Too Many Requests for https://steamcommunity.com/workshop/browse/?appid=431960",
+        );
+        assert_eq!(body["action"], "queryWorkshop");
+        assert_eq!(body["wallpapers"], serde_json::json!([]));
+        assert_eq!(body["pagecount"], 1);
+        assert_eq!(body["token"], 42);
+        assert_eq!(body["isbackup"], true);
+        assert_eq!(body["total_items"], 0);
+        assert!(body["error"]
+            .as_str()
+            .is_some_and(|message| message.contains("HTTP 429")));
+    }
+
+    #[test]
+    fn collections_rate_limited_body_exposes_retry_hint() {
+        let body = collections_rate_limited_body(
+            7,
+            "Steam returned HTTP 429 Too Many Requests for https://steamcommunity.com/workshop/browse/?appid=431960",
+            45,
+        );
+        assert_eq!(body["action"], "queryWorkshop");
+        assert_eq!(body["wallpapers"], serde_json::json!([]));
+        assert_eq!(body["token"], 7);
+        assert_eq!(body["isbackup"], true);
+        assert_eq!(body["rate_limited"], true);
+        assert_eq!(body["retry_after_secs"], 45);
+    }
+
+    #[test]
+    fn rate_limit_wait_prefers_retry_after_and_falls_back() {
+        let hinted = anyhow::Error::new(FetchError {
+            message: "Steam returned HTTP 429 Too Many Requests".to_string(),
+            retry_after_secs: Some(12),
+        });
+        assert_eq!(rate_limit_wait_secs(&hinted), 12);
+        let plain: anyhow::Error = anyhow::anyhow!("Steam returned HTTP 429 Too Many Requests");
+        assert_eq!(rate_limit_wait_secs(&plain), DEFAULT_RATE_LIMIT_WAIT_SECS);
     }
 }

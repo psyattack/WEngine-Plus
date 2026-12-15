@@ -65,8 +65,15 @@ flowchart LR
 
 * **Workshop browser inside Wallpaper Engine** — search, sort, author pages and pagination, served by
   the helper instead of the built-in Steam page.
+* **Collections** — browse Steam's Wallpaper Engine collections, open one to view and download its
+  wallpapers, and jump from a wallpaper's details to the collections it belongs to. The opened
+  collection has its own search, sort and type/rating/installed filters, and keeps its page when you
+  switch tabs.
+* **WEngine+ settings in the header** — the gear immediately to the left of the WEngine+ version
+  opens the Steam session, download accounts and plugin setup.
 * **Three-state filters** — every chip cycles off → include → exclude, with separate state for
-  Installed and Workshop.
+  Installed and Workshop; author view filters its items by the same tags, and search there covers the
+  whole author catalog.
 * **One-click downloads** — live progress on the wallpaper card, account fallback and cancellation.
 * **Scene unpacking** — RePKG extracts `.pkg` packages, per wallpaper or for a multi-selection.
 * **Offline metadata** — installed wallpapers keep size, dates, rating, author and tags in

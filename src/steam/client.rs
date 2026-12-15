@@ -1,5 +1,24 @@
-use reqwest::header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, COOKIE, USER_AGENT};
+use reqwest::header::{HeaderMap, HeaderValue, ACCEPT, ACCEPT_LANGUAGE, COOKIE, RETRY_AFTER, USER_AGENT};
 use std::time::Duration;
+
+/// A failed Steam HTTP request. The message stays the same text the rest of
+/// the daemon classifies (`Steam returned HTTP <status> for <url>`); a
+/// rate-limited response additionally carries the server's `Retry-After`
+/// hint (whole seconds, bounded) so routes can tell the overlay when retrying
+/// makes sense.
+#[derive(Debug)]
+pub struct FetchError {
+    pub message: String,
+    pub retry_after_secs: Option<u64>,
+}
+
+impl std::fmt::Display for FetchError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.message)
+    }
+}
+
+impl std::error::Error for FetchError {}
 
 pub struct SteamClient {
     client: reqwest::Client,
@@ -40,7 +59,20 @@ impl SteamClient {
         let resp = self.client.get(url).headers(headers).send().await?;
         let status = resp.status();
         if !status.is_success() {
-            anyhow::bail!("Steam returned HTTP {status} for {url}");
+            let retry_after_secs = if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+                resp.headers()
+                    .get(RETRY_AFTER)
+                    .and_then(|value| value.to_str().ok())
+                    .and_then(|value| value.trim().parse::<u64>().ok())
+                    .map(|secs| secs.clamp(1, 600))
+            } else {
+                None
+            };
+            return Err(FetchError {
+                message: format!("Steam returned HTTP {status} for {url}"),
+                retry_after_secs,
+            }
+            .into());
         }
 
         let html = resp.text().await?;

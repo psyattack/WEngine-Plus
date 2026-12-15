@@ -116,7 +116,7 @@
       "ui_wep_sort_popular_6months": "Most Popular (6 Months)",
       "ui_wep_sort_recently_updated": "Recently Updated",
       "ui_wep_sort_subscribers": "Total Unique Subscribers",
-      "ui_wep_plugin_settings": "WEngine-Plus",
+      "ui_wep_plugin_settings": "WEngine-Plus", "ui_wep_settings_tooltip": "WEngine+ settings",
       "ui_wep_plugins_loading_notice": "Plugins are loading, please wait... Download and Extract will be available when ready.",
       "ui_wep_steam_web_session": "Steam Web Session",
       "ui_wep_btn_login": "Login",
@@ -238,6 +238,23 @@
       "ui_wep_tag_media_integration": "Media Integration",
       "ui_wep_tag_user_shortcut": "User Shortcut",
       "ui_wep_tag_video_texture": "Video Texture",
+      "ui_wep_tab_collections": "Collections",
+      "ui_wep_collections_all": "All Collections",
+      "ui_wep_collections_empty": "No collections found",
+      "ui_wep_collections_error": "Could not load collections",
+      "ui_wep_collections_rate_limited": "Steam temporarily rate-limited requests. Try again in {{seconds}} seconds.",
+      "ui_wep_collections_loading": "Loading collections...",
+      "ui_wep_collections_for_item": "In collections",
+      "ui_wep_collections_see_all": "All {{count}} collections",
+      "ui_wep_collection_items": "{{count}} wallpapers",
+      "ui_wep_collection_badge": "Collection",
+      "ui_wep_collection_open": "Open collection",
+      "ui_wep_sort_collection_order": "Collection order",
+      "ui_wep_filter_collection_type": "Wallpaper type",
+      "ui_wep_filter_collection_rating": "Rating",
+      "ui_wep_rating_4plus": "4+ stars",
+      "ui_wep_rating_5": "5 stars",
+      "ui_wep_filter_installed_only": "Installed only",
     },
     "ru-ru": {
       "ui_wep_update_check_tooltip": "Нажмите для проверки (Shift+клик — тест обновления)",
@@ -308,7 +325,7 @@
       "ui_wep_sort_popular_6months": "Популярные (6 месяцев)",
       "ui_wep_sort_recently_updated": "Недавно обновлённые",
       "ui_wep_sort_subscribers": "Всего уникальных подписчиков",
-      "ui_wep_plugin_settings": "WEngine-Plus",
+      "ui_wep_plugin_settings": "WEngine-Plus", "ui_wep_settings_tooltip": "Настройки WEngine+",
       "ui_wep_plugins_loading_notice": "Плагины загружаются, подождите... Скачивание и распаковка станут доступны после загрузки.",
       "ui_wep_steam_web_session": "Веб-сессия Steam",
       "ui_wep_btn_login": "Войти",
@@ -430,6 +447,23 @@
       "ui_wep_tag_media_integration": "Интеграция с медиа",
       "ui_wep_tag_user_shortcut": "Пользовательский ярлык",
       "ui_wep_tag_video_texture": "Видеотекстура",
+      "ui_wep_tab_collections": "Коллекции",
+      "ui_wep_collections_all": "Все коллекции",
+      "ui_wep_collections_empty": "Коллекции не найдены",
+      "ui_wep_collections_error": "Не удалось загрузить коллекции",
+      "ui_wep_collections_rate_limited": "Steam временно ограничил запросы. Попробуйте снова через {{seconds}} секунд.",
+      "ui_wep_collections_loading": "Загрузка коллекций...",
+      "ui_wep_collections_for_item": "В коллекциях",
+      "ui_wep_collections_see_all": "Все коллекции ({{count}})",
+      "ui_wep_collection_items": "Обоев: {{count}}",
+      "ui_wep_collection_badge": "Коллекция",
+      "ui_wep_collection_open": "Открыть коллекцию",
+      "ui_wep_sort_collection_order": "Порядок коллекции",
+      "ui_wep_filter_collection_type": "Тип обоев",
+      "ui_wep_filter_collection_rating": "Рейтинг",
+      "ui_wep_rating_4plus": "4+ звезды",
+      "ui_wep_rating_5": "5 звёзд",
+      "ui_wep_filter_installed_only": "Только установленные",
     },
     "zh-chs": {
       "ui_wep_update_check_tooltip": "单击检查更新（Shift+单击测试更新）",
@@ -500,7 +534,7 @@
       "ui_wep_sort_popular_6months": "最受欢迎（6 个月）",
       "ui_wep_sort_recently_updated": "最近更新",
       "ui_wep_sort_subscribers": "独立订阅总数",
-      "ui_wep_plugin_settings": "WEngine-Plus",
+      "ui_wep_plugin_settings": "WEngine-Plus", "ui_wep_settings_tooltip": "WEngine+ 设置",
       "ui_wep_plugins_loading_notice": "插件正在加载，请稍候……就绪后即可下载和解包。",
       "ui_wep_steam_web_session": "Steam 网页会话",
       "ui_wep_btn_login": "登录",
@@ -622,6 +656,23 @@
       "ui_wep_tag_media_integration": "媒体集成",
       "ui_wep_tag_user_shortcut": "用户快捷方式",
       "ui_wep_tag_video_texture": "视频纹理",
+      "ui_wep_tab_collections": "合集",
+      "ui_wep_collections_all": "全部合集",
+      "ui_wep_collections_empty": "未找到合集",
+      "ui_wep_collections_error": "无法加载合集",
+      "ui_wep_collections_rate_limited": "Steam 暂时限制了请求频率。请在 {{seconds}} 秒后重试。",
+      "ui_wep_collections_loading": "正在加载合集……",
+      "ui_wep_collections_for_item": "所在合集",
+      "ui_wep_collections_see_all": "全部 {{count}} 个合集",
+      "ui_wep_collection_items": "{{count}} 张壁纸",
+      "ui_wep_collection_badge": "合集",
+      "ui_wep_collection_open": "打开合集",
+      "ui_wep_sort_collection_order": "合集顺序",
+      "ui_wep_filter_collection_type": "壁纸类型",
+      "ui_wep_filter_collection_rating": "评分",
+      "ui_wep_rating_4plus": "4 星及以上",
+      "ui_wep_rating_5": "5 星",
+      "ui_wep_filter_installed_only": "仅已安装",
     },
   }),
   (window.WengineHelper = {
@@ -1140,6 +1191,17 @@
         });
     },
     browse: function (i) {
+      // Steam profile workshop pages ignore search/sort parameters. For an
+      // author view with a search phrase or a non-default sort, aggregate the
+      // author's pages once and apply the search/sort locally.
+      if (
+        i &&
+        i.itemid &&
+        !i._authorBase &&
+        (String(i.text || "").trim() || (i.sort && i.sort !== "most_recent"))
+      ) {
+        return this._browseAuthorAggregated(i);
+      }
       var self = this;
       return this.ensureRunning().then(function () {
         var params = new URLSearchParams();
@@ -1150,7 +1212,9 @@
           params.set("num_per_page", "50");
         }
         if (i.sort) params.set("sort", String(i.sort));
-        if (i.text) params.set("text", String(i.text).replace(/^"(.*)"$/, "$1"));
+        // Keep surrounding quotes: the daemon turns them into Steam's exact
+        // search (search_text_mode=1).
+        if (i.text) params.set("text", String(i.text));
         var reqTags = (i.requiredTags || []).slice();
         if (reqTags.length) {
           params.set("required_tags", reqTags.join(","));
@@ -1179,6 +1243,236 @@
               token: i.token,
               isbackup: false,
             };
+        });
+      });
+    },
+    _fetchAllAuthorItems: function (i) {
+      var self = this;
+      var base = {
+        itemid: i.itemid,
+        sort: "most_recent",
+        page: 1,
+        requiredTags: i.requiredTags || [],
+        excludedTags: i.excludedTags || [],
+        token: 0,
+        _authorBase: true,
+      };
+      return self.browse(base).then(function (first) {
+        var pageCount = Math.max(1, first.pagecount || 1);
+        // Bound the aggregation for authors with huge catalogs.
+        var maxPages = Math.min(pageCount, 50);
+        var pages = [];
+        pages[0] = first.wallpapers || [];
+        var next = 2;
+        function worker() {
+          if (next > maxPages) return Promise.resolve();
+          var n = next++;
+          return self.browse(Object.assign({}, base, { page: n })).then(
+            function (r) {
+              pages[n - 1] = r.wallpapers || [];
+              return worker();
+            },
+            function () {
+              pages[n - 1] = [];
+              return worker();
+            }
+          );
+        }
+        var workers = [];
+        for (var w = 0; w < 3; w++) workers.push(worker());
+        return Promise.all(workers).then(function () {
+          var out = [];
+          var seen = {};
+          for (var pi = 0; pi < pages.length; pi++) {
+            var list = pages[pi] || [];
+            for (var k = 0; k < list.length; k++) {
+              var item = list[k];
+              if (item && item.workshopid && !seen[item.workshopid]) {
+                seen[item.workshopid] = true;
+                out.push(item);
+              }
+            }
+          }
+          return out;
+        });
+      });
+    },
+    _browseAuthorAggregated: function (i) {
+      var self = this;
+      var cache = self._authorAggregateCache || (self._authorAggregateCache = {});
+      var key = JSON.stringify([String(i.itemid), i.requiredTags || [], i.excludedTags || []]);
+      var cached = cache[key];
+      var pending =
+        cached && Date.now() - cached.at < 300000
+          ? Promise.resolve(cached.items)
+          : self._fetchAllAuthorItems(i).then(function (items) {
+              cache[key] = { at: Date.now(), items: items };
+              return items;
+            });
+      return pending.then(function (all) {
+        var q = String(i.text || "").trim();
+        var exact = q.length >= 2 && q.charAt(0) === '"' && q.charAt(q.length - 1) === '"';
+        var needle = (exact ? q.slice(1, -1) : q).trim().toLowerCase();
+        var tokens = needle ? needle.split(/\s+/).filter(Boolean) : [];
+        var rows = [];
+        for (var k = 0; k < all.length; k++) {
+          var it = all[k];
+          if (tokens.length) {
+            var hay = (
+              String(it.title || "") +
+              " " +
+              String(it.author || "") +
+              " " +
+              String(it.description || "") +
+              " " +
+              String(it.tags || "")
+            ).toLowerCase();
+            if (exact) {
+              if (hay.indexOf(needle) < 0) continue;
+            } else {
+              var ok = true;
+              for (var ti = 0; ti < tokens.length; ti++) {
+                if (hay.indexOf(tokens[ti]) < 0) {
+                  ok = false;
+                  break;
+                }
+              }
+              if (!ok) continue;
+            }
+          }
+          rows.push({ item: it, order: k });
+        }
+        function ts(v) {
+          if (typeof v === "number") return v > 1e12 ? v : v * 1000;
+          var s = String(v || "").trim();
+          if (!s) return 0;
+          if (/^\d+$/.test(s)) {
+            var n = Number(s);
+            return n > 1e12 ? n : n * 1000;
+          }
+          var t = Date.parse(s);
+          return isNaN(t) ? 0 : t;
+        }
+        rows.sort(function (a, b) {
+          var x = a.item;
+          var y = b.item;
+          if (i.sort === "top_rated") {
+            return (
+              (Number(y.rating) || 0) - (Number(x.rating) || 0) ||
+              (Number(y.votesup) || 0) - (Number(x.votesup) || 0) ||
+              a.order - b.order
+            );
+          }
+          if (i.sort === "name") {
+            return (
+              String(x.title || "").localeCompare(String(y.title || ""), undefined, { sensitivity: "base" }) ||
+              a.order - b.order
+            );
+          }
+          if (i.sort === "last_updated") {
+            var du = ts(y.updated_date) - ts(x.updated_date);
+            if (du) return du;
+          }
+          var dp = ts(y.posted_date) - ts(x.posted_date);
+          if (dp) return dp;
+          return a.order - b.order;
+        });
+        var arr = rows.map(function (r) {
+          return r.item;
+        });
+        var per = 30;
+        var page = Math.max(1, Number(i.page) || 1);
+        var pageCount = Math.max(1, Math.ceil(arr.length / per));
+        if (page > pageCount) page = pageCount;
+        return {
+          action: "queryWorkshop",
+          wallpapers: arr.slice((page - 1) * per, page * per),
+          pagecount: pageCount,
+          token: i.token,
+          isbackup: false,
+          total_items: arr.length,
+        };
+      });
+    },
+    getCollections: function (i) {
+      var self = this;
+      i = i || {};
+      return this.ensureRunning().then(function () {
+        var params = new URLSearchParams();
+        params.set("page", String(i.page || 1));
+        if (i.sort) params.set("sort", String(i.sort));
+        if (i.text) params.set("text", String(i.text));
+        if (i.childpublishedfileid) {
+          params.set("childpublishedfileid", String(i.childpublishedfileid));
+        }
+        if (i.limit) params.set("num_per_page", String(i.limit));
+        if (i.token) params.set("token", String(i.token));
+        return fetch(self.url + "/api/workshop/collections?" + params.toString()).then(
+          function (resp) {
+            return resp
+              .json()
+              .catch(function () {
+                return {};
+              })
+              .then(function (data) {
+                data = data || {};
+                if (!resp.ok || data.rate_limited) {
+                  var message = String(data.error || "Worker collections HTTP " + resp.status);
+                  var err = new Error(message);
+                  err.status = resp.status;
+                  err.rateLimited =
+                    resp.status === 429 ||
+                    !!data.rate_limited ||
+                    /http 429|status 429|too many requests/i.test(message);
+                  err.retryAfterSecs = Number(data.retry_after_secs) || (err.rateLimited ? 30 : 0);
+                  throw err;
+                }
+                return {
+                  action: data.action || "queryWorkshop",
+                  wallpapers: data.wallpapers || [],
+                  pagecount: data.pagecount || 1,
+                  token: i.token || 0,
+                  isbackup: !!data.isbackup,
+                  total_items: data.total_items || 0,
+                  error: data.error || null,
+                };
+              });
+          }
+        );
+      });
+    },
+    getCollection: function (id) {
+      var self = this;
+      return this.ensureRunning().then(function () {
+        return fetch(
+          self.url + "/api/workshop/collection?id=" + encodeURIComponent(String(id || ""))
+        )
+          .then(function (r) {
+            return r
+              .json()
+              .catch(function () {
+                return {};
+              })
+              .then(function (body) {
+                if (!r.ok) {
+                  var message = (body && body.error) || "HTTP " + r.status;
+                  var rateLimited =
+                    r.status === 429 ||
+                    !!(body && body.rate_limited) ||
+                    /http 429|status 429|too many requests/i.test(String(message));
+                  return {
+                    ok: false,
+                    status: r.status,
+                    error: message,
+                    rateLimited: rateLimited,
+                    retryAfterSecs: Number(body && body.retry_after_secs) || (rateLimited ? 30 : 0),
+                  };
+                }
+                return { ok: true, collection: body };
+              });
+          })
+          .catch(function (err) {
+            return { ok: false, status: 0, error: String(err) };
           });
       });
     },
@@ -1694,6 +1988,35 @@
                 return window.WengineHelper.checkUpdate({ force: !!manual, mock: isMock });
               }
             }),
+            // The WEngine-Plus tab moved from the source row into this gear.
+            // Open it from any route: jump to the browse view first and wait
+            // for the real controller when the route is still loading.
+            (a.openWepSettings = function (ev) {
+              if (ev) {
+                if (ev.preventDefault) ev.preventDefault();
+                if (ev.stopPropagation) ev.stopPropagation();
+              }
+              var onBrowse = String(window.location.hash || "").indexOf("browsewallpapers") >= 0;
+              var ctrl = window.browseWallpapersCtrl;
+              if (onBrowse && ctrl && ctrl.openWepSettingsFromTitlebar) {
+                ctrl.openWepSettingsFromTitlebar();
+                return;
+              }
+              window.__WEP_OPEN_SETTINGS__ = true;
+              if (!onBrowse) window.location.hash = "#/browsewallpapers";
+              var tries = 0;
+              var timer = setInterval(function () {
+                var controller = window.browseWallpapersCtrl;
+                if (controller && controller.openWepSettingsFromTitlebar) {
+                  clearInterval(timer);
+                  window.__WEP_OPEN_SETTINGS__ = false;
+                  controller.openWepSettingsFromTitlebar();
+                } else if (++tries > 50) {
+                  clearInterval(timer);
+                  window.__WEP_OPEN_SETTINGS__ = false;
+                }
+              }, 100);
+            }),
             (a.startAppUpdate = function () {
               if (e.startAppUpdate) return e.startAppUpdate();
               if (window.WengineHelper && window.WengineHelper.startUpdateDownload) {
@@ -1911,6 +2234,33 @@
                     e.ctx.info.checkboxNotChecked.show(),
                     e.ctx.info.checkbox.removeClass("visible")));
             }
+            // WEP delta: the radial progress overlay is only valid while the
+            // card is downloading. A finished download keeps the short 100 %
+            // finish animation, while a cancelled or failed one is removed at
+            // once so a stale overlay cannot outlive the task (and a cleared
+            // downloadpercent can never turn into "NaN%").
+            function releaseProgress(t, finished) {
+              j.cancel(t.ctx.progressShowTimeout);
+              j.cancel(t.ctx.progressHideTimeout);
+              if (!t.ctx.progress) return;
+              var remove = function () {
+                if (!t.ctx.progress) return;
+                s.findAndRemove(t.progressContext);
+                if (t.progressContext) t.progressContext.$destroy();
+                t.ctx.progress.remove();
+                delete t.progressContext;
+                delete t.ctx.progress;
+                t.ctx.downloadElement.removeClass("hideProgress finishProgress");
+                t.ctx.downloadElement.hide();
+              };
+              if (!finished) {
+                remove();
+                return;
+              }
+              t.ctx.downloadElement.addClass("hideProgress");
+              t.ctx.downloadElement.addClass("finishProgress");
+              t.ctx.progressHideTimeout = j(remove, 700);
+            }
             function w(t) {
               switch (m.wtTag) {
                 case "exploreHighlights":
@@ -1946,19 +2296,7 @@
                   switch (
                     (t.removeClass("installed downloadable"),
                     t.ctx.progress && "downloading" !== cardStatus
-                      ? (j.cancel(t.ctx.progressShowTimeout),
-                        j.cancel(t.ctx.progressHideTimeout),
-                        t.ctx.downloadElement.addClass("hideProgress"),
-                        "installed" === cardStatus &&
-                          t.ctx.downloadElement.addClass("finishProgress"),
-                        (t.ctx.progressHideTimeout = j(function () {
-                          (s.findAndRemove(t.progressContext),
-                            t.progressContext.$destroy(),
-                            t.ctx.progress.remove(),
-                            delete t.progressContext,
-                            delete t.ctx.progress,
-                            t.ctx.downloadElement.hide());
-                        }, 700)))
+                      ? releaseProgress(t, "installed" === cardStatus)
                       : t.ctx.progress ||
                         "downloading" !== cardStatus ||
                         (t.ctx.downloadElement.removeClass("finishProgress"),
@@ -2071,6 +2409,33 @@
                     : t.ctx.avatar.hide()),
                   _(t),
                   y(t));
+              }
+              // Collection badge lifecycle. Tiles are recycled when the grid
+              // switches between collection cards and wallpaper cards (same
+              // "collections" wtTag), so the class/badge must follow the item
+              // instead of being decided only at element-creation time.
+              var isCollectionCard = !!(
+                t.ctx.wallpaper && t.ctx.wallpaper.is_collection
+              );
+              if (isCollectionCard) {
+                t.addClass("collectionCard");
+                if (!t.ctx.collectionBadge) {
+                  t.ctx.collectionBadge = angular
+                    .element(document.createElement("span"))
+                    .addClass("collectionCardBadge");
+                  t.append(t.ctx.collectionBadge);
+                }
+                t.ctx.collectionBadge.css("display", "");
+                t.ctx.collectionBadge.html(
+                  '<span class="fas fa-layer-group"></span> ' +
+                    (t.ctx.wallpaper.item_count || 0)
+                );
+              } else {
+                t.removeClass("collectionCard");
+                if (t.ctx.collectionBadge) {
+                  t.ctx.collectionBadge.remove();
+                  delete t.ctx.collectionBadge;
+                }
               }
               var i, n;
             }
@@ -2228,6 +2593,7 @@
                     (s = angular.element(s)),
                     c.append((a.icons = s)),
                     "wtFlagcallback" in v &&
+                      "collections" !== m.wtTag &&
                       ((s = angular.element(document.createElement("div"))),
                       (t = x(a)),
                       s.addClass("checker"),
@@ -2290,6 +2656,13 @@
                     u.append(f),
                     (l.avatar = f),
                     p.addClass("captionHighlights"));
+              }
+              if (e.is_collection) {
+                c.addClass("collectionCard");
+                f = angular.element(document.createElement("span"));
+                (f.addClass("collectionCardBadge"),
+                  c.append(f),
+                  (l.collectionBadge = f));
               }
               ((l.title = g),
                 u.append(g),
@@ -4035,6 +4408,8 @@
           if (!author) return;
           if (W.sourceIsInstalled) {
             W.filterAuthor.installedAuthor = author;
+            u.current = 1;
+            W.pagination.current = 1;
             z();
           } else if (W.sourceIsWorkshop) {
             W.filter.text = author;
@@ -4423,6 +4798,13 @@
         // Once the daemon reports a completed task, a stale poll response or an
         // engine folder rescan must not put the card back into "downloading".
         W._completedDownloads = {};
+        // Cancellation is sticky: an in-flight task poll captured before the
+        // cancel was processed may still say "starting"/"running". Remembering
+        // the cancel keeps the card downloadable until a new download starts
+        // (or the marker expires), so a stale snapshot cannot resurrect the
+        // progress overlay. See startWorkshopDownload/purgeCancelledDownload.
+        W._cancelledDownloads = {};
+        W._CANCEL_STALE_MS = 10000;
         W.findWallpaperById = function (id) {
           var wid = String(id || "");
           if (!wid) return null;
@@ -4490,14 +4872,32 @@
             var wid = W.getWallpaperWorkshopId(item);
             if (!wid) return;
             var task = tasks ? tasks[wid] : null;
+            // A snapshot that still reports the cancelled run as active must
+            // not revive the card. Expire the marker as a safety net in case a
+            // cancel was refused or the daemon started a new run on its own.
+            if (task && (task.phase === "starting" || task.phase === "running")) {
+              var cancelledAt = W._cancelledDownloads[wid];
+              if (cancelledAt && now - cancelledAt < W._CANCEL_STALE_MS) {
+                task = null;
+                delete W._pendingDownloads[wid];
+              } else if (cancelledAt) {
+                delete W._cancelledDownloads[wid];
+              }
+            }
+            if (task && task.phase === "cancelled") {
+              W._cancelledDownloads[wid] = W._cancelledDownloads[wid] || now;
+            } else if (task && task.phase === "failed") {
+              delete W._cancelledDownloads[wid];
+            }
             if (task && task.phase === "completed") {
               W._completedDownloads[wid] = true;
+              delete W._cancelledDownloads[wid];
             }
-            if (task) {
+            if (task && task.phase !== "cancelled" && task.phase !== "failed") {
               W._pendingDownloads[wid] = now;
             }
             var waitingForTask = false;
-            if (!task && W._pendingDownloads[wid]) {
+            if (!task && W._pendingDownloads[wid] && !W._cancelledDownloads[wid]) {
               if (now - W._pendingDownloads[wid] < 15000) {
                 waitingForTask = true;
               } else {
@@ -4534,9 +4934,9 @@
             }
             if (status === "downloading") {
               var percent;
-              if (task && typeof task.progress === "number") {
+              if (task && typeof task.progress === "number" && isFinite(task.progress)) {
                 percent = task.progress;
-              } else if (typeof item.downloadpercent === "number" && item.downloadpercent > 0) {
+              } else if (typeof item.downloadpercent === "number" && isFinite(item.downloadpercent) && item.downloadpercent > 0) {
                 percent = item.downloadpercent;
               } else {
                 percent = 0;
@@ -4544,11 +4944,23 @@
               // The engine's radial hides its label at exactly 0; a tiny epsilon
               // keeps a stable "0%" visible until the first progress line.
               if (!(percent > 0)) percent = 0.01;
-              item.downloadpercent = percent;
+              item.downloadpercent = Math.min(100, percent);
               item.downloadlabel = "";
             } else {
-              delete item.downloadpercent;
-              delete item.downloadlabel;
+              // The radialProgress overlay reads this value until its hide
+              // animation tears it down. Keep it finite (100 for a finished
+              // download, 0 otherwise) instead of deleting it: an undefined or
+              // NaN percent renders "NaN%" in the overlay.
+              if (W._completedDownloads[wid]) {
+                item.downloadpercent = 100;
+                item.downloadlabel = "";
+              } else if (typeof item.downloadpercent === "number") {
+                item.downloadpercent = 0;
+                item.downloadlabel = "";
+              } else {
+                delete item.downloadpercent;
+                delete item.downloadlabel;
+              }
             }
           }
           function applyList(list) {
@@ -4577,10 +4989,20 @@
           if (!wid) return null;
           if (W._completedDownloads[wid]) return "installed";
           var task = W.activeDownloads && W.activeDownloads[wid];
+          // A cancelled card is terminal even if an older poll snapshot still
+          // lists the task as running. Never fall through to the pending window
+          // for it, otherwise the 0% overlay comes back with no task behind it.
+          if (
+            W._cancelledDownloads[wid] &&
+            (!task || task.phase === "starting" || task.phase === "running" || task.phase === "cancelled")
+          ) {
+            delete W._pendingDownloads[wid];
+            return null;
+          }
           if (task) {
             if (task.phase === "completed") return "installed";
             if (task.phase === "starting" || task.phase === "running") {
-              if (!(wallpaper.downloadpercent > 0)) wallpaper.downloadpercent = 0.01;
+              if (!(wallpaper.downloadpercent > 0) || !isFinite(wallpaper.downloadpercent)) wallpaper.downloadpercent = 0.01;
               if (wallpaper.downloadlabel === undefined) wallpaper.downloadlabel = "";
               return "downloading";
             }
@@ -4588,11 +5010,15 @@
               return null;
             }
           }
+          if (W._cancelledDownloads[wid]) {
+            delete W._pendingDownloads[wid];
+            return null;
+          }
           if (
             W._pendingDownloads[wid] &&
             Date.now() - W._pendingDownloads[wid] < 15000
           ) {
-            if (!(wallpaper.downloadpercent > 0)) wallpaper.downloadpercent = 0.01;
+            if (!(wallpaper.downloadpercent > 0) || !isFinite(wallpaper.downloadpercent)) wallpaper.downloadpercent = 0.01;
             if (wallpaper.downloadlabel === undefined) wallpaper.downloadlabel = "";
             return "downloading";
           }
@@ -4608,7 +5034,9 @@
             if (!item) return;
             var wid = W.getWallpaperWorkshopId(item);
             if (!wid || W._completedDownloads[wid]) return;
+            if (W._cancelledDownloads[wid]) return;
             var task = tasks[wid];
+            if (task && (task.phase === "failed" || task.phase === "cancelled")) return;
             var running =
               task && (task.phase === "starting" || task.phase === "running");
             var pending =
@@ -4617,11 +5045,11 @@
             if (!running && !pending) return;
             if (item.status !== "downloading") item.status = "downloading";
             var percent =
-              task && typeof task.progress === "number"
+              task && typeof task.progress === "number" && isFinite(task.progress)
                 ? task.progress
                 : item.downloadpercent;
             if (!(percent > 0)) percent = 0.01;
-            item.downloadpercent = percent;
+            item.downloadpercent = Math.min(100, percent);
             item.downloadlabel = "";
           }
           function applyList(list) {
@@ -4649,6 +5077,7 @@
             W.listingMetaCache[wid] = W.listingMetadataValue(item);
             W._pendingDownloads[wid] = Date.now();
             delete W._completedDownloads[wid];
+            delete W._cancelledDownloads[wid];
             item.status = "downloading";
             item.downloadpercent = 0.01;
             item.downloadlabel = "";
@@ -4665,7 +5094,12 @@
           var wid = String(id || "");
           if (!wid) return;
           delete W._pendingDownloads[wid];
+          delete W._completedDownloads[wid];
           delete W.listingMetaCache[wid];
+          W._cancelledDownloads[wid] = Date.now();
+          if (W.activeDownloads && W.activeDownloads[wid]) {
+            delete W.activeDownloads[wid];
+          }
           if (window.WengineHelper && window.WengineHelper.removeInstalledWorkshopId) {
             window.WengineHelper.removeInstalledWorkshopId(wid);
           }
@@ -4686,8 +5120,8 @@
               var w = list[i];
               if (!w || W.getWallpaperWorkshopId(w) !== wid) continue;
               w.status = "downloadable";
-              delete w.downloadpercent;
-              delete w.downloadlabel;
+              if (typeof w.downloadpercent === "number") w.downloadpercent = 0;
+              w.downloadlabel = "";
             }
           };
           reset(W.queryWallpapers);
@@ -4700,8 +5134,8 @@
           }
           if (W.currentSelection && W.getWallpaperWorkshopId(W.currentSelection) === wid) {
             W.currentSelection.status = "downloadable";
-            delete W.currentSelection.downloadpercent;
-            delete W.currentSelection.downloadlabel;
+            if (typeof W.currentSelection.downloadpercent === "number") W.currentSelection.downloadpercent = 0;
+            W.currentSelection.downloadlabel = "";
           }
           W.refreshWallpaperGrid();
           if (W.sourceIsInstalled) z();
@@ -4711,8 +5145,21 @@
           var wid = String(pubfileid);
           delete W.listingMetaCache[wid];
           delete W._pendingDownloads[wid];
+          // Hide the progress overlay immediately; purgeCancelledDownload keeps
+          // the marker if the daemon confirms the cancel.
+          W._cancelledDownloads[wid] = Date.now();
+          if (W.currentSelection && W.getWallpaperWorkshopId(W.currentSelection) === wid) {
+            W.currentSelection.status = "downloadable";
+            if (typeof W.currentSelection.downloadpercent === "number") W.currentSelection.downloadpercent = 0;
+            W.currentSelection.downloadlabel = "";
+          }
+          W.refreshWallpaperGrid();
           window.WengineHelper.cancelDownload(pubfileid).then(function (res) {
-            if (res && res.ok) W.purgeCancelledDownload(wid);
+            if (res && res.ok) {
+              W.purgeCancelledDownload(wid);
+            } else {
+              delete W._cancelledDownloads[wid];
+            }
             W.refreshDownloadsAndPlugins();
           });
         };
@@ -5124,7 +5571,12 @@
           });
         };
         setInterval(function () {
-          if (W.sourceIsWorkshop || W.sourceIsInstalled) {
+          if (
+            W.sourceIsWorkshop ||
+            W.sourceIsInstalled ||
+            W.sourceIsExplore ||
+            (W.sourceIsCollections && !!W.activeCollection)
+          ) {
             W.refreshDownloadsAndPlugins();
           }
         }, 1500);
@@ -6849,6 +7301,19 @@
         }),
           (W.callbackWallpaperAllMouse = function (e, o, t) {
             var a, i, n, r, s;
+            if (o && o.is_collection && W.sourceIsCollections && !W.activeCollection) {
+              t.stopPropagation();
+              if ("left" === e || "dbl" === e) {
+                W.openCollection(o);
+              } else if ("right" === e) {
+                B.builder()
+                  .button("ui_wep_collection_open", "fas fa-folder-open", function () {
+                    W.openCollection(o);
+                  })
+                  .open(W, t);
+              }
+              return;
+            }
             if ((t.stopPropagation(), o && "highlightItem" === o.type))
               "left" === e && W.pushExplorePage(o);
             else
@@ -8014,6 +8479,12 @@
         W.callbackWallpaperSelected = function (e) {
           W.detailsRateLimited = false;
           var t, a;
+          // Collection cards in the Collections list open the collection
+          // instead of acting as a wallpaper.
+          if (e && e.is_collection && W.sourceIsCollections && !W.activeCollection) {
+            W.openCollection(e);
+            return;
+          }
           if (e && !e.type) e.type = "Scene";
           "folder" === e.type
             ? W.navigateFolder(e)
@@ -8062,10 +8533,10 @@
                       "hasrating", "rating_star_file", "num_ratings",
                       "posted_date", "updated_date", "installed_ts", "tags"
                     ];
-                    var isInstalledMode = W.sourceIsInstalled || !W.sourceIsWorkshop;
+                    var isInstalledMode = W.sourceIsInstalled;
                     var curMeta = W.getMetaForWallpaper ? W.getMetaForWallpaper(e) : null;
                     if (curMeta) {
-                      if (W.sourceIsWorkshop) {
+                      if (W.isOnlineWorkshopSource()) {
                         angular.extend(e, curMeta);
                       } else {
                         for (var sk = 0; sk < safeKeys.length; sk++) {
@@ -8092,7 +8563,7 @@
                     // for tiles whose author did not come through, so the author row
                     // does not stay on the engine's "pending" placeholder forever.
                     var sparseListing =
-                      W.sourceIsWorkshop &&
+                      W.isOnlineWorkshopSource() &&
                       (!e.author ||
                         (!curMeta && !e.description && !e.file_size && !e.tags));
                     var wantsDetails =
@@ -8150,7 +8621,10 @@
                               angular.extend(W.installedMetadata[String(wid)], det);
                             }
 
-                            if (W.sourceIsWorkshop) {
+                            if (W.isOnlineWorkshopSource()) {
+                              if (W.isWallpaperInstalled && W.isWallpaperInstalled(wid)) {
+                                det.status = "installed";
+                              }
                               angular.extend(e, det);
                               if (W.currentSelection && (W.currentSelection === e || W.currentSelection.workshopid === wid)) {
                                 angular.extend(W.currentSelection, det);
@@ -8211,7 +8685,15 @@
                 }
               : W.sourceIsWorkshop
                 ? { source: "workshop", page: W.pagination.current }
-                : void 0;
+                : W.sourceIsCollections
+                  ? {
+                      source: "collections",
+                      collectionId: W.activeCollection
+                        ? W.activeCollection.collection_id
+                        : "",
+                      page: W.pagination.current,
+                    }
+                  : void 0;
         }
         function Pt(e, t) {
           var a;
@@ -11894,6 +12376,8 @@
                 authorName = W.steamUserInfos[e].name;
               }
               W.filterAuthor.installedAuthor = authorName;
+              u.current = 1;
+              W.pagination.current = 1;
               z();
               return;
             }
@@ -11975,6 +12459,25 @@
               W.setListSourceRecorded("installed"));
           }),
           (W.setListSourceRecorded = function (e) {
+            // Clicking the active Collections tab returns to the collections
+            // list without losing its current page.
+            if ("collections" === e && W.sourceIsCollections) {
+              var wasDetailOrFiltered = !!W.activeCollection || !!W.collectionChildFilter;
+              W.activeCollection = null;
+              W.collectionChildFilter = null;
+              W.collectionError = false;
+              W.collectionDetailLoading = false;
+              W.collectionLoading = false;
+              W.currentSelection = undefined;
+              W._pendingCollectionOpen = null;
+              W.pagination = collectionPager;
+              W.filter = W.collectionFilter;
+              W._setCollectionFilterRef && W._setCollectionFilterRef();
+              W.sortOptions = W.collectionSortOptions;
+              W.showFilter.visible = false;
+              W.loadCollections(false);
+              return;
+            }
             (W.pushNavigationHistory(Et()), W.setListSource(e));
           }),
           (W.setListSource = function (e) {
@@ -12017,8 +12520,12 @@
                 (W.sourceIsPluginSettings = "pluginSettings" === e),
                 (W.sourceIsWorkshop = "workshop" === e),
                 (W.sourceIsExplore = "explore" === e),
+                (W.sourceIsCollections = "collections" === e),
                 (W.sourceIsInstalled =
-                  !W.sourceIsWorkshop && !W.sourceIsExplore && !W.sourceIsPluginSettings),
+                  !W.sourceIsWorkshop &&
+                  !W.sourceIsExplore &&
+                  !W.sourceIsCollections &&
+                  !W.sourceIsPluginSettings),
                 jt(),
                 W.sourceIsWorkshop
                   ? ((W.pagination = ge),
@@ -12032,12 +12539,19 @@
                       (W.filter = {}),
                       (W.filterTemp = we()),
                       (W.sortOptions = []))
-                    : W.sourceIsInstalled &&
-                      ((W.pagination = u),
-                      (W.filter = h),
-                      (W.filterHelper = W.filterHelperBySource.installed),
-                      (W.filterTemp = ce),
-                      (W.sortOptions = de)),
+                    : W.sourceIsCollections
+                      ? ((W.pagination = W.activeCollection ? collectionDetailPager : collectionPager),
+                        (W.filter = W.activeCollection ? W.collectionDetailFilter : W.collectionFilter),
+                        (W._setCollectionFilterRef && W._setCollectionFilterRef()),
+                        (W.filterTemp = we()),
+                        (W.sortOptions = W.activeCollection ? W.collectionDetailSortOptions : W.collectionSortOptions),
+                        (W.showFilter.visible = !1))
+                      : W.sourceIsInstalled &&
+                        ((W.pagination = u),
+                        (W.filter = h),
+                        (W.filterHelper = W.filterHelperBySource.installed),
+                        (W.filterTemp = ce),
+                        (W.sortOptions = de)),
                 (W.filterProxy.ratingtags = angular.copy(W.filter.ratingtags)),
                 (W.showFilter.base = !1),
                 (W.showFilter.counts = !1),
@@ -12057,6 +12571,40 @@
                 W.sourceIsInstalled &&
                   (W.dedupeInstalledWallpapers && W.dedupeInstalledWallpapers(), z()),
                 W.sourceIsWorkshop && P(),
+                W.sourceIsCollections &&
+                  (function () {
+                    var pending = W._pendingCollectionOpen;
+                    W._pendingCollectionOpen = null;
+                    if (pending) {
+                      W.pagination = collectionDetailPager;
+                      W.filter = W.collectionDetailFilter;
+                      W._setCollectionFilterRef && W._setCollectionFilterRef();
+                      W.sortOptions = W.collectionDetailSortOptions;
+                      W.loadCollection(pending.id, pending.title);
+                    } else if (W.activeCollection) {
+                      // Coming back from another source: keep the opened
+                      // collection and its current page.
+                      W.pagination = collectionDetailPager;
+                      W.filter = W.collectionDetailFilter;
+                      W._setCollectionFilterRef && W._setCollectionFilterRef();
+                      W.sortOptions = W.collectionDetailSortOptions;
+                      if (W.collectionDetailLoading) {
+                        W.loadCollection(W.activeCollection.collection_id, W.activeCollection.title, true);
+                      } else if (W.collectionError) {
+                        W.sortedWallpapers = [];
+                        W.queryWallpapers = [];
+                        W.refreshWallpaperGrid();
+                      } else {
+                        W.applyCollectionItems();
+                      }
+                    } else {
+                      W.pagination = collectionPager;
+                      W.filter = W.collectionFilter;
+                      W._setCollectionFilterRef && W._setCollectionFilterRef();
+                      W.sortOptions = W.collectionSortOptions;
+                      W.loadCollections(false);
+                    }
+                  })(),
                 W.skipNextFilterDebounce());
             }
           }),
@@ -12106,7 +12654,12 @@
                       ? W.isUsingBackup
                         ? (Ca = m(P, 1e3))
                         : P()
-                      : (z(), X.scrollTop(0))));
+                      : W.sourceIsCollections
+                        ? (W.activeCollection
+                            ? W.applyCollectionItems()
+                            : W.loadCollections(false),
+                          X.scrollTop(0))
+                        : (z(), X.scrollTop(0))));
           }),
           (W.callbackCancelEvent = window.cancelEventBubble),
           (W.callbackToggleAllWallpapersInCurrentMonitorPlaylist = function (
@@ -12494,6 +13047,543 @@
                 : (m.cancel(Ra), (Ra = void 0));
             });
           }));
+        // ==================================================================
+        // WEP additions: the Collections source (Steam collections browse and
+        // collection contents served by the daemon).
+        // ==================================================================
+        var collectionPager = { current: 1, count: 1, pages: [], visible: false };
+        var collectionDetailPager = { current: 1, count: 1, pages: [], visible: false };
+        var collectionQueryToken = 0;
+        W.collectionPager = collectionPager;
+        W.collectionDetailPager = collectionDetailPager;
+        W.collectionSortOptions = [
+          { value: "trend_today", label: "ui_browse_query_sort_by_trend_today" },
+          { value: "trend_week", label: "ui_browse_query_sort_by_trend_last_week" },
+          { value: "trend_month", label: "ui_browse_query_sort_by_trend_last_month" },
+          { value: "trend_3months", label: "ui_wep_sort_popular_3months" },
+          { value: "trend_6months", label: "ui_wep_sort_popular_6months" },
+          { value: "trend_year", label: "ui_browse_query_sort_by_trend_year" },
+          { value: "top_rated", label: "ui_browse_query_sort_by_votes" },
+          { value: "most_recent", label: "ui_browse_query_sort_by_date" },
+          { value: "last_updated", label: "ui_wep_sort_recently_updated" },
+        ];
+        W.collectionDetailSortOptions = [
+          { value: "default", label: "ui_wep_sort_collection_order" },
+          { value: "name", label: "ui_browse_sort_name" },
+          { value: "rating", label: "ui_browse_sort_rating" },
+        ];
+        W.collectionRatingFilterOptions = [
+          { value: 0, label: "ui_wep_filter_any" },
+          { value: 80, label: "ui_wep_rating_4plus" },
+          { value: 100, label: "ui_wep_rating_5" },
+        ];
+        W.collectionFilter = { text: "", sort: "trend_week" };
+        W.collectionDetailFilter = {
+          text: "",
+          sort: "default",
+          types: {},
+          minRating: 0,
+          installedOnly: false,
+        };
+        W.collectionItemTypeOptions = [];
+        W._collectionFilterRef = null;
+        W._naSource = null;
+        W.collectionRateLimited = false;
+        W.collectionRetryAfterSecs = 0;
+        W._collectionFilterSnapshot = "";
+        W._collectionSnapshot = function (f) {
+          f = f || {};
+          return JSON.stringify([
+            String(f.text || ""),
+            String(f.sort || ""),
+            f.types || {},
+            Number(f.minRating) || 0,
+            !!f.installedOnly,
+          ]);
+        };
+        W._setCollectionFilterRef = function () {
+          W._collectionFilterRef = W.filter;
+          W._collectionFilterSnapshot = W._collectionSnapshot(W.filter);
+        };
+        W.collectionLoading = false;
+        W.collectionError = false;
+        W.collectionTotal = 0;
+        W.collectionDetailLoading = false;
+        W.activeCollection = null;
+        W.collectionChildFilter = null;
+        W._pendingCollectionOpen = null;
+        W.sourceIsCollections = false;
+        // Titlebar gear: open the former WEngine-Plus source tab.
+        W.openWepSettingsFromTitlebar = function () {
+          if (W.sourceIsPluginSettings) return;
+          W.setListSourceRecorded("pluginSettings");
+        };
+        W.isOnlineWorkshopSource = function () {
+          return W.sourceIsWorkshop || (W.sourceIsCollections && !!W.activeCollection);
+        };
+        W.reloadCollections = function () {
+          if (W.activeCollection) {
+            W.loadCollection(W.activeCollection.collection_id, W.activeCollection.title, true);
+          } else {
+            W.loadCollections(false);
+          }
+        };
+        W.loadCollections = function (reset) {
+          if (!window.WengineHelper || !W.sourceIsCollections || W.activeCollection) return;
+          if (reset) collectionPager.current = 1;
+          var page = Math.max(1, collectionPager.current || 1);
+          var token = ++collectionQueryToken;
+          W.collectionLoading = true;
+          W.collectionError = false;
+          W.collectionRateLimited = false;
+          W.collectionRetryAfterSecs = 0;
+          W.collectionDetailLoading = false;
+          W.sortedWallpapers = [];
+          W.queryWallpapers = [];
+          W.currentSelection = undefined;
+          W.pagination = collectionPager;
+          var request = {
+            page: page,
+            sort: (W.collectionFilter && W.collectionFilter.sort) || "trend_week",
+            text: (W.collectionFilter && W.collectionFilter.text) || "",
+            token: token,
+          };
+          if (W.collectionChildFilter && W.collectionChildFilter.id) {
+            request.childpublishedfileid = W.collectionChildFilter.id;
+          }
+          window.WengineHelper
+            .getCollections(request)
+            .then(function (result) {
+              if (!W.sourceIsCollections || token !== collectionQueryToken || W.activeCollection) return;
+              m(function () {
+                if (!W.sourceIsCollections || token !== collectionQueryToken || W.activeCollection) return;
+                W.collectionLoading = false;
+                W.collectionError = false;
+                W.collectionTotal = result.total_items || 0;
+                var pageCount = Math.max(1, result.pagecount || 1);
+                if (page > 1 && page > pageCount) {
+                  collectionPager.current = pageCount;
+                  W.loadCollections(false);
+                  return;
+                }
+                W.sortedWallpapers = angular.isArray(result.wallpapers) ? result.wallpapers : [];
+                angular.forEach(W.sortedWallpapers, function (c) {
+                  if (!c) return;
+                  c.is_collection = true;
+                  c.status = "downloadable";
+                  c.item_count = c.item_count || c.num_children || 0;
+                });
+                V.updatePagination(collectionPager, page, pageCount);
+                collectionPager.visible = 1 < pageCount;
+                W.refreshWallpaperGrid();
+                // refreshWallpaperGrid replaces the array; keep the shared
+                // query list pointing at the exact same array afterwards.
+                W.queryWallpapers = W.sortedWallpapers;
+              });
+            })
+            .catch(function (err) {
+              if (!W.sourceIsCollections || token !== collectionQueryToken || W.activeCollection) return;
+              m(function () {
+                if (!W.sourceIsCollections || token !== collectionQueryToken || W.activeCollection) return;
+                W.collectionLoading = false;
+                W.collectionError = true;
+                W.collectionRateLimited = !!(err && err.rateLimited);
+                W.collectionRetryAfterSecs = W.collectionRateLimited
+                  ? (err && Number(err.retryAfterSecs)) || 30
+                  : 0;
+                W.sortedWallpapers = [];
+                W.queryWallpapers = [];
+                W.refreshWallpaperGrid();
+              });
+            });
+        };
+        W.loadCollection = function (collectionId, title, keepPage) {
+          if (!window.WengineHelper || !collectionId) return;
+          W._pendingCollectionOpen = null;
+          var placeholder = function () {
+            return {
+              collection_id: String(collectionId),
+              title: title || "",
+              author: "",
+              author_url: "",
+              description: "",
+              preview: "",
+              item_count: 0,
+              items: [],
+            };
+          };
+          var preservePage =
+            !!keepPage && W.activeCollection && String(W.activeCollection.collection_id) === String(collectionId)
+              ? Math.max(1, collectionDetailPager.current || 1)
+              : 1;
+          if (!keepPage) {
+            // A newly opened collection starts with its own clean item filter.
+            W.collectionDetailFilter.text = "";
+            W.collectionDetailFilter.sort = "default";
+            W.collectionDetailFilter.types = {};
+            W.collectionDetailFilter.minRating = 0;
+            W.collectionDetailFilter.installedOnly = false;
+            W.collectionItemTypeOptions = [];
+          }
+          // A placeholder keeps the native alert visible while the contents
+          // request is in flight and lets a return to the tab retry it.
+          W.activeCollection = placeholder();
+          W.collectionDetailLoading = true;
+          W.collectionError = false;
+          W.collectionRateLimited = false;
+          W.collectionRetryAfterSecs = 0;
+          W.collectionTotal = 0;
+          collectionDetailPager.current = preservePage;
+          collectionDetailPager.count = 1;
+          collectionDetailPager.pages = [];
+          collectionDetailPager.visible = false;
+          W.pagination = collectionDetailPager;
+          W.filter = W.collectionDetailFilter;
+          W._setCollectionFilterRef && W._setCollectionFilterRef();
+          W.sortOptions = W.collectionDetailSortOptions;
+          W.sortedWallpapers = [];
+          W.queryWallpapers = [];
+          W.currentSelection = undefined;
+          var token = ++collectionQueryToken;
+          window.WengineHelper
+            .getCollection(collectionId)
+            .then(function (res) {
+              if (!W.sourceIsCollections || token !== collectionQueryToken) return;
+              m(function () {
+                if (!W.sourceIsCollections || token !== collectionQueryToken) return;
+                W.collectionDetailLoading = false;
+                if (!res || !res.ok) {
+                  W.collectionError = true;
+                  W.collectionRateLimited = !!(res && res.rateLimited);
+                  W.collectionRetryAfterSecs = W.collectionRateLimited
+                    ? (res && Number(res.retryAfterSecs)) || 30
+                    : 0;
+                  W.activeCollection = placeholder();
+                  W.sortedWallpapers = [];
+                  W.queryWallpapers = [];
+                  W.refreshWallpaperGrid();
+                  return;
+                }
+                var c = res.collection || {};
+                c.collection_id = c.collection_id || String(collectionId);
+                c.title = c.title || title || "";
+                c.items = angular.isArray(c.items) ? c.items : [];
+                angular.forEach(c.items, function (w) {
+                  if (!w) return;
+                  w.is_collection = false;
+                  w.status = "downloadable";
+                  w.file = w.file || "workshop/" + (w.workshopid || "");
+                  if (!w.previewsmall) w.previewsmall = w.preview || "";
+                  if (!w.preview) w.preview = w.previewsmall || "";
+                });
+                c.item_count = c.item_count || c.items.length;
+                W.activeCollection = c;
+                W.collectionError = false;
+                W.prepareCollectionDetailOptions(c);
+                W.applyCollectionItems();
+              });
+            })
+            .catch(function (err) {
+              if (!W.sourceIsCollections || token !== collectionQueryToken) return;
+              m(function () {
+                if (!W.sourceIsCollections || token !== collectionQueryToken) return;
+                W.collectionDetailLoading = false;
+                W.collectionError = true;
+                W.collectionRateLimited = !!(err && err.rateLimited);
+                W.collectionRetryAfterSecs = W.collectionRateLimited
+                  ? (err && Number(err.retryAfterSecs)) || 30
+                  : 0;
+                W.activeCollection = placeholder();
+                W.sortedWallpapers = [];
+                W.queryWallpapers = [];
+                W.refreshWallpaperGrid();
+              });
+            });
+        };
+        W.prepareCollectionDetailOptions = function (c) {
+          var types = [];
+          angular.forEach((c && c.items) || [], function (w) {
+            var t = String((w && w.type) || "Scene");
+            if (types.indexOf(t) < 0) types.push(t);
+          });
+          types.sort();
+          W.collectionItemTypeOptions = types.map(function (t) {
+            return { value: t, label: W.getDisplayType ? W.getDisplayType(t) : t };
+          });
+        };
+        // Client-side filter/sort over the opened collection's full item list.
+        // The collection endpoint returns every item in Steam order and the
+        // collection items only carry type, rating, author and text fields.
+        W.getCollectionDetailItems = function () {
+          var c = W.activeCollection;
+          if (!c || !angular.isArray(c.items)) return [];
+          var f = W.collectionDetailFilter || {};
+          var q = String(f.text || "").trim();
+          var exact = q.length >= 2 && q.charAt(0) === '"' && q.charAt(q.length - 1) === '"';
+          var needle = (exact ? q.slice(1, -1) : q).trim().toLowerCase();
+          var tokens = needle ? needle.split(/\s+/).filter(Boolean) : [];
+          var selectedTypes = [];
+          angular.forEach(f.types || {}, function (on, type) {
+            if (on) selectedTypes.push(type);
+          });
+          var minRating = Number(f.minRating) || 0;
+          var out = [];
+          angular.forEach(c.items, function (w) {
+            if (!w || !w.title) return;
+            if (selectedTypes.length && selectedTypes.indexOf(String(w.type || "Scene")) < 0) return;
+            if (minRating > 0 && !(Number(w.rating) >= minRating)) return;
+            if (f.installedOnly && !(W.isWallpaperInstalled && W.isWallpaperInstalled(W.getWallpaperWorkshopId(w)))) return;
+            if (tokens.length) {
+              var hay = (
+                String(w.title || "") +
+                " " +
+                String(w.author || "") +
+                " " +
+                String(w.description || "") +
+                " " +
+                String(w.tags || "")
+              ).toLowerCase();
+              if (exact) {
+                if (hay.indexOf(needle) < 0) return;
+              } else {
+                for (var ti = 0; ti < tokens.length; ti++) {
+                  if (hay.indexOf(tokens[ti]) < 0) return;
+                }
+              }
+            }
+            out.push(w);
+          });
+          var sort = f.sort || "default";
+          if (sort === "name") {
+            out.sort(function (a, b) {
+              return String(a.title || "").localeCompare(String(b.title || ""), undefined, { sensitivity: "base" });
+            });
+          } else if (sort === "rating") {
+            out.sort(function (a, b) {
+              return (
+                (Number(b.rating) || 0) - (Number(a.rating) || 0) ||
+                String(a.title || "").localeCompare(String(b.title || ""))
+              );
+            });
+          }
+          return out;
+        };
+        W.applyCollectionItemFilters = function (resetPage) {
+          if (!W.activeCollection) return;
+          if (resetPage !== false) collectionDetailPager.current = 1;
+          W.applyCollectionItems();
+        };
+        W.applyCollectionItems = function () {
+          var c = W.activeCollection;
+          if (!c) return;
+          var items = W.getCollectionDetailItems();
+          var perPage = 100;
+          var pages = Math.max(1, Math.ceil(items.length / perPage));
+          var cur = Math.max(1, Math.min(collectionDetailPager.current || 1, pages));
+          collectionDetailPager.current = cur;
+          V.updatePagination(collectionDetailPager, cur, pages);
+          collectionDetailPager.visible = pages > 1;
+          W.pagination = collectionDetailPager;
+          W.filter = W.collectionDetailFilter;
+          W._setCollectionFilterRef && W._setCollectionFilterRef();
+          W.sortOptions = W.collectionDetailSortOptions;
+          W.sortedWallpapers = items.slice((cur - 1) * perPage, cur * perPage);
+          W.refreshWallpaperGrid();
+          W.queryWallpapers = W.sortedWallpapers;
+        };
+        W.openCollection = function (collectionOrId, title) {
+          var id =
+            collectionOrId && "object" === typeof collectionOrId
+              ? collectionOrId.workshopid || collectionOrId.collection_id || collectionOrId.id
+              : collectionOrId;
+          if (!id) return;
+          var t =
+            collectionOrId && "object" === typeof collectionOrId
+              ? collectionOrId.title
+              : title;
+          if (W.sourceIsCollections) {
+            W.loadCollection(String(id), t || "");
+          } else {
+            W._pendingCollectionOpen = { id: String(id), title: t || "" };
+            W.setListSource("collections");
+          }
+        };
+        W.backToCollections = function () {
+          W.activeCollection = null;
+          W.collectionError = false;
+          W.collectionDetailLoading = false;
+          W.currentSelection = undefined;
+          W.showFilter.visible = false;
+          collectionDetailPager.current = 1;
+          collectionDetailPager.count = 1;
+          collectionDetailPager.pages = [];
+          collectionDetailPager.visible = false;
+          W.pagination = collectionPager;
+          W.filter = W.collectionFilter;
+          W._setCollectionFilterRef && W._setCollectionFilterRef();
+          W.sortOptions = W.collectionSortOptions;
+          // Keep the list page (and a child filter the opened collection came
+          // from) so going back restores the same list position.
+          W.loadCollections(false);
+        };
+        W.clearCollectionChildFilter = function () {
+          W.collectionChildFilter = null;
+          W.collectionFilter.text = "";
+          W.collectionFilter.sort = "trend_week";
+          W.activeCollection = null;
+          W.collectionError = false;
+          W.collectionDetailLoading = false;
+          W.currentSelection = undefined;
+          collectionPager.current = 1;
+          W.pagination = collectionPager;
+          W.filter = W.collectionFilter;
+          W._setCollectionFilterRef && W._setCollectionFilterRef();
+          W.sortOptions = W.collectionSortOptions;
+          W.loadCollections(true);
+        };
+        W.openItemCollection = function (c) {
+          if (c && c.id) W.openCollection(c.id, c.title);
+        };
+        W.showItemCollections = function () {
+          var sel = W.currentSelection;
+          if (!sel || sel.is_collection) return;
+          var wid = W.getWallpaperWorkshopId(sel);
+          if (!wid) return;
+          W.collectionChildFilter = { id: wid, title: sel.title || "" };
+          W.collectionFilter.text = "";
+          W.collectionFilter.sort = "top_rated";
+          W._pendingCollectionOpen = null;
+          W.activeCollection = null;
+          W.collectionError = false;
+          W.collectionDetailLoading = false;
+          W.collectionLoading = false;
+          W.currentSelection = undefined;
+          collectionPager.current = 1;
+          collectionPager.count = 1;
+          collectionPager.pages = [];
+          collectionPager.visible = false;
+          W.pagination = collectionPager;
+          W.filter = W.collectionFilter;
+          W._setCollectionFilterRef && W._setCollectionFilterRef();
+          W.sortOptions = W.collectionSortOptions;
+          if (W.sourceIsCollections) {
+            W.loadCollections(true);
+          } else {
+            W.setListSource("collections");
+          }
+        };
+        W.itemCollections = {
+          loading: false,
+          loaded: false,
+          itemId: "",
+          collections: [],
+          total: 0,
+          error: false,
+        };
+        W._itemCollectionsCache = {};
+        W._itemCollectionsToken = 0;
+        W.loadItemCollections = function (item) {
+          var wid = item && !item.is_collection ? W.getWallpaperWorkshopId(item) || "" : "";
+          if (!wid || !window.WengineHelper) {
+            W._itemCollectionsToken++;
+            W.itemCollections = {
+              loading: false,
+              loaded: false,
+              itemId: "",
+              collections: [],
+              total: 0,
+              error: false,
+            };
+            return;
+          }
+          var cached = W._itemCollectionsCache[wid];
+          if (cached && Date.now() - cached.at < 300000) {
+            W._itemCollectionsToken++;
+            W.itemCollections = {
+              loading: false,
+              loaded: true,
+              itemId: wid,
+              collections: cached.collections,
+              total: cached.total,
+              error: false,
+            };
+            return;
+          }
+          var token = ++W._itemCollectionsToken;
+          W.itemCollections = {
+            loading: true,
+            loaded: false,
+            itemId: wid,
+            collections: [],
+            total: 0,
+            error: false,
+          };
+          var stillSelected = function () {
+            return (
+              token === W._itemCollectionsToken &&
+              W.currentSelection &&
+              !W.currentSelection.is_collection &&
+              W.getWallpaperWorkshopId(W.currentSelection) === wid
+            );
+          };
+          window.WengineHelper
+            .getCollections({ childpublishedfileid: wid, limit: 6, sort: "top_rated", page: 1 })
+            .then(function (page) {
+              if (token !== W._itemCollectionsToken) return;
+              // Steam ignores small num_per_page values and serves 30 per
+              // page, so keep only the preview slice the details panel shows.
+              var cols = (page.wallpapers || []).slice(0, 6).map(function (c) {
+                return {
+                  id: c.workshopid,
+                  title: c.title,
+                  item_count: c.item_count || 0,
+                  preview: c.preview || c.previewsmall || "",
+                  author: c.author || "",
+                };
+              });
+              var total = page.total_items || cols.length;
+              W._itemCollectionsCache[wid] = { at: Date.now(), collections: cols, total: total };
+              if (!stillSelected()) return;
+              m(function () {
+                if (!stillSelected()) return;
+                W.itemCollections = {
+                  loading: false,
+                  loaded: true,
+                  itemId: wid,
+                  collections: cols,
+                  total: total,
+                  error: false,
+                };
+              });
+            })
+            .catch(function (err) {
+              if (!stillSelected()) return;
+              m(function () {
+                if (!stillSelected()) return;
+                W.itemCollections = {
+                  loading: false,
+                  loaded: true,
+                  itemId: wid,
+                  collections: [],
+                  total: 0,
+                  error: true,
+                  rateLimited: !!(err && err.rateLimited),
+                  retryAfterSecs: err && err.rateLimited ? Number(err.retryAfterSecs) || 30 : 0,
+                };
+              });
+            });
+        };
+        W.retryItemCollections = function () {
+          var sel = W.currentSelection;
+          if (!sel) return;
+          var wid = W.getWallpaperWorkshopId(sel);
+          if (wid && W._itemCollectionsCache) delete W._itemCollectionsCache[wid];
+          W.loadItemCollections(sel);
+        };
+        W.$watch("currentSelection", function (e) {
+          if (W.loadItemCollections) W.loadItemCollections(e);
+        });
+
         var Fa,
           ja,
           La,
@@ -12507,18 +13597,32 @@
           if (angular.isObject(e) && e !== t && !W.sourceIsExplore && !W.sourceIsPluginSettings) {
 
             var a,
-              i = La !== W.sourceIsWorkshop;
+              i = La !== W.sourceIsWorkshop,
+              prevNaSource = W._naSource,
+              naSourceChanged = prevNaSource !== W.source;
+            W._naSource = W.source;
+            La = W.sourceIsWorkshop;
+            // A filter change may reset only the pagination of its own source.
+            // Resetting Workshop's or Installed's pager while Collections
+            // changed its filter used to lose their saved pages: an author
+            // opened from Collections restored Workshop to page 1, and closing
+            // an opened collection left the list content on the saved page
+            // while its pagination snapped back to page 1.
+            if (W.sourceIsWorkshop) {
+              if (W._authorPageRestorePending) {
+                W.pagination.current = W._authorPageRestorePending;
+                ge.current = W._authorPageRestorePending;
+                delete W._authorPageRestorePending;
+              } else if (!naSourceChanged) {
+                W.pagination.current = 1;
+                ge.current = 1;
+              }
+            } else if (W.sourceIsInstalled && !naSourceChanged) {
+              u.current = 1;
+              W.pagination.current = 1;
+            }
             if (
-              ((La = W.sourceIsWorkshop),
-              i ||
-                (W._authorPageRestorePending
-                  ? ((W.pagination.current = W._authorPageRestorePending),
-                    (ge.current = W._authorPageRestorePending),
-                    delete W._authorPageRestorePending)
-                  : ((W.pagination.current = 1),
-                    (ge.current = 1),
-                    (u.current = 1))),
-              (W.filterStatus.type =
+              ((W.filterStatus.type =
                 (W.filter.typetags &&
                   (!W.filter.typetags.Scene ||
                     !W.filter.typetags.Video ||
@@ -12569,6 +13673,22 @@
             ) {
               (W.showFilter.counts = W.showFilter.base);
               P();
+            } else if (W.sourceIsCollections) {
+              W.showFilter.counts = false;
+              // Swapping between the list filter and the opened-collection
+              // filter is not a user-driven filter change; compare snapshots so
+              // a real edit made before the debounce still applies.
+              if (W._collectionFilterRef !== W.filter) {
+                W._setCollectionFilterRef();
+              } else if (W._collectionSnapshot(W.filter) === W._collectionFilterSnapshot) {
+                // no user-driven change
+              } else if (W.activeCollection) {
+                W._setCollectionFilterRef();
+                if (!W.collectionDetailLoading) W.applyCollectionItemFilters(true);
+              } else {
+                W._setCollectionFilterRef();
+                W.loadCollections(true);
+              }
             } else z();
             (m.cancel(ja),
               v &&
@@ -12780,8 +13900,9 @@
           ]),
           (ue = [
             { value: "most_recent", label: "ui_browse_query_sort_by_date" },
-            { value: "top_rated", label: "ui_browse_query_sort_by_votes" },
-            { value: "last_updated", label: "ui_wep_sort_recently_updated" },
+            // Steam's profile workshop pages expose neither ratings nor update
+            // dates; the author view sorts the aggregated items by title.
+            { value: "name", label: "ui_browse_sort_name" },
           ]),
           (W.layouts = [
             { label: "ui_browse_monitors_layout_per_monitor", value: 0 },
@@ -14236,7 +15357,7 @@
               break;
             default:
               e.name = e.category + e.querytype;
-          }
+        }
           e.custom && (e.name = "custom" + e.name);
         }),
         (this.isInDateRangeInclusive = function (e, t) {
@@ -15262,6 +16383,108 @@
       },
     ];
 
+    // WEP delta: upstream radialProgress turns any non-numeric rpPercent into
+    // "NaN%" (undefined <= 0 is false, so the label is shown as
+    // Math.floor(undefined) + "%"). The overlay clears downloadpercent when a
+    // task reaches a terminal phase and the directive keeps watching it during
+    // the hide animation, so guard the watcher against missing/non-finite
+    // values. Everything else is the upstream registration.
+    var radialProgress = [
+      "$translate",
+      "utils",
+      function (u, g) {
+        return {
+          restrict: "E",
+          scope: { rpPercent: "=", rpLabel: "=" },
+          link: function (e, t) {
+            t.addClass("radialProgressContainer");
+            angular.isFunction(openSteamDownloads) ||
+              (openSteamDownloads = function () {
+                g.openUrl("var_url_faqdownloads");
+              });
+            var a = angular.element(document.createElement("div")),
+              i = angular.element(document.createElement("div")),
+              n = angular.element(document.createElement("div")),
+              o = angular.element(document.createElement("div")),
+              r = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
+              s = document.createElementNS("http://www.w3.org/2000/svg", "circle"),
+              l = document.createElementNS("http://www.w3.org/2000/svg", "circle"),
+              c =
+                (a.addClass("steamHeader"),
+                i.addClass("percent"),
+                n.addClass("bytes"),
+                o.addClass("bytes"),
+                r.classList.add("circleBase"),
+                s.classList.add("circleBg"),
+                l.classList.add("circleFg"),
+                a.click(openSteamDownloads),
+                angular.element(document.createElement("div"))),
+              d =
+                (c.addClass("steamDownloadLink"),
+                angular.element(document.createElement("a"))),
+              p =
+                (d.addClass("fas fa-question-circle steamDownloadLinkInner"),
+                d.click(openSteamDownloads),
+                c.append(d),
+                r.setAttribute("viewBox", "-50 -50 100 100"),
+                r.setAttribute("width", "100%"),
+                r.setAttribute("height", "100%"),
+                s.setAttribute("r", 45),
+                l.setAttribute("r", 45),
+                s.setAttribute("cx", 0),
+                s.setAttribute("cy", 0),
+                -1);
+            (l.style["stroke-dasharray"] = 2 * Math.PI * 45),
+              (l.style["stroke-dashoffset"] = 2 * Math.PI * 45 * (1 - Math.min(1, p / 100))),
+              t.append(
+                angular
+                  .element(document.createElement("div"))
+                  .addClass("padTop"),
+              ),
+              t.append(a),
+              t.append(i),
+              t.append(n),
+              t.append(o),
+              t.append(c),
+              t.append(r),
+              r.append(s),
+              r.append(l),
+              o.hide(),
+              u("ui_browse_download_header").then(function (e) {
+                a.text(e);
+              }),
+              u("ui_browse_download_waiting").then(function (e) {
+                o.text(e);
+              }),
+              e.$watch("rpPercent", function (e) {
+                // WEP delta: ignore undefined/NaN/Infinity percentages.
+                if (typeof e !== "number" || !isFinite(e)) {
+                  p = void 0;
+                  i.hide();
+                  a.show();
+                  n.show();
+                  o.hide();
+                  l.style["stroke-dashoffset"] = 2 * Math.PI * 45;
+                  return;
+                }
+                p !== (e = e) &&
+                  (100 <= (p = e)
+                    ? (a.hide(), n.hide(), o.show())
+                    : (a.show(), n.show(), o.hide()),
+                  e <= 0
+                    ? i.hide()
+                    : (i.show(), i.text(Math.floor(e) + "%")),
+                  (l.style["stroke-dashoffset"] =
+                    2 * Math.PI * 45 * (1 - Math.min(1, e / 100))));
+              }),
+              e.$watch("rpLabel", function (e) {
+                n.text(e);
+              });
+          },
+        };
+      },
+    ];
+
     // The queue payload is the whole arguments list of the registration call:
     // ["<name>", <DI array with the factory function>]. Both elements are needed,
     // the name included, because bootstrap does provider[method].apply(provider, args).
@@ -15271,6 +16494,10 @@
       "$controllerProvider:register:EditorEffectListModalCtrl": [
         "EditorEffectListModalCtrl",
         editorEffectListModalCtrl,
+      ],
+      "$compileProvider:directive:radialProgress": [
+        "radialProgress",
+        radialProgress,
       ],
     };
 
@@ -15295,7 +16522,7 @@
       // through and the panel is never covered.
       (e.put(
           "views/templates/titlebar.html",
-          '<div class="titlebar" ng-hide="hideTitle"> <button class="titlebarBtn closeButton" ng-click="closeWindow()"> <div class="fal fa-times closeButtonIcon"> </div> </button> <button ng-if="!isDialog" class="titlebarBtn windowButton" tooltip="ui_title_maximize" ng-disabled="!maximizeEnabled || isMiniMode" onclick="window.ui.maximize()"> <div class="far" ng-class="{\'fa-square\':!isMaximized,\'fa-window-restore\':isMaximized}"> </div> </button> <button ng-if="!isDialog" class="titlebarBtn windowButton" onclick="window.ui.minimize()"> <div class="fal fa-minus"> </div> </button> <button ng-if="showMiniMode && !isMaximized" tooltip="ui_title_mini_mode" class="titlebarBtn miniModeBtn" ng-click="sendToggleMiniMode()"> <div class="fas" ng-class="{\'fa-chevron-double-right\':!isMiniMode, \'fa-chevron-double-left\':isMiniMode}"> </div> </button> <div class="title"> <span ng-bind="captionPrefix"></span><span translate="{{caption}}" translate-values="captionValues"></span> </div> <div class="browseWallpaperVersionContainer center" ng-if="appUpdate && (!caption || caption === \'ui_caption_browse\') && !isMiniMode" style="position:absolute;top:24px;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;justify-content:center;gap:6px;user-select:none;pointer-events:auto;-webkit-app-region:no-drag;z-index:4;"> <span style="display:inline-flex;align-items:center;height:18px;font-size:10.5px;opacity:0.65;font-family:sans-serif;cursor:pointer;white-space:nowrap;padding:0 4px;border-radius:3px;" ng-click="initUpdateCheck(true, $event)" tooltip="ui_wep_update_check_tooltip">WEngine+ {{appUpdate.current_version || \'2.2.0\'}}</span> <span ng-if="appUpdate.checking" style="display:inline-flex;align-items:center;height:18px;font-size:10.5px;opacity:0.6;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_checking"></span></span> <span ng-if="appUpdate.upToDateNotice" class="label label-default" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;"><span translate="ui_wep_update_latest"></span></span> <span ng-if="appUpdate.has_update && appUpdate.status !== \'downloading\' && appUpdate.status !== \'installing\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-success" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;"><span translate="ui_wep_update_available" translate-values="{version: appUpdate.latest_version}"></span></span> <button type="button" class="btn btn-xs btn-success" ng-click="startAppUpdate()" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;border-radius:3px;margin:0;gap:3px;"><span class="fas fa-arrow-alt-circle-up"></span> <span translate="ui_wep_update_btn"></span></button></span> <span ng-if="appUpdate.status === \'downloading\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-info" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_downloading" translate-values="{progress: (appUpdate.progress | number:0)}"></span></span></span> <span ng-if="appUpdate.status === \'installing\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-warning" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_installing"></span></span></span> <span ng-if="appUpdate.error" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-danger" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;" tooltip="{{appUpdate.error}}"><span class="fas fa-exclamation-triangle"></span> <span translate="ui_wep_update_failed"></span></span> <button type="button" class="btn btn-xs btn-warning" ng-click="startAppUpdate()" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;border-radius:3px;margin:0;"><span translate="ui_retry"></span></button></span> </div> </div> ',
+          '<div class="titlebar" ng-hide="hideTitle"> <button class="titlebarBtn closeButton" ng-click="closeWindow()"> <div class="fal fa-times closeButtonIcon"> </div> </button> <button ng-if="!isDialog" class="titlebarBtn windowButton" tooltip="ui_title_maximize" ng-disabled="!maximizeEnabled || isMiniMode" onclick="window.ui.maximize()"> <div class="far" ng-class="{\'fa-square\':!isMaximized,\'fa-window-restore\':isMaximized}"> </div> </button> <button ng-if="!isDialog" class="titlebarBtn windowButton" onclick="window.ui.minimize()"> <div class="fal fa-minus"> </div> </button> <button ng-if="showMiniMode && !isMaximized" tooltip="ui_title_mini_mode" class="titlebarBtn miniModeBtn" ng-click="sendToggleMiniMode()"> <div class="fas" ng-class="{\'fa-chevron-double-right\':!isMiniMode, \'fa-chevron-double-left\':isMiniMode}"> </div> </button> <div class="title"> <span ng-bind="captionPrefix"></span><span translate="{{caption}}" translate-values="captionValues"></span> </div> <div class="browseWallpaperVersionContainer center" ng-if="appUpdate && (!caption || caption === \'ui_caption_browse\') && !isMiniMode" style="position:absolute;top:24px;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;justify-content:center;gap:4px;user-select:none;pointer-events:auto;-webkit-app-region:no-drag;z-index:4;"> <button type="button" class="wepSettingsGear" ng-click="openWepSettings($event)" tooltip="ui_wep_settings_tooltip" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;background:transparent;color:inherit;opacity:0.65;cursor:pointer;border-radius:3px;margin-right:-5px;"><span class="fas fa-cog" style="font-size:11px;"></span></button> <span style="display:inline-flex;align-items:center;height:18px;font-size:10.5px;opacity:0.65;font-family:sans-serif;cursor:pointer;white-space:nowrap;padding:0 4px 0 1px;border-radius:3px;" ng-click="initUpdateCheck(true, $event)" tooltip="ui_wep_update_check_tooltip">WEngine+ {{appUpdate.current_version || \'2.2.0\'}}</span> <span ng-if="appUpdate.checking" style="display:inline-flex;align-items:center;height:18px;font-size:10.5px;opacity:0.6;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_checking"></span></span> <span ng-if="appUpdate.upToDateNotice" class="label label-default" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;"><span translate="ui_wep_update_latest"></span></span> <span ng-if="appUpdate.has_update && appUpdate.status !== \'downloading\' && appUpdate.status !== \'installing\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-success" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;"><span translate="ui_wep_update_available" translate-values="{version: appUpdate.latest_version}"></span></span> <button type="button" class="btn btn-xs btn-success" ng-click="startAppUpdate()" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;border-radius:3px;margin:0;gap:3px;"><span class="fas fa-arrow-alt-circle-up"></span> <span translate="ui_wep_update_btn"></span></button></span> <span ng-if="appUpdate.status === \'downloading\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-info" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_downloading" translate-values="{progress: (appUpdate.progress | number:0)}"></span></span></span> <span ng-if="appUpdate.status === \'installing\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-warning" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_installing"></span></span></span> <span ng-if="appUpdate.error" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-danger" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;" tooltip="{{appUpdate.error}}"><span class="fas fa-exclamation-triangle"></span> <span translate="ui_wep_update_failed"></span></span> <button type="button" class="btn btn-xs btn-warning" ng-click="startAppUpdate()" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;border-radius:3px;margin:0;"><span translate="ui_retry"></span></button></span> </div> </div> ',
         ),
         e.put(
           "views/modals/steamloginmodal.html",
@@ -15307,7 +16534,7 @@
         ),
         e.put(
           "views/views/browsewallpapers.html",
-'<style> .browseWallpaperSearchContainerSort { min-width: 280px !important; width: auto !important; max-width: 420px !important; display: inline-flex !important; align-items: center !important; } .browseWallpaperSearchContainerSort > droplist { min-width: 250px !important; width: auto !important; flex: 1 1 auto !important; } .browseWallpaperSearchContainerSort .dropDownComboBox { width: 100% !important; min-width: 250px !important; } .browseWallpaperSearchContainerSort .dropDownComboBox button { width: 100% !important; min-width: 250px !important; white-space: nowrap !important; } .tag-chip { margin: 2px !important; border-radius: 4px !important; font-size: 11px !important; user-select: none !important; } .browseFilterActiveClass { display: none !important; } .tag-chip-excluded { text-decoration: none !important; opacity: 0.9 !important; } .filterHelperGroup { margin-bottom: 12px; } .filterHelperLabel { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8; margin-bottom: 4px; display: block; } .browseWallpaperDetailsWorkshopRateRow { min-height: 24px !important; display: flex !important; align-items: center !important; justify-content: center !important; margin: 4px 0 !important; } .browseWallpaperDetailsWorkshopRateRowRating { position: static !important; min-height: 20px !important; display: flex !important; align-items: center !important; justify-content: center !important; min-width: 0 !important; } .browseWallpaperDetailsWorkshopRateRowRatingStars { position: static !important; display: inline-flex !important; align-items: center !important; top: auto !important; left: auto !important; } .browseWallpaperDetailsWorkshopRateRowRatingScore { position: static !important; display: inline-block !important; top: auto !important; } .browseWallpaperDetailsWorkshopRateRowRating:hover .browseWallpaperDetailsWorkshopRateRowRatingStars { display: inline-flex !important; } .browseWallpaperDetailsWorkshopRateRowRating:hover .browseWallpaperDetailsWorkshopRateRowRatingScore { display: inline-block !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtons { display: none !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtonsLeft { display: none !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtonsRight { display: none !important; } </style> <div ng-if="extractStatusNotice" style="position:fixed;bottom:24px;right:24px;z-index:99999;background:rgba(18,24,38,0.96);border:1px solid rgba(255,255,255,0.15);border-left:4px solid;border-radius:6px;padding:9px 16px;box-shadow:0 8px 24px rgba(0,0,0,0.6);display:flex;align-items:center;gap:10px;color:#fff;font-size:12px;font-family:sans-serif;pointer-events:none;transition:all .2s ease-in-out;" ng-style="{\'border-left-color\': extractStatusNotice.phase===\'success\' ? \'#5cb85c\' : (extractStatusNotice.phase===\'error\' ? \'#d9534f\' : \'#66c0f4\')}"> <span class="fas" ng-class="{\'fa-spinner fa-spin\': extractStatusNotice.phase===\'running\', \'fa-check-circle\': extractStatusNotice.phase===\'success\', \'fa-exclamation-triangle\': extractStatusNotice.phase===\'error\'}" ng-style="{\'color\': extractStatusNotice.phase===\'success\' ? \'#5cb85c\' : (extractStatusNotice.phase===\'error\' ? \'#d9534f\' : \'#66c0f4\')}"></span> <span>{{extractStatusNotice.text}}</span> </div><div class="clientArea responsive"> \x3c!--     <div class="browseAlert browsePiracyAlert ng-hide" ng-show="showPirateWarning">\r\n        <uib-alert type="danger">\r\n            <div translate="ui_alert_connect_steam"></div>\r\n        </uib-alert>\r\n    </div> --\x3e <div class="browseWallpaperBrowseContainer"> <div class="browseWallpaperBrowseContainerLeft"> <div class="browseWallpaperBrowseContainerLeftTop"> <div class="browseWallpaperMonitorHeader" ng-if="showMonitorRow"> <div class="browseWallpaperMonitorChangeButton"> <a ng-click="toggleMonitorSelection()" class="browseWallpaperConfigHeaderLink"> <h1 class="browseWallpaperConfigHeader">{{(wallpaperConfigGroup==\'screensaver\' ? \'ui_browse_screensaver\' : \'ui_browse_monitor\' | translate) + \' \' + (showMonitorIndex ? selectedMonitor.index + 1 : \'\') + \' \' + (selectedMonitor.isSplit ? (\'ui_browse_split\' | translate) + \' \' + selectedMonitor.splitIndex : \'\')}}</h1> <button ng-if="wallpaperConfigGroup==\'wallpaper\'" class="btn btn-default btnPill" translate="ui_browse_choose_monitor"></button> <div ng-if="wallpaperConfigGroup==\'screensaver\'" ng-click="$event.stopPropagation()" style="padding: 3px 9px 3px 0;cursor:default;"> <button ng-click="openSystemWallpaperDialog();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-windows"></span> <span class="btnPillLabel" translate="ui_browse_windows_screensaver_settings"></span></button> <button ng-click="changeConfigGroup(\'wallpaper\');stopEvt($event)" class="btn btn-danger btnPill"><span class="fas fa-times"></span> <span class="btnPillLabel" translate="ui_browse_close_screensaver"></span></button> </div> </a> </div> </div> <div class="browseAlert ng-hide" ng-show="showMotdMessage"> <uib-alert close="showMotdMessage=false"> <div style="display:flex;align-items:center;"> <div>{{motdMessage|translate}}</div> </div> </uib-alert> </div> <div class="browseWallpaperSourceContainer"> <div class="controls"> <span class="controlHeaderBtn"><a class="btn controlBtn" ng-class="{\'btn-default\':mobileManagerState.connectedDevices.length==0,\'btn-success\':mobileManagerState.connectedDevices.length>0}" ng-click="toggleManageMobileDevices()" tooltip="ui_browse_header_option_mobile_devices"><span class="far fa-mobile-android"></span> <span class="controlText" translate="ui_browse_header_option_mobile_devices"></span></a> </span> <span class="controlHeaderBtn"><a class="btn btn-default controlBtn" ng-click="toggleMonitorSelection();" tooltip="ui_browse_header_option_monitors"><span class="far fa-desktop"></span> <span class="controlText" translate="ui_browse_header_option_monitors"></span></a> </span> <span class="controlHeaderBtn"><a class="btn btn-default controlBtn" ng-click="callbackShowSettings()" tooltip="ui_browse_header_option_settings"><span class="fas fa-cog"></span> <span class="controlText" translate="ui_browse_header_option_settings"></span></a> </span> </div> <div class="sourceBox" style="position: relative"> <script type="text/ng-template" id="exploreAdvertiseTemplate.html"> <div ng-click="setListSourceRecorded(\'explore\')" translate="ui_browse_advertise_explore"></div> <\/script> <script type="text/ng-template" id="workshopAdvertiseTemplate.html"> <div ng-click="setListSourceRecorded(\'workshop\')" translate="ui_browse_advertise_workshop"></div> <\/script> <div class="btn-group browserSourceGroupButton" id="configGroupSelector" uib-dropdown is-open="status.isopengroup"> <a ng-click="setListSourceInstalled()" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'installed\'}" ng-mouseenter="openConfigGroup()"><span class="fas fa-save"></span> <span translate="ui_browse_list_source_installed"></span> <span class="fas fa-caret-down"></span></a> <ul class="dropdown-menu" uib-dropdown-menu role="menu" style="border-top-left-radius: 0px;border-top-right-radius: 0px;z-index: 10001;"> <li role="menuitem"><a ng-click="changeConfigGroup(\'wallpaper\');setListSourceRecorded(\'installed\')"><span class="fas fa-image"></span> <span translate="ui_browse_monitors_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="changeConfigGroup(\'screensaver\');setListSourceRecorded(\'installed\')"><span class="fas fa-moon-stars"></span> <span translate="ui_browse_monitors_screensaver"></span></a></li> </ul> </div> <a ng-click="setListSourceRecorded(\'explore\')" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'explore\', \'advertiseWorkshop\':browserSettings.advertiseexplore&&!steamWorkshopStatus.error}" ng-if="false"><span class="fas fa-compass"></span> <span translate="ui_browse_list_source_explore" uib-popover-template="\'exploreAdvertiseTemplate.html\'" popover-placement="bottom" popover-is-open="browserSettings.advertiseexplore && canAdvertiseAny && canAdvertiseWorkshop" popover-trigger="none" popover-class="popoverAdvertiseWorkshop" popover-append-to-body="true"></span></a> <a ng-click="setListSourceRecorded(\'workshop\')" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'workshop\', \'advertiseWorkshop\':browserSettings.advertiseworkshop&&!steamWorkshopStatus.error}" uib-popover-template="\'workshopAdvertiseTemplate.html\'" popover-placement="right" popover-is-open="browserSettings.advertiseworkshop && canAdvertiseAny && canAdvertiseWorkshop" popover-trigger="none" popover-class="popoverAdvertiseWorkshop" popover-append-to-body="true"><span ng-class="providerIcon"></span> <span translate="ui_browse_list_source_workshop"></span></a> <a ng-click="setListSourceRecorded(\'pluginSettings\')" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'pluginSettings\'}"><span class="fas fa-sliders-h"></span> <span translate="ui_wep_plugin_settings"></span></a> </div> </div>  <div class="browseAlert ng-hide" ng-show="showTrialAdvertiseAlert"> <uib-alert> <div style="display:flex;align-items:center"> <div translate="ui_browse_alert_trial_reminder"></div> <a class="btn btn-primary" translate="ui_browse_alert_trial_reminder_button" style="margin-left:10px" ng-click="callOpenStorePage()"></a> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="browserOptions.activeloadrule"> <uib-alert type="info"> <div translate="ui_browse_alert_active_application_rule" translate-values="{executable:browserOptions.activeloadrule}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="browserOptions.activevramtrigger"> <uib-alert type="info"> <div translate="ui_browse_alert_vram_exhausted"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showScreensaverWindowsSettingsWarning"> <uib-alert type="info"> <div style="display:flex;align-items:center"> <div translate="ui_browse_monitors_configure_in_windows_hint" style="flex:1"></div> <button ng-click="openSystemWallpaperDialog();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-windows"></span> <span class="btnPillLabel" translate="ui_browse_windows_screensaver_settings"></span></button> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showScreensaverApplicationWallpaperWarning"> <uib-alert> <div translate="ui_browse_alert_screensaver_app"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showWorkshopAgreementUpdate"> <uib-alert> <div style="display:flex;align-items:center"> <div translate="ui_browse_mobile_modal_author_permission_missing_alert" style="margin-right: 10px;flex:1"></div> <button ng-click="openWorkshopAgreementURL();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-steam"></span> <span class="btnPillLabel" translate="ui_browse_mobile_modal_author_permission_missing_open_agreement"></span></button> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="sourceIsWorkshop && filterPreset.workshopid"> <uib-alert close="callbackClearPresetFilter()"> <div translate="ui_browse_preset_filter_notice" translate-values="{title:filterPreset.title}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="(sourceIsWorkshop && filterAuthor.authorSteamId) || (sourceIsInstalled && filterAuthor.installedAuthor)"> <uib-alert close="callbackClearAuthorFilter()"> <div translate="ui_browse_author_filter_notice" translate-values="{author: getAuthorFilterName()}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="false"> <uib-alert type="info"> <div translate="ui_browse_steam_offline_notice" translate-values="{date:(backupDate|date)}"></div> </uib-alert> </div> <div ng-if="wallpaperConfigGroup==\'screensaver\'"> <div class="browseWallpaperScreensaverModeRow scalable"> <div class="browseWallpaperScreensaverModeRowInner"> <span class="lbl" translate="ui_browse_monitors_screensaver_mode_label"></span> <div class="btn-group"> <a class="btn scrnBtn" ng-class="{\'btn-default\':!wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_same_as_wallpaper" ng-click="wallpaperConfigScreensaver.sameaswallpaper=true"></a> <a class="btn scrnBtn" ng-class="{\'btn-default\':wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':!wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_configured_separately" ng-click="wallpaperConfigScreensaver.sameaswallpaper=false"></a> </div> </div> </div> <hr style="margin:0 0 11px 0;border-width: 3px"> </div> <div class="browseWallpaperSearchContainer" ng-if="!sourceIsExplore && !sourceIsPluginSettings && !hideWallpaperSelection"> <div class="form-group has-feedback browseWallpaperSearchContainerSearchField" ng-class="{\'showOptions\':searchHasSpaces()}"> <div ng-class="{\'input-group\':filter.text}"> <div class="textOptionsParent"> <input id="browseSearchFilterText" type="text" class="form-control" placeholder="{{\'ui_browse_search_placeholder\' | translate}}" ng-model="filter.text" ng-model-options="{debounce:100}" maxlength="40"> <span class="glyphicon glyphicon-search form-control-feedback" aria-hidden="true"></span> <div class="browseWallpaperSearchTextOptions" tabindex="0" ng-if="sourceIsWorkshop&&showExactMath"> <div class="content"> <checkbox cb-title="\'ui_browse_search_exact_match\'" cb-checked="filter.exactMatch"></checkbox> </div> </div> </div> <div class="input-group-btn"> <button ng-if="filter.text" class="btn btn-danger" ng-click="resetSearchFilter()"> <i class="glyphicon glyphicon-remove"></i> </button> </div> </div> </div> <div> <a ng-click="showFilter.visible=!showFilter.visible" class="btn btn-primary filterBtn"> <span class="fas fa-tasks filterIcon"></span> <span class="filterLabel" translate="ui_browse_filter_results"></span> <span ng-if="showFilter.counts && !sourceIsWorkshop && (steamWorkshopStatus.complete || steamWorkshopStatus.error)" class="browseFilterActiveClass" translate="ui_browse_filter_results_count" translate-values="{filtered:filteredCount, unfiltered:unfilteredCount}"></span> <span ng-if="showFilter.counts && sourceIsWorkshop && (steamWorkshopStatus.complete || steamWorkshopStatus.error)" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </a> </div> <div class="browseWallpaperSearchContainerFill"> </div> <div class="browseWallpaperSearchContainerSort"> <span style="cursor: pointer" class="glyphicon sortDirection" ng-class="{\'glyphicon-triangle-bottom\': filter.descending, \'glyphicon-triangle-top\': !filter.descending}" ng-click="skipNextFilterDebounce();filter.descending=!filter.descending;" ng-if="!sourceIsWorkshop"></span> <droplist style="min-width: 250px; width: 100%;" ng-if="!sourceIsWorkshop || !filterAuthor.authorSteamId" dp-options="sortOptions" dp-selected="filter.sort"></droplist> <droplist style="min-width: 250px; width: 100%;" ng-if="sourceIsWorkshop && filterAuthor.authorSteamId" dp-options="filterAuthor.sortOptions" dp-selected="filterAuthor.sort"></droplist> </div> </div> <div class="browseWallpaperSearchContainer" ng-if="sourceIsExplore"> <div class="browseExploreRow"> <a ng-visible="exploreNavigation.length>1" ng-click="popExplorePage()"><span class="fas fa-arrow-circle-left browseExploreIcon browseExploreBackIcon"></span></a> <span ng-show="!exploreNavigation[0].key" class="exploreQueryTitle"> <explorequerytitle eqt-query="exploreNavigation[0]" eqt-user-info="steamUserInfos"></explorequerytitle> <explorequeryactions eqt-query="exploreNavigation[0]" eqt-settings="browserSettings.explore" eqt-callbacks="{like:exploreLikedCallback,remove:exploreCustomRemoveCallback}"></explorequeryactions> </span> <span ng-show="exploreNavigation[0].key && exploreNavigation[0].title" class="browseExploreTitle">{{exploreNavigation[0].title | translate}}</span> <span class="browseExploreHomeRow" ng-show="exploreNavigation.length==1"> <a class="btn btn-default browseExploreTextIcon" ng-mousedown="openExplorePersonalizedContentDropdown($event, false)" ng-mouseup="openExplorePersonalizedContentDropdown($event, true)"> <div class="browseExploreHomePersonalizedBtn"> <img ng-if="steamUserInfos[browserRuntime.usersteamid]" ng-src="{{steamUserInfos[browserRuntime.usersteamid].avatar}}" class="browseExploreHomeAvatar"> <img ng-if="!steamUserInfos[browserRuntime.usersteamid]" src="images/noavatar.jpg" class="browseExploreHomeAvatar"> <span translate="ui_browse_explore_your_content"></span> <span style="margin-left:10px;font-size: 90%;" class="fas fa-caret-down"></span> </div> </a> <a class="btn btn-default browseExploreTextIcon" ng-click="setListSourceRecorded(\'workshop\')" tooltip="ui_browse_explore_search"> <span class="fas fa-search" style="font-size: 90%;"></span> <span class="text" translate="ui_browse_explore_search"></span> </a> \x3c!--                             <a class="btn btn-default browseExploreTextIcon" ng-click="pushExplorePage({title:\'ui_browse_explore_favorites\', key: \'wallpaperfavorites\'})" tooltip="ui_browse_explore_favorites">\r\n                                <span class="fas fa-heart"></span> <span class="text" translate="ui_browse_explore_favorites"></span>\r\n                            </a>\r\n                            <a class="btn btn-default browseExploreTextIcon" ng-click="pushExplorePage({title:\'ui_browse_explore_followed_users\', key: \'favorites\'})" tooltip="ui_browse_explore_followed_users">\r\n                                <span class="fas fa-star"></span> <span class="text" translate="ui_browse_explore_followed_users"></span>\r\n                            </a> --\x3e </span> <span ng-show="exploreNavigation[0].key==\'favorites\'"> <a class="btn btn-default browseExploreIcon" ng-click="addExploreCustomFavoriteQuery()"><span class="fas fa-plus fa-fw"></span></a> </span> </div> </div> <div class="browseAlert" ng-if="serviceStartupStatus && serviceStartupStatus.visible"> <uib-alert type="{{serviceStartupStatus.type || \'info\'}}" close="serviceStartupStatus.visible=false"> <div style="display:flex;align-items:center;justify-content:space-between;"> <div style="display:flex;align-items:center;"> <span class="fas" ng-class="serviceStartupStatus.icon || \'fa-spinner fa-spin\'" style="margin-right:8px;"></span> <span translate="{{serviceStartupStatus.text}}" translate-values="serviceStartupStatus.values"></span> </div> </div> </uib-alert> </div> <div class="browseAlert" ng-if="(sourceIsWorkshop || sourceIsInstalled) && pluginStatus && (pluginStatus.is_downloading || !pluginsReady || pluginStatus.error)"> <uib-alert type="{{pluginStatus.error ? \'danger\' : \'info\'}}"> <div style="display:flex;align-items:center;justify-content:space-between;width:100%;"> <div style="display:flex;align-items:center;"> <span class="fas" ng-class="pluginStatus.error ? \'fa-exclamation-triangle\' : \'fa-spinner fa-spin\'" style="margin-right:8px;"></span> <span ng-if="pluginStatus.error" translate="ui_wep_plugins_init_failed" translate-values="{error: pluginStatus.error}"></span> <span ng-if="!pluginStatus.error && pluginStatus.is_downloading"> <span ng-if="pluginStatus.current_plugin === \'.NET Runtime\'"><span translate="ui_wep_downloading_runtime"></span> <b>.NET Runtime</b> ({{pluginStatus.progress | number:0}}%)...</span> <span ng-if="pluginStatus.current_plugin !== \'.NET Runtime\'"><span translate="ui_wep_downloading_plugins"></span> <b>{{pluginStatus.current_plugin}}</b> ({{pluginStatus.progress | number:0}}%)...</span> </span> <span ng-if="!pluginStatus.error && !pluginStatus.is_downloading && !pluginsReady"><span translate="ui_wep_initializing_plugins"></span></span> </div> <div style="display:flex;align-items:center;gap:10px;"> <div style="font-size:11px;color:#eee;" ng-if="pluginStatus.message && !pluginStatus.error">{{pluginStatus.message}}</div> <button ng-if="pluginStatus.error" class="btn btn-xs btn-warning" ng-click="startPluginsIfNeeded(true)"><span translate="ui_retry"></span></button> </div> </div> </uib-alert> </div> <div class="browseWallpaperGridParent" ng-hide="sourceIsPluginSettings"> <div class="browseWallpaperGridContainerParent"> <div class="browseWallpaperFilter ng-hide" ng-show="showFilter.visible && !sourceIsExplore && (wallpaperConfigGroup!=\'screensaver\'||!wallpaperConfigScreensaver.sameaswallpaper||!sourceIsInstalled)"> <div> <div class="browseFilterTopBar"> <span> <a ng-click="callbackResetFilter()" class="btn btn-primary iconInfo"> <span class="fas fa-sync-alt"></span> <span translate="ui_browse_filter_reset"></span> </a> </span>  </div> <div ng-if="sourceIsWorkshop || sourceIsInstalled" class="helperFilterContainer" style="padding: 10px 10px 20px 4px;"> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_wep_filter_category"></label> <droplist dp-options="categoryOptions" dp-selected="filterHelper.category" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_browse_filter_type"></label> <droplist dp-options="typeOptions" dp-selected="filterHelper.type_tag" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_browse_filter_resolution"></label> <droplist dp-options="resolutionOptions" dp-selected="filterHelper.resolution" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_workshop_workshop_tags_rating"></label> <droplist dp-options="ageRatingOptions" dp-selected="filterHelper.age_rating" dp-change="onFilterChange()"></droplist> </div> <div ng-if="sourceIsWorkshop" class="filterHelperGroup" style="border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 8px 10px; background: rgba(0,0,0,0.15);"> <div ng-click="filterHideAssets = !filterHideAssets" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between;"> <div style="display: flex; align-items: center; gap: 6px;"> <span class="fas fa-layer-group" style="font-size: 11px; opacity: 0.8;"></span> <span style="font-size: 12px; font-weight: 600;" translate="ui_wep_filter_assets_scripts"></span> <span ng-if="filterHelper.asset_type || filterHelper.asset_genre || filterHelper.script_type" class="badge badge-info" style="font-size: 9px; padding: 2px 5px;"><span translate="ui_wep_filter_active"></span></span> </div> <span class="fas fa-fw" ng-class="{\'fa-caret-down\': !filterHideAssets, \'fa-caret-right\': filterHideAssets}"></span> </div> <div ng-hide="filterHideAssets" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;"> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_asset_type"></label> <droplist dp-options="assetTypeOptions" dp-selected="filterHelper.asset_type" dp-change="onFilterChange()"></droplist> </div> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_asset_genre"></label> <droplist dp-options="assetGenreOptions" dp-selected="filterHelper.asset_genre" dp-change="onFilterChange()"></droplist> </div> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_script_type"></label> <droplist dp-options="scriptTypeOptions" dp-selected="filterHelper.script_type" dp-change="onFilterChange()"></droplist> </div> </div> </div> <div ng-if="sourceIsWorkshop" class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_wep_filter_special"></label> <div class="filterItem" style="display:flex;align-items:center;" tooltip="ui_wep_filter_incompatible_tooltip"> <checkbox cb-checked="filterHelper.incompatible" cb-changed="onFilterChange()" cb-title="\'ui_wep_filter_incompatible\'"></checkbox> </div> </div> <div class="filterHelperGroup"> <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;"> <label class="filterHelperLabel" style="margin-bottom: 0;" translate="ui_wep_filter_misc"></label> </div> <div style="display: flex; flex-wrap: wrap; gap: 4px;"> <button type="button" ng-repeat="tag in miscTagsList" class="btn btn-xs tag-chip" ng-class="{\'btn-default\': getTagState(\'misc\', tag) === \'off\', \'btn-success\': getTagState(\'misc\', tag) === \'included\', \'btn-danger tag-chip-excluded\': getTagState(\'misc\', tag) === \'excluded\'}" ng-click="toggleMiscTag(tag)"> <span ng-if="getTagState(\'misc\', tag) === \'included\'" class="fas fa-plus" style="font-size: 9px; margin-right: 3px;"></span> <span ng-if="getTagState(\'misc\', tag) === \'excluded\'" class="fas fa-minus" style="font-size: 9px; margin-right: 3px;"></span> {{getTagLabel(tag)}} </button> </div> </div> <div class="filterHelperGroup"> <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;"> <label class="filterHelperLabel" style="margin-bottom: 0;" translate="ui_wep_filter_genres"></label> </div> <div style="display: flex; flex-wrap: wrap; gap: 4px;"> <button type="button" ng-repeat="tag in genreTagsList" class="btn btn-xs tag-chip" ng-class="{\'btn-default\': getTagState(\'genre\', tag) === \'off\', \'btn-success\': getTagState(\'genre\', tag) === \'included\', \'btn-danger tag-chip-excluded\': getTagState(\'genre\', tag) === \'excluded\'}" ng-click="toggleGenreTag(tag)"> <span ng-if="getTagState(\'genre\', tag) === \'included\'" class="fas fa-plus" style="font-size: 9px; margin-right: 3px;"></span> <span ng-if="getTagState(\'genre\', tag) === \'excluded\'" class="fas fa-minus" style="font-size: 9px; margin-right: 3px;"></span> {{getTagLabel(tag)}} </button> </div> </div> </div> <div ng-if="false"> \x3c!-- SPECIAL TAGS --\x3e <div style="margin: 0 10px 0 0" ng-if="false"> <div class="groupBox" style="padding: 15px 10px 10px 0px"> <div class="heading" translate="ui_browse_filter_show_only"></div>\x3c!-- <span class="fas fa-play headerIcon"></span> --\x3e <div class="filterItem" ng-if="showApprovedTag"> <checkbox cb-type="tag" cb-checked="filter.utilitytags.Approved"></checkbox><span ng-click="filter.utilitytags.Approved=filter.utilitytags.Approved?0:1"><span class="fas fa-trophy fa-fw browseWallpaperApproved"></span><span class="filterItemLabel" translate="ui_workshop_tags_approved" ng-class="{successText:filter.utilitytags.Approved}"></span></span> </div> <div class="filterItem" ng-if="sourceIsInstalled"> <checkbox cb-type="tag" cb-checked="filterTemp.filterFavoritesOnly" cb-changed="tempFilterChanged()"></checkbox><span ng-click="filterTemp.filterFavoritesOnly=filterTemp.filterFavoritesOnly?0:1;tempFilterChanged()"><span class="fas fa-heart fa-fw browseWallpaperFavorite"></span><span class="filterItemLabel" translate="ui_browse_query_sort_my_favorites" ng-class="{successText:filterTemp.filterFavoritesOnly}"></span></span> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filterTemp.filterMobileCompatibleOnly" cb-changed="tempFilterChanged()"></checkbox><span ng-click="filterTemp.filterMobileCompatibleOnly=filterTemp.filterMobileCompatibleOnly?0:1;tempFilterChanged()"><span class="fas fa-mobile-android fa-fw browseWallpaperPortrait"></span><span class="filterItemLabel" translate="ui_workshop_filter_mobile_compatible" ng-class="{successText:filterTemp.filterMobileCompatibleOnly}"></span></span> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filter.utilitytags[filterUtilityTags[0].value]" cb-title="filterUtilityTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filter.utilitytags[filterUtilityTags[1].value]" cb-title="filterUtilityTags[1].label"></checkbox> </div> </div> \x3c!--                                     <div class="filterItem" ng-repeat="tag in filterUtilityTags" ng-class="{\'approved\':tag.value==\'Approved\'}">\r\n                                        <checkbox cb-type="tag" cb-checked="filter.utilitytags[tag.value]" cb-title="tag.label"></checkbox> <span class="fas fa-trophy browseWallpaperApproved"></span>\r\n                                    </div> --\x3e <div class="browseFilterBottomPadding"></div> </div> \x3c!-- TYPES --\x3e <div ng-if="!sourceIsWorkshop || !filterPreset.workshopid"> <div class="filterHeader browseFilterToggle" ng-click="filterHideTypes=!filterHideTypes"> <span ng-if="filterHideTypes" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideTypes" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_type"></span> <span ng-if="filterStatus.type" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideTypes"> \x3c!--                                         <div class="filterItem" ng-repeat="tag in filterTypeTags">\r\n                                            <checkbox cb-checked="filter.typetags[tag.value]" cb-title="tag.label"></checkbox>\r\n                                        </div> --\x3e <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[0].value]" cb-title="filterTypeTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[1].value]" cb-title="filterTypeTags[1].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[2].value]" cb-title="filterTypeTags[2].label"></checkbox> </div> <div class="filterItem" ng-if="wallpaperConfigGroup!=\'screensaver\' && !sourceIsWorkshop"> <checkbox cb-checked="filter.typetags[filterTypeTags[3].value]" cb-title="filterTypeTags[3].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem"> <checkbox cb-checked="filter.categorytags[filterCategoryTags[0].value]" cb-title="filterCategoryTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.categorytags[filterCategoryTags[1].value]" cb-title="filterCategoryTags[1].label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- RATING --\x3e <div ng-if="canUseAgeRatingTags()"> <div class="filterHeader browseFilterToggle" ng-click="filterHideRating=!filterHideRating"> <span ng-if="filterHideRating" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideRating" class="fas fa-fw fa-caret-right"></span> <span translate="ui_workshop_workshop_tags_rating"></span> <span ng-if="filterStatus.rating" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideRating"> <div class="filterItem" ng-repeat="tag in filterRatingTags"> <checkbox cb-checked="filterProxy.ratingtags[tag.value]" cb-title="tag.label"></checkbox> </div>  <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- RESOLUTION --\x3e <div ng-if="!sourceIsWorkshop || !filterPreset.workshopid"> <div class="filterHeader browseFilterToggle" ng-click="filterHideResolution=!filterHideResolution"> <span ng-if="filterHideResolution" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideResolution" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_resolution"></span> <span ng-if="filterStatus.resolution" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideResolution"> <span ng-if="sourceIsWorkshop" style="display:flex;"> <a ng-click="showResolutionSettingsModal()" class="btn btn-info iconInfo" style="flex:1;margin:0 5px 0 15px;"> <span class="fas fa-cog"></span> <span translate="ui_browse_resolution_settings"></span> </a> </span> \x3c!--                                         <div class="filterItem" ng-repeat="tag in filterResolutionTags">\r\n                                            <checkbox cb-checked="filter.resolutiontags[tag.value]" cb-title="tag.label"></checkbox>\r\n                                        </div> --\x3e \x3c!-- var asd = \'\'; for(var x = 0; x < 24; ++x)asd += \'<div class="filterItem"><checkbox cb-checked="filter.resolutiontags[filterResolutionTags[%V].value]" cb-title="filterResolutionTags[%V].label"></checkbox></div>\\n\'.replaceAll(\'%V\', x);console.log(asd) --\x3e <div class="filterItem filterResolutionTitle" translate="ui_resolution_widescreen"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[0].value]" cb-title="filterResolutionTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[1].value]" cb-title="filterResolutionTags[1].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[2].value]" cb-title="filterResolutionTags[2].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[3].value]" cb-title="filterResolutionTags[3].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[4].value]" cb-title="filterResolutionTags[4].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[5].value]" cb-title="filterResolutionTags[5].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_ultrawide"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[6].value]" cb-title="filterResolutionTags[6].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[7].value]" cb-title="filterResolutionTags[7].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[8].value]" cb-title="filterResolutionTags[8].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_dual"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[9].value]" cb-title="filterResolutionTags[9].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[10].value]" cb-title="filterResolutionTags[10].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[11].value]" cb-title="filterResolutionTags[11].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[12].value]" cb-title="filterResolutionTags[12].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_triple"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[13].value]" cb-title="filterResolutionTags[13].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[14].value]" cb-title="filterResolutionTags[14].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[15].value]" cb-title="filterResolutionTags[15].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[16].value]" cb-title="filterResolutionTags[16].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[17].value]" cb-title="filterResolutionTags[17].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_portrait"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[18].value]" cb-title="filterResolutionTags[18].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[19].value]" cb-title="filterResolutionTags[19].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[20].value]" cb-title="filterResolutionTags[20].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[21].value]" cb-title="filterResolutionTags[21].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[22].value]" cb-title="filterResolutionTags[22].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[23].value]" cb-title="filterResolutionTags[23].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[24].value]" cb-title="filterResolutionTags[24].label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- SOURCE --\x3e <div ng-if="!sourceIsWorkshop"> <div class="filterHeader browseFilterToggle" ng-click="filterHideSource=!filterHideSource"> <span ng-if="!filterHideSource" class="fas fa-fw fa-caret-down"></span> <span ng-if="filterHideSource" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_source"></span> <span ng-if="filterStatus.source" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-hide="filterHideSource"> <div class="filterItem" ng-repeat="tag in filterSourceTags"> <checkbox cb-checked="filter.sourcetags[tag.value]" cb-title="tag.label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- GENRES --\x3e <div class="filterHeader browseFilterToggle" ng-click="filterHideGenres=!filterHideGenres"> <span ng-if="!filterHideGenres" class="fas fa-fw fa-caret-down"></span> <span ng-if="filterHideGenres" class="fas fa-fw fa-caret-right"></span> <span class="filterHeader" translate="ui_browse_filter_tags"></span> <span ng-if="filterStatus.tags" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-hide="filterHideGenres"> <div class="filterItem" ng-repeat="tag in filterAllTags"> <checkbox cb-checked="filter.tags[tag.value]" cb-title="tag.label"></checkbox> </div> </div> </div> </div> </div> <div class="browseWallpaperScreensaverMirrorView ng-hide" ng-show="hideWallpaperSelection"> <div class="hint" translate="ui_browse_monitors_same_as_wallpaper_hint"></div> <div> <a class="btn btn-primary btn-lg"><span class="fas fa-fw fa-question" ng-click="openScreensaverFaq()"></span></a> </div> </div> <div class="browseWallpaperGridAndNavigationView" ng-show="(!sourceIsExplore || !exploreNavigation[0].key) && !hideWallpaperSelection"> <div class="browseFolderNavigation" ng-class="{visible:sourceIsInstalled && currentFolder}"> <a class="item itemUpArrow fas fa-arrow-circle-up" ng-click="navigateFolderUp()"></a> <a class="item" ng-click="navigateFolder()" translate="ui_browse_navigation_top"></a> <span ng-repeat="folder in folderNavigation"><span class="item">&gt;</span><a class="item" ng-click="navigateFolder(folder)">{{folder.title}}</a></span> </div> <div class="browseWallpaperGridView"> <div ng-if="sortedWallpapers.length == 0 && sortedFolders.length == 0" class="emptyGrid"> <span ng-class="{\'emptyGridDanger\':showErrorInBackground}" ng-bind-html="queryActive ? \'ui_browse_grid_no_results_refreshing\' : showErrorInBackground ? \'ui_browse_no_service_body\' : \'ui_browse_grid_no_results\' | translate"></span> <div ng-if="!queryActive && showErrorInBackground" style="margin-top:20px;"> <a class="btn btn-default btn-lg" ng-click="callbackChangePage(currentPage, false, true)"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> <wp-anim ng-if="queryActive" class="wpAnimQuery" wpa-file="anims/logo_white.json"></wp-anim> </div> <wallpaper-thumbnail id="WallpaperBrowseInner1" class="wallpaperBrowseInner" wt-wallpapers="sortedWallpapers" wt-folders="sortedFolders" wt-wallpaper-flags="selectedMonitor.playlistFlags" wt-selection="currentSelection" wt-multiselection="multiSelection" wt-flagcallback="callbackToggleAllWallpapersInCurrentMonitorPlaylist(wallpaper)" wt-mousecallback="callbackWallpaperAllMouse(btn, context, $event)" wt-selectioncallback="callbackWallpaperSelectionRectangle(items, $event)" wt-enabledragdrop="!sourceIsWorkshop" ng-class="\'browseViewSize\' + browserSettings.viewiconsize" wt-blacklist="sourceIsWorkshop && browserSettingsExtensions.authorblocklist" wt-steam-user-infos="steamUserInfos" wt-tag="source!=\'explore\'?source:exploreNavigation[0].wtTag||\'explore\'"></wallpaper-thumbnail> </div> </div> <div class="browseWallpaperGridAndNavigationView" ng-show="sourceIsExplore && exploreNavigation[0].key" intersectionhandler ish-sentinel="#ExploreViewSentinel" ish-callback="exploreScrollSentinelChanged(visible)"> <div class="browseWallpaperGridView"> <div id="WallpaperBrowseInner2" class="wallpaperBrowseInner exploreList" ng-show="exploreNavigation[0].key"> <div ng-repeat="query in sortedExploreQueries" class="browseExploreQueryRow" ng-class="query.class"> <div class="browseExploreQueryControls"> <explorequerytitle eqt-query="query" eqt-user-info="steamUserInfos"></explorequerytitle> </div> <div ng-if="query.loading"> <wp-anim class="wpAnimQueryExplore" wpa-file="anims/logo_white.json"></wp-anim> \x3c!--                                             <div class="wpAnim">\r\n                                                <img class="spin" src="images/wp_logo_blue_inner_rect.png">\r\n                                            </div> --\x3e <div class="exploreQueryLoadingLabel" translate="ui_browse_grid_no_results_refreshing"></div> </div> <div ng-if="query.showError"> <span class="emptyGridDanger" ng-bind-html="\'ui_browse_no_service_body\' | translate"></span> <a class="btn btn-default btn-lg" ng-click="performExploreQuery(query)"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> <div class="browseExploreQueryWallpaperBox" ng-class="{disliked:browserSettings.explore.disliked.includes(query.name)}"> <div class="browseExploreQueryWallpapers" ng-if="query.wallpapers.length > 0" explorescroll> <div class="exploreArrow exploreArrowLeft"> <span class="fas fa-chevron-left chevronIcon"></span> </div> <div class="exploreArrow exploreArrowRight"> <span class="fas fa-chevron-right chevronIcon"></span> </div> <div class="browseExploreQueryScroll"> <wallpaper-thumbnail class="wallpaperQueryList" wt-wallpapers="query.wallpapers" wt-wallpaper-flags="selectedMonitor.playlistFlags" wt-selection="currentSelection" wt-multiselection="multiSelection" wt-flagcallback="callbackToggleAllWallpapersInCurrentMonitorPlaylist(wallpaper)" wt-mousecallback="callbackWallpaperAllMouse(btn, context, $event)" wt-selectioncallback="callbackWallpaperSelectionRectangle(items, $event)" wt-enabledragdrop="false" ng-class="\'browseViewSize\' + browserSettings.viewiconsize" wt-steam-user-infos="steamUserInfos" wt-tag="query.category!==\'highlight\' ? \'explore\' : \'exploreHighlights\'"></wallpaper-thumbnail> </div> </div> </div> <div class="browseExploreQueryFooter" ng-if="!query.loading"> <explorequeryactions eqt-query="query" eqt-settings="browserSettings.explore" eqt-callbacks="{pushExplorePage:pushExplorePage,like:exploreLikedCallback,remove:exploreCustomRemoveCallback}"></explorequeryactions> \x3c!--                                             <div ng-if="!browserSettings.explore.hasLikedAny && !query.custom" class="exploreVotePrompt warningText">\r\n                                                <span class="fas fa-fw fa-arrow-up exploreIcon warningText"></span>\r\n                                                <span translate="ui_browse_explore_prompt_to_vote"></span>\r\n                                            </div> --\x3e </div> </div> <div id="ExploreViewSentinel" class="exploreViewSentinel"></div> </div> </div> </div> </div> <div class="browseWallpaperPagination" ng-show="pagination.visible && !hideWallpaperSelection && !sourceIsPluginSettings"> <span><a class="fas fa-angle-double-left paginationIcon" ng-click="callbackChangePage(\'prev\', true)"></a></span> <span ng-repeat="page in pagination.pages"><a class="paginationIcon pageItem" ng-click="callbackChangePage(page.label, true)" ng-class="{\'{{page.class}}\':true, \'linkOverrideActive\':page.label==pagination.current}">{{page.label}}</a></span> <span><a class="fas fa-angle-double-right paginationIcon" ng-click="callbackChangePage(\'next\', true)"></a></span> </div> <div class="browseWallpaperGridPlaylistParent" ng-class="{playlistShow:selectedMonitor.playlist.items.length>0 || isDragDropActive,playlistDaytime:selectedMonitor.playlist.settings.mode === \'daytime\'||selectedMonitor.playlist.settings.mode === \'dayofweek\'}" ng-show="!hideWallpaperSelection && !sourceIsPluginSettings"> <div class="browseWallpaperGridPlaylistParentChild"> <div class="browseWallpaperGridPlaylistHeader"> <h3 translate="{{(selectedMonitor.playlist.items.length) ? \'ui_browse_playlist_header_count\' : \'ui_browse_playlist_header\'}}" translate-values="{count:selectedMonitor.playlist.items.length}"></h3> <a ng-click="callbackShowPlaylists()" class="btn btn-default"> <span class="fas fa-folder-open"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_load"></span> </a> <a ng-click="callbackShowPlaylists(true)" ng-class="{\'disabled\': selectedMonitor.playlist.items.length<2}" class="btn btn-default"> <span class="fas fa-save"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_save"></span> </a> <a ng-click="callbackShowPlaylistSettings()" ng-class="{\'disabled\': !selectedMonitor.playlist.items.length}" class="btn btn-default"> <span class="fas fa-cogs"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_configure"></span> </a> <a ng-if="!selectedMonitor.playlistFlags[currentSelection.file]" ng-click="callbackToggleAllWallpapersInCurrentMonitorPlaylist(currentSelection)" ng-class="{\'disabled\': !currentSelection.file}" class="btn btn-primary"> <span class="fas fa-plus"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_add"></span> </a> <a ng-if="selectedMonitor.playlistFlags[currentSelection.file]" ng-click="callbackToggleAllWallpapersInCurrentMonitorPlaylist(currentSelection)" class="btn btn-primary"> <span class="fas fa-minus"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_remove"></span> </a> <a ng-if="selectedMonitor.playlist.items.length" style="margin-left: auto;" ng-click="callbackClearPlaylist()" class="btn btn-danger"> <span class="fas fa-trash"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_clear"></span> </a> </div> <div class="browseWallpaperPlaylist" id="PlaylistContainer" scroll-horizontal> <div class="browseWallpaperPlaylistRow" ng-attr-style="min-width:{{52 * selectedMonitor.playlist.items.length * (selectedMonitor.playlist.items.length<1001)}}px"> <div ng-if="selectedMonitor.playlist.settings.mode === \'daytime\'" class="playlistTimeline" id="PlaylistContainerTimeline"> <div class="playlistTimelineFixed"> <div class="timelineParent"><span class="timelineChild">{{1 | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*6) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*12) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*18) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*24-1000*60) | date : getTimelineFormat() : \'+0000\'}}</span></div> </div> </div> <div ng-if="selectedMonitor.playlist.settings.mode === \'dayofweek\'" class="playlistTimeline"> <div class="playlistTimelineFixed"> <div class="timelineParentDayOfWeek" ng-repeat="entry in selectedMonitor.playlist.items track by $index"> <span class="timelineChild"> {{getDayOfWeekLabel(selectedMonitor.playlist, $index)}} </span> </div> </div> </div> <div class="playlistWallpaperContainer" id="PlaylistContainerRow"> <div ng-if="selectedMonitor.playlist.items.length > 1000"> <span class="playlistWallpaperContainerLimitHint" translate="ui_browse_playlist_too_many_items"></span> </div> <div ng-if="selectedMonitor.playlist.items.length < 1001" class="playlistWallpaperRow"> <div ng-repeat="entry in selectedMonitor.playlist.items track by $index" class="browseWallpaperPlaylistImage" ng-attr-style="flex-grow:{{entry.flex || 1}}" ng-class="{selected:entry.wallpaper===currentSelection}" ng-click="callbackWallpaperSelected(entry.wallpaper)" attach-scope> <div class="browseWallpaperPlaylistImageChild" ng-attr-style="background: {{getPreviewUrl(entry.wallpaper)}}, rgba(127,127,127,0.1)"> <a class="trashIcon" ng-click="callbackToggleEntryInCurrentMonitorPlaylist(entry, true);callbackCancelEvent($event);"><span class="fas fa-times"></span></a> <div class="presetName" ng-if="entry.preset">{{entry.preset}}</div> <div class="selectBorder"></div> <div class="daytimeDragBorder"></div> <div class="playlistTimelineMarker" ng-if="entry.daytimeend > 0"></div> </div> </div> </div> </div> </div> </div> </div> </div> </div> <div class="browsePluginSettingsView autoScrollY" ng-if="sourceIsPluginSettings" style="flex:1 1 auto;overflow-y:auto;padding:15px 30px;margin-top:10px;">  <div ng-if="pluginStatus && !pluginsReady" class="alert alert-info" style="margin-bottom:15px;display:flex;align-items:center;gap:10px;"> <span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_plugins_loading_notice"></span> </div> <div class="row"> <div class="col-xs-6"> <div class="groupBox" style="padding:16px;min-height:280px;margin-bottom:20px;"> <div class="heading" style="font-size:15px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;"> <div><span class="fab fa-steam headerIcon" style="color:#66c0f4;"></span> <span translate="ui_wep_steam_web_session"></span></div> <button class="btn btn-primary btn-sm" style="margin-left: 18px;" ng-click="openSteamLoginModal()"><span class="fab fa-steam"></span> <span translate="ui_wep_btn_login"></span></button> </div> <div ng-if="steamAuthUser.logged_in" style="display:flex;align-items:center;background:rgba(0,0,0,0.25);padding:12px;border-radius:6px;margin-bottom:14px;"> <img ng-if="steamAuthUser.avatar_url" ng-src="{{steamAuthUser.avatar_url}}" style="width:52px;height:52px;border-radius:50%;margin-right:14px;border:2px solid #5cb85c;"> <div ng-if="!steamAuthUser.avatar_url" style="width:52px;height:52px;border-radius:50%;margin-right:14px;background:#333;display:flex;align-items:center;justify-content:center;font-size:24px;color:#5cb85c;"><span class="fas fa-user"></span></div> <div style="flex:1;"> <div style="font-size:15px;font-weight:bold;color:#fff;">{{steamAuthUser.persona_name || (\'ui_wep_steam_user\' | translate)}}</div> <div style="font-size:11px;color:#aaa;margin-top:2px;">SteamID: {{steamAuthUser.steamid || (\'ui_wep_unknown\' | translate)}}</div> <div style="font-size:11px;color:#5cb85c;margin-top:3px;"><span class="fas fa-check-circle"></span> <span translate="ui_wep_status_authorized"></span></div> </div> </div> <div ng-if="!steamAuthUser.logged_in" style="background:rgba(0,0,0,0.25);padding:12px;border-radius:6px;margin-bottom:14px;display:flex;align-items:center;"> <div style="width:52px;height:52px;border-radius:50%;margin-right:14px;background:#2a2f3a;display:flex;align-items:center;justify-content:center;font-size:24px;color:#888;"><span class="fas fa-user-slash"></span></div> <div> <div style="font-size:14px;font-weight:bold;color:#fff;"><span translate="ui_wep_status_not_logged_in"></span></div> <div style="font-size:11px;color:#aaa;margin-top:2px;"><span translate="ui_wep_login_for_adult"></span></div> </div> </div>  </div> </div> <div class="col-xs-6"> <div class="groupBox" style="padding:16px;min-height:280px;margin-bottom:20px;"> <div class="heading" style="font-size:15px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;"> <div><span class="fas fa-users-cog headerIcon"></span> <span translate="ui_wep_download_accounts"></span></div> <button class="btn btn-primary btn-sm" style="margin-left: 18px;" ng-click="openAddAccountModal()"><span class="fas fa-plus"></span> <span translate="ui_wep_btn_add_account"></span></button> </div> <p class="text-muted" style="font-size:11px;margin-bottom:10px;"><span translate="ui_wep_accounts_hint"></span></p> <div style="max-height:150px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:6px;padding:6px;"> <div ng-repeat="acc in downloadAccounts.accounts track by $index" ng-click="selectDownloadAccount($index)" style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;margin-bottom:4px;border-radius:4px;cursor:pointer;" ng-class="{\'bg-primary\':downloadAccounts.selected_index===$index,\'bg-dark\':downloadAccounts.selected_index!==$index}"> <div style="display:flex;align-items:center;"> <span class="fas fa-check-circle" style="margin-right:8px;" ng-style="{opacity:downloadAccounts.selected_index===$index?1:0.2}"></span> <span style="font-size:13px;font-weight:bold;">{{acc.username}}</span> <span ng-if="acc.is_auto || acc.username===\'Auto\'" class="label label-info" style="margin-left:8px;font-size:10px;"><span translate="ui_wep_account_default"></span></span> <span ng-if="!acc.is_auto && acc.username!==\'Auto\' && acc.has_password" class="label label-success" style="margin-left:8px;font-size:10px;"><span translate="ui_wep_account_protected"></span></span> </div> <div ng-if="!acc.is_auto && acc.username!==\'Auto\' && acc.is_custom"> <button class="btn btn-danger btn-xs" ng-click="removeDownloadAccount(acc, $event)"><span class="fas fa-trash"></span></button> </div> </div> </div> </div> </div> </div> </div> </div> <div class="browseWallpaperDetailView" ng-class="{\'showScrollY\':isMiniMode}" ng-hide="sourceIsPluginSettings"> <div ng-if="sourceIsInstalled && multiSelection && multiSelection.length > 0" class="details" style="display:flex;flex-direction:column;gap:10px;padding:15px;background:rgba(0,0,0,0.35);border-radius:6px;border:1px solid rgba(255,255,255,0.1);margin:10px;"> <div style="font-size:14px;font-weight:bold;color:#66c0f4;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;"> <span><i class="fas fa-check-square"></i> <span translate="ui_wep_selected_count" translate-values="{count: multiSelection.length}"></span></span> </div> <div style="display:flex;flex-direction:column;gap:8px;"> <button ng-class="getMultiExtractBtnClass()" ng-click="extractMultipleWallpapers(multiSelection)" ng-disabled="!workerRunning || !pluginsReady || (extractStatusNotice && extractStatusNotice.phase===\'running\')"> <span class="fas" ng-class="multiExtractSuccess ? \'fa-check\' : ((extractStatusNotice && extractStatusNotice.phase===\'running\') ? \'fa-spinner fa-spin\' : \'fa-box-open\')"></span> <span ng-if="multiExtractSuccess" translate="ui_wep_btn_extracted"></span> <span ng-if="!multiExtractSuccess && (!extractStatusNotice || extractStatusNotice.phase!==\'running\')"><span translate="ui_wep_extract_selected"></span></span> <span ng-if="!multiExtractSuccess && (extractStatusNotice && extractStatusNotice.phase===\'running\')"><span translate="ui_wep_extracting"></span></span> </button> <button class="btn btn-danger btn-block" ng-click="deleteMultipleWallpapers(multiSelection)" ng-disabled="!workerRunning"> <span class="fas fa-trash"></span> <span translate="ui_wep_delete_selected_disk"></span> </button> </div> </div> <div ng-if="!currentSelection && (!sourceIsInstalled || !multiSelection || multiSelection.length === 0)" class="details placeholder"> <div translate="ui_browse_select_prompt"></div> </div> <div ng-if="currentSelection && (!sourceIsInstalled || !multiSelection || multiSelection.length === 0)" class="details"> <div class="previewContainer"> <div ng-if="currentSelection.youtube && preview.play" class="browseWallpaperDetailsViewInner browseWallpaperYoutubeEmbed"> <iframe ng-src="{{currentSelection.youtube}}" onload="youtubeLoaded(this)"> </iframe> </div> <div ng-if="!currentSelection.youtube || !preview.play" class="browseWallpaperDetailsViewInner"> \x3c!-- {{currentSelection.preview}} --\x3e <img ng-src="{{currentSelection.preview}}" class="previewImage"> <div class="browseWallpaperDetailViewYoutubePlayOverlay" ng-show="currentSelection.youtube"> <a ng-click="preview.play = true"> <div> <span class="centerButton"> <span class="fas fa-play playButton"></span> </span> </div> </a> </div> </div> </div> <div class="info"> <div class="browseWallpaperDetailViewTopPadding" ng-if="isMiniMode || currentSelection.youtube"> <div class="browseWallpaperPagination" ng-if="isMiniMode"> <span><a class="fas fa-angle-double-left paginationIcon" ng-click="navigateWallpapers(\'left\')"></a></span> <span><a class="fas fa-angle-double-right paginationIcon" ng-click="navigateWallpapers(\'right\')"></a></span> </div> </div> <div class="content-title"> {{currentSelection.title}} </div> <div ng-if="detailsRateLimited" style="margin:8px 0 10px;padding:6px 10px;background:rgba(217,83,79,0.10);border:1px solid rgba(217,83,79,0.30);border-radius:5px;font-size:11px;line-height:1.35;color:#e6b8b8;text-align:center;"><span class="fas fa-hourglass-half" style="margin-right:5px;opacity:0.9;"></span><span translate="ui_wep_details_rate_limited"></span></div> <div class="infoRow center" ng-if="!sourceIsInstalled && !currentSelection.local"> <workshop-author wa-item="currentSelection" wa-infos="steamUserInfos" wa-browse-author="callbackBrowseAuthor" wa-open-user-page="openSteamUserPage"></workshop-author> </div> <div ng-if="!sourceIsInstalled && currentSelection.hasrating" class="infoRow browseWallpaperDetailsWorkshopRateRow"> <workshop-rating wr-item="currentSelection" set-user-vote="setUserVote" set-favorited="setFavorited"></workshop-rating> </div> <div class="infoRow center infoRowFaint" ng-if="!sourceIsInstalled"> <span>{{getDisplayType(currentSelection.typelabel || currentSelection.type)}}</span> <span style="margin-left:6px" ng-if="currentSelection.filesizelabel">{{currentSelection.filesizelabel}}</span> </div> <div class="infoRow center wrap" ng-if="!sourceIsInstalled && currentSelection.tags"> \x3c!-- <span class="fas fa-tags infoRowIcon"></span> --\x3e \x3c!-- {{getDisplayTags(currentSelection.tags)}} --\x3e <span ng-repeat="tag in getDisplayTags(currentSelection.tags)" class="infoTagPill">{{getTagLabel(tag)}}</span> </div> <div class="infoRow" ng-if="currentSelection.description" style="display:block;margin:10px 0 5px 0;max-height:160px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:4px;padding:8px;font-size:11px;line-height:1.4;white-space:pre-wrap;word-break:break-word;color:#ccc;text-align:left;">{{currentSelection.description}}</div> </div> <div class="detailButtons"> <div ng-if="sourceIsWorkshop && currentSelection.workshopid"> <div class="browseWallpaperDetailsWorkshopControls" style="display:flex;flex-direction:column;gap:8px;"> <div ng-if="activeDownloads[currentSelection.workshopid] && (activeDownloads[currentSelection.workshopid].phase === \'starting\' || activeDownloads[currentSelection.workshopid].phase === \'running\')"> <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12px;"> <span class="text-info"><i class="fas fa-spinner fa-spin"></i> {{activeDownloads[currentSelection.workshopid].status}}</span> <span style="font-weight:bold;">{{(activeDownloads[currentSelection.workshopid].progress | number:0) || 0}}%</span> </div> <div class="progress" style="height:14px;margin-bottom:8px;background:rgba(255,255,255,0.1);"> <div class="progress-bar progress-bar-striped active" role="progressbar" ng-style="{width: (activeDownloads[currentSelection.workshopid].progress || 5) + \'%\'}"></div> </div> <button class="btn btn-danger btn-sm fullWidth" ng-click="cancelWorkshopDownload(currentSelection.workshopid)"> <span class="fas fa-times"></span> <span translate="ui_cancel"></span> </button> </div> <div ng-if="!activeDownloads[currentSelection.workshopid] || (activeDownloads[currentSelection.workshopid].phase !== \'starting\' && activeDownloads[currentSelection.workshopid].phase !== \'running\')"> <button class="btn btn-success fullWidth" ng-click="startWorkshopDownload(currentSelection.workshopid)" ng-disabled="!workerRunning || !pluginsReady || isWallpaperInstalled(currentSelection.workshopid)"> <span class="fas fa-download"></span> <span ng-if="!pluginsReady && !isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_loading_plugins"></span></span> <span ng-if="pluginsReady && isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_btn_downloaded"></span></span> <span ng-if="pluginsReady && !isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_btn_download"></span></span> </button> </div> </div> </div> <div ng-if="sourceIsInstalled && currentSelection" style="display:flex;gap:6px;margin-bottom:8px;"> <button ng-class="getExtractBtnClass(currentSelection)" style="flex:1;" ng-click="extractInstalledWallpaper(currentSelection)" ng-disabled="!workerRunning || !pluginsReady || isExtractRunning(currentSelection)"> <span class="fas" ng-class="isExtractSuccess(currentSelection) ? \'fa-check\' : (isExtractRunning(currentSelection) ? \'fa-spinner fa-spin\' : \'fa-box-open\')"></span> <span ng-if="isExtractSuccess(currentSelection)"><span translate="ui_wep_btn_extracted"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && !pluginsReady"><span translate="ui_wep_loading_plugins"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && pluginsReady && isExtractRunning(currentSelection)"><span translate="ui_wep_extracting"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && pluginsReady && !isExtractRunning(currentSelection)"><span translate="ui_wep_btn_extract"></span></span> </button> <button class="btn btn-danger" style="flex:1;" ng-click="deleteInstalledWallpaper(currentSelection)" ng-disabled="!workerRunning"> <span class="fas fa-trash"></span> <span translate="ui_wep_btn_delete"></span> </button> </div> <div ng-if="sourceIsInstalled && currentSelection && activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'] && activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'].status" style="font-size:11px;color:#aaa;margin-bottom:8px;">{{activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'].status}}</div> <div ng-if="currentSelection.localAndExternal || currentSelection.official"> <a ng-click="callbackUnsubscribeOrRemove(currentSelection)" class="btn btn-danger fullWidth"> <span class="fas fa-times" aria-hidden="true"></span> {{\'ui_browse_details_btn_remove_from_history\' | translate}} </a> </div> <div ng-if="!(currentSelection.localAndExternal || currentSelection.official || currentSelection.workshopid)"> <a ng-click="callbackOpenInEditor(currentSelection)" class="btn btn-primary fullWidth"> <span class="fas fa-folder-open" aria-hidden="true"></span> {{\'ui_browse_details_btn_open_in_editor\' | translate}} </a>  </div> </div> <div ng-if="mobileManagerState.connectedDevices.length > 0 && canUploadWallpaperToMobileDevice(currentSelection)" class="browseWallpaperDetailsProperties"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_mobile_devices"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <script type="text/ng-template" id="sendToAdvertiseTemplate.html"> <div ng-click="sendToMobileDevice(currentSelection, mobileManagerState.connectedDevices[0])" translate="ui_browse_advertise_send_to_mobile"></div> <\/script> <div class="browseWallpaperDetailSendToDeviceList" style="margin-top:4px" uib-popover-template="\'sendToAdvertiseTemplate.html\'" popover-placement="left" popover-is-open="browserSettings.advertisesendtomobile" popover-trigger="none" popover-class="popoverAdvertiseWorkshop" popover-append-to-body="true"> <a ng-repeat="device in mobileManagerState.connectedDevices" ng-click="sendToMobileDevice(currentSelection, device)" class="btn btn-default fullWidth sendBtn"> <span class="far fa-mobile-android" aria-hidden="true"></span> <span translate="ui_browse_details_btn_send_to_mobile_device" translate-values="{device:device.name}"></span> </a> </div> </div> <div class="browseWallpaperDetailsProperties" ng-if="sourceIsInstalled && getInstalledMetadata(currentSelection)" style="margin-bottom:12px;"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem"><span class="fab fa-steam" style="margin-right:6px;color:#66c0f4;"></span><span translate="ui_wep_details_metadata"></span></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:10px;font-size:12px;color:#ccc;"> <div ng-if="getInstalledMetadata(currentSelection).author" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_browse_details_author"></span> <a style="cursor:pointer;color:#66c0f4;font-weight:bold;" ng-click="filterByAuthor(getInstalledMetadata(currentSelection).author)">{{getInstalledMetadata(currentSelection).author}}</a> </div> <div ng-if="getInstalledMetadata(currentSelection).file_size" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_size"></span> <span>{{getInstalledMetadata(currentSelection).file_size}}</span> </div> <div ng-if="getInstalledRating(currentSelection).stars > 0 || getInstalledMetadata(currentSelection).num_ratings" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"> <span class="text-muted" translate="ui_browse_details_rating"></span> <span> <span style="color:#ffc107;">{{getInstalledRating(currentSelection).filledStars}}</span><span style="color:rgba(255,193,7,0.3);">{{getInstalledRating(currentSelection).emptyStars}}</span> <span ng-if="getInstalledMetadata(currentSelection).num_ratings" class="text-muted" style="margin-left:4px;font-size:11px;">({{getInstalledMetadata(currentSelection).num_ratings}})</span> </span> </div> <div ng-if="getInstalledMetadata(currentSelection).posted_date" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_posted"></span> <span>{{formatSteamDate(getInstalledMetadata(currentSelection).posted_date)}}</span> </div> <div ng-if="getInstalledMetadata(currentSelection).updated_date" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_updated"></span> <span>{{formatSteamDate(getInstalledMetadata(currentSelection).updated_date)}}</span> </div> <div ng-if="getInstalledMetadataTags(currentSelection).length > 0" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);"> <div class="text-muted" style="margin-bottom:6px;font-size:11px;" translate="ui_browse_filter_tags"></div> <div style="display:flex;flex-wrap:wrap;gap:3px 2px;"> <span ng-repeat="tag in getInstalledMetadataTags(currentSelection)" class="infoTagPill" style="display:inline-block;background:rgba(255,255,255,0.12);color:#e0e0e0;font-size:11px;font-weight:500;padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);line-height:1.2;">{{getTagLabel(tag)}}</span> </div> </div> </div> </div> <div ng-if="sourceIsInstalled && currentSelection.status == \'installed\'" class="browseWallpaperDetailsProperties"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_properties"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div id="BrowserUserPropertiesParent"></div> <div ng-if="showPresetPublishOptions(currentSelection)"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_header_workshop"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div class="browseWallpaperDetailsActions"> <div class="browseWallpaperDetailsActionsRow"> <button class="btn btn-default browseWallpaperDetailsActionsRowItem browseWallpaperDetailsActionsRowItemSmall" ng-click="callbackShowPresetHint()"><span class="fas fa-fw fa-question"></span></button> </div> <div class="browseWallpaperDetailsActionsRow"> <button class="btn btn-primary browseWallpaperDetailsActionsRowItem" ng-click="callbackPublishPreset()"><span class="fas fa-fw fa-share"></span> {{\'ui_browse_details_properties_preset_publish_to_workshop\'|translate}}</button> </div> </div> </div> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_header_presets"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div class="browseWallpaperDetailsActions"> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- load / save --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackLoadWallpaperProperties()" tooltip="ui_browse_details_properties_load" t-align-right="true"><span class="fas fa-fw fa-folder-open"></span> <span class="browseWallpaperDetailsActionsRowItemLabel">{{\'ui_browse_details_properties_load\'|translate}}</span></a> <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackSaveWallpaperProperties()" tooltip="ui_browse_details_properties_save" t-align-right="true"><span class="fas fa-fw fa-save"></span> <span class="browseWallpaperDetailsActionsRowItemLabel">{{\'ui_browse_details_properties_save\'|translate}}</span></a> </div> <div class="browseWallpaperDetailsActionsRow" ng-if="currentSelection.type===\'Scene\'||currentSelection.type===\'Video\'||currentSelection.type===\'Image\'"> \x3c!-- set as default --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackSavePropertiesAsDefaults(currentSelection.properties[selectedMonitor.location])"><span class="fas fa-fw fa-list-alt"></span> <span translate="ui_browse_details_properties_apply_to_all_wallpapers" class="browseWallpaperDetailsActionsRowItemLabel"></span><span translate="ui_browse_details_properties_apply_to_all" class="browseWallpaperDetailsActionsRowItemLabelShow"></span></a> </div> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- share json --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackShareWallpaperProperties()"><span class="fas fa-fw fa-retweet"></span> {{\'ui_browse_details_properties_share_json\'|translate}}</a> </div> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- reset --\x3e <a class="btn btn-danger browseWallpaperDetailsActionsRowItem" ng-click="callbackResetCurrentWallpaperProperties()"><span class="fas fa-fw fa-sync-alt"></span> {{\'ui_browse_details_properties_reset\'|translate}}</a> </div> </div> </div> </div> </div> </div> <div class="browseWallpaperFooter"> <div class="browseWallpaperFooterControls"> <div class="navigationControls controlFlex"> <div> <a class="btn btn-primary" tooltip="ui_browse_footer_btn_wallpaper_editor" ng-click="callbackShowEditor()" style="margin-right: 5px;"> <span class="fas fa-pencil-ruler" aria-hidden="true"></span> <span class="footerLeftText" translate="ui_browse_footer_btn_wallpaper_editor"></span> </a> <div class="btn-group dropup" tooltip="ui_browse_footer_btn_open_wallpaper" uib-dropdown is-open="status.isopen"> <a id="open-file-button-button" type="button" class="btn btn-default" uib-dropdown-toggle> <span class="glyphicon glyphicon-open" aria-hidden="true"></span> <span class="footerLeftText" translate="ui_browse_footer_btn_open_wallpaper"></span> </a> <ul class="dropdown-menu" uib-dropdown-menu role="menu"> <li role="menuitem"><a ng-click="callbackShowEditor()"><span class="fas fa-pencil-ruler"></span> <span translate="ui_browse_footer_btn_create_new_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromFile()"><span class="fas fa-film"></span> <span translate="ui_browse_footer_btn_open_animated_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromFile(\'static\')"><span class="fas fa-image"></span> <span translate="ui_browse_footer_btn_open_static_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromUrl()"><span class="fas fa-globe"></span> <span translate="ui_browse_footer_btn_open_from_url"></span></a></li> </ul> </div> </div> </div> <div> <div class="controls footerButtons"> <a class="btn btn-primary" ng-click="callbackOk()" translate="ui_ok"></a> <a class="btn btn-default" ng-click="callbackClose()" translate="ui_cancel"></a> </div> </div> </div> </div> <div class="browseWallpaperDropOverlay"> <div native-drop-target="dropFileEditor(droppedFiles)" style="margin-bottom:20px" ndt-config="dropConfigEditor"></div> <div native-drop-target="dropFile(droppedFiles)" ndt-config="dropConfigBrowser"></div> </div> </div> <div class="browseMonitorSelectionContainer" ng-hide="!changeMonitorActive"> <div class="backdrop" ng-click="toggleMonitorSelectionBackground($event)"></div> <div class="monitorModalOuter"> <div class="inner"> <div class="row" ng-click="toggleMonitorSelection()" style="cursor:pointer"> <a class="closeSelection"> <h3 style="margin:0"><span class="glyphicon glyphicon-chevron-up"></span></h3> </a> </div> <div class="row" ng-click="toggleMonitorSelection()" style="cursor:pointer;margin-bottom:15px;"> <div class="col-xs-12"> <h1 class="monitorHeader" translate="ui_browse_monitors_choose_monitor"></h1> </div> </div> <div ng-if="wallpaperConfigGroup==\'screensaver\'"> <div> <div class="row" style="margin-top: 10px;"> <div class="col-xs-12 monitorLayoutRow"> <div class="browseWallpaperScreensaverModeRow" style="margin:0"> <div class="browseWallpaperScreensaverModeRowInner"> <span class="lbl" translate="ui_browse_monitors_screensaver_mode_label"></span> <button class="btn" style="flex:1" ng-class="{\'btn-default\':!wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_same_as_wallpaper" ng-click="wallpaperConfigScreensaver.sameaswallpaper=true"></button> <button class="btn" style="flex:1" ng-class="{\'btn-default\':wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':!wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_configured_separately" ng-click="wallpaperConfigScreensaver.sameaswallpaper=false"></button> </div> </div> </div> </div> <div class="row" style="margin-top:20px;" ng-if="wallpaperConfigScreensaver.sameaswallpaper"> <div class="col-xs-12 monitorLayoutRow"> <div class="browseAlert"> <uib-alert> <div style="display:flex;align-items:center;"> <div translate="ui_browse_monitors_same_as_wallpaper_hint"></div> </div> </uib-alert> </div> </div> </div> </div> <hr ng-if="!wallpaperConfigScreensaver.sameaswallpaper"> </div> <div ng-show="wallpaperConfigGroup==\'wallpaper\'||!wallpaperConfigScreensaver.sameaswallpaper"> <div class="row browseMonitorSelectionButtonRow"> <div class="col-xs-12 monitorLayoutRow"> <droplist class="monitorLayoutRowItem" dp-options="wallpaperConfigGroup==\'screensaver\'?layoutsScreensaver:layouts" dp-selected="wallpaperConfig.layout"></droplist> </div> </div> <div class="row" style="margin-top: 5px;" ng-show="wallpaperConfig.layout === 2"> <div class="col-xs-12 centerText" translate="ui_browse_monitors_clone_hdr_hint"> </div> </div> <div class="row browseMonitorSelectionButtonRow" ng-show="wallpaperConfig.layout === 0"> <div class="col-xs-12 monitorLayoutRow"> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_split" ng-if="!selectedMonitor.isGroup && !selectedMonitor.isInGroup" ng-click="callbackSplitSelectedMonitor(selectedMonitor)"><span class="fas fa-fw fa-cut"></span> {{\'ui_browse_monitors_split\'|translate}}</a> \x3c!-- Remove group button --\x3e <a class="btn btn-danger monitorLayoutRowItem" ng-if="selectedMonitor.isGroup || selectedMonitor.isInGroup" ng-click="callbackRemoveGroup(selectedMonitor)" tooltip="ui_browse_monitors_ungroup"><span class="fas fa-fw fa-object-ungroup"></span> {{\'ui_browse_monitors_ungroup\'|translate}}</a> \x3c!-- Group extend button, no drop down --\x3e <button class="btn btn-default dropdown-toggle monitorLayoutRowItem" ng-if="!selectedMonitor.isSplit && selectedMonitor.isGroup" ng-class="{\'active\':monitorSelectionState.createGroup}" ng-disabled="monitors.length < 2" tooltip="ui_browse_monitors_group" data-toggle="dropdown" ng-click="monitorSelectionState.createGroup=selectedMonitor.layout"><span class="fas fa-fw fa-object-group"></span> {{\'ui_browse_monitors_group\'|translate}}</button> \x3c!-- Group create button with drop down --\x3e <div class="monitorLayoutRowItem" ng-if="!selectedMonitor.isSplit && !selectedMonitor.isGroup" style="position:relative"> <button class="btn btn-default dropdown-toggle" ng-class="{\'active\':monitorSelectionState.createGroup}" ng-disabled="monitors.length < 2" tooltip="ui_browse_monitors_group" data-toggle="dropdown" ng-click="callbackCancelMonitorGrouping($event)" style="width: 100%;"><span class="fas fa-fw fa-object-group"></span> {{\'ui_browse_monitors_group\'|translate}}</button> <ul class="dropdown-menu" style="width:100%"> <li ng-click="monitorSelectionState.createGroup=1"> <a><span class="fas fa-fw fa-object-group"></span> <div class="dropdown-san-item" translate="ui_browse_monitors_stretch"></div> </a> </li> <li ng-click="monitorSelectionState.createGroup=2"> <a><span class="fas fa-fw fa-clone"></span> <div class="dropdown-san-item" translate="ui_browse_monitors_clone"></div> </a> </li> </ul> </div> <a class="btn btn-danger monitorLayoutRowItem" ng-if="selectedMonitor.isSplit" ng-click="callbackRemoveSplit(selectedMonitor)" tooltip="ui_browse_monitors_remove_split"><span class="fas fa-fw fa-times"></span> {{\'ui_browse_monitors_remove_split\'|translate}}</a> </div> </div> <div class="row browseMonitorSelectionButtonRow" style="margin-bottom: 20px"> <div class="col-xs-12 monitorLayoutRow"> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_load_profile" ng-click="callbackShowProfiles()"><span class="fas fa-fw fa-folder-open"></span> {{\'ui_browse_monitors_load_profile\'|translate}}</a> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_save_profile" ng-click="callbackShowProfiles(true)"><span class="fas fa-fw fa-save"></span> {{\'ui_browse_monitors_save_profile\'|translate}}</a> </div> </div> <div> <div class="monitorSelectionInnerLayout"> \x3c!-- <div > --\x3e <div class="monitorSelectionBox" id="MonitorSelectionBox"> <div class="monitorSelectionFlex"> <div ng-attr-style="{{monitorSelectionBoxStyle}}" ng-class="{\'monitorSelectionGroupActive\':monitorSelectionState.createGroup}"> <monitor-selection ms-controller="monitorController" ms-monitors="monitors" ms-scale="monitorScale" ms-splits="monitorSplits" ms-selected-monitor="selectedMonitor" ms-make-selection="callbackSelectMonitor(monitor, toggleMonitorSelection === true)" ms-on-split-moved="callbackSplitMoved(location, position)" ms-split-dbl-click="callbackSplitDblClick(location)" ms-selection-state="monitorSelectionState" ms-create-group="callbackCreateGroup(monitors)" ms-groups="monitorGroups" ms-layout="wallpaperConfig.layout" ms-monitor-context-menu="callbackMonitorRightClick($event, monitor, baseMonitor)" ms-split-context-menu="callbackSplitRightClick($event, location)" ms-user-monitor-settings="userMonitorSettings"></monitor-selection> </div> </div> </div> \x3c!-- </div> --\x3e </div> </div> <div class="buttonRow"> <a class="btn btn-primary" ng-click="toggleMonitorSelection()">{{wallpaperConfigGroup==\'screensaver\'?\'ui_browse_monitors_change_screensaver\':\'ui_browse_monitors_change_wallpaper\'|translate}}</a> <a class="btn btn-default" ng-click="callbackRemoveWallpaperAndPlaylistFromMonitor(selectedMonitor.location)">{{wallpaperConfigGroup==\'screensaver\'?\'ui_browse_monitors_remove_screensaver\':\'ui_browse_monitors_remove_wallpaper\'|translate}}</a> </div> </div> <div class="checkboxRow" ng-if="showMonitorAutoShowToggle"> <checkbox cb-checked="browserSettings.showmonitorselectiononstart" cb-title="\'ui_browse_monitors_show_on_start\'"></checkbox> </div> </div> </div> </div> <div class="browseMonitorSelectionContainer" ng-hide="!mobileDeviceManagementActive"> <div class="backdrop" ng-click="toggleManageMobileDevicesBackground($event)"></div> <div class="monitorModalOuter"> <div class="inner"> <div class="row" ng-click="toggleManageMobileDevices()" style="cursor:pointer;"> <a class="closeSelection"> <h3><span class="glyphicon glyphicon-chevron-up"></span></h3> </a> </div> <div class="row" ng-click="toggleManageMobileDevices()" style="cursor:pointer;"> <div class="col-xs-12"> <h1 class="monitorHeader" translate="ui_browse_mobile_devices_header"></h1> </div> </div> <div> <mobile-manager mm-state="mobileManagerState" mm-devices="browserSettings.paireddevices"></mobile-manager> </div> </div> </div> </div> <div class="browseWallpaperTopBar"> <div ng-if="steamWorkshopStatus" ng-click="callbackClickSteamStatus()" class="browseWallpapersWorkshopStatus" ng-class="{\'workshopError\' : steamWorkshopStatus.error, \'invis\':steamWorkshopStatus.hidden}"> <div> <span ng-class="providerIcon"></span></div> <div translate="{{steamWorkshopStatus.text}}" translate-values="{{steamWorkshopStatus}}"></div> </div> </div> <div class="browseMobileToastParent ng-hide" ng-show="mobileUploadState.visible"> <div class="toast"> <div> <wp-anim class="wpAnimMobile" wpa-file="anims/logo_white.json" wpa-playing="mobileUploadState.visible"></wp-anim> </div> <div class="status"> <div class="message" translate="{{mobileUploadState.token}}" translate-values="mobileUploadState"></div> <div class="info">{{mobileUploadState.status|translate}}</div> </div> <div class="controls"> <a ng-click="cancelMobileUploads()" class="cancelButton"> <span class="fas fa-times"></span> </a> </div> <div class="mmProgress" ng-attr-style="width:{{mobileUploadState.progress * 100}}%"> </div> </div> </div> </div> ',
+'<style> .browseWallpaperSearchContainerSort { min-width: 280px !important; width: auto !important; max-width: 420px !important; display: inline-flex !important; align-items: center !important; } .browseWallpaperSearchContainerSort > droplist { min-width: 250px !important; width: auto !important; flex: 1 1 auto !important; } .browseWallpaperSearchContainerSort .dropDownComboBox { width: 100% !important; min-width: 250px !important; } .browseWallpaperSearchContainerSort .dropDownComboBox button { width: 100% !important; min-width: 250px !important; white-space: nowrap !important; } .tag-chip { margin: 2px !important; border-radius: 4px !important; font-size: 11px !important; user-select: none !important; } .browseFilterActiveClass { display: none !important; } .tag-chip-excluded { text-decoration: none !important; opacity: 0.9 !important; } .filterHelperGroup { margin-bottom: 12px; } .filterHelperLabel { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8; margin-bottom: 4px; display: block; } .browseWallpaperDetailsWorkshopRateRow { min-height: 24px !important; display: flex !important; align-items: center !important; justify-content: center !important; margin: 4px 0 !important; } .browseWallpaperDetailsWorkshopRateRowRating { position: static !important; min-height: 20px !important; display: flex !important; align-items: center !important; justify-content: center !important; min-width: 0 !important; } .browseWallpaperDetailsWorkshopRateRowRatingStars { position: static !important; display: inline-flex !important; align-items: center !important; top: auto !important; left: auto !important; } .browseWallpaperDetailsWorkshopRateRowRatingScore { position: static !important; display: inline-block !important; top: auto !important; } .browseWallpaperDetailsWorkshopRateRowRating:hover .browseWallpaperDetailsWorkshopRateRowRatingStars { display: inline-flex !important; } .browseWallpaperDetailsWorkshopRateRowRating:hover .browseWallpaperDetailsWorkshopRateRowRatingScore { display: inline-block !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtons { display: none !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtonsLeft { display: none !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtonsRight { display: none !important; } .collectionCardBadge { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 4px; background: rgba(0,0,0,0.66); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.4; pointer-events: none; } .browseWallpaperImage .collectionCardBadge .fas { font-size: 10px; color: #66c0f4; } .collectionLinkRow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 4px; border-radius: 5px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); cursor: pointer; text-decoration: none; color: #ddd; transition: background 0.15s, border-color 0.15s; } .collectionLinkRow:hover { background: rgba(102,192,244,0.12); border-color: rgba(102,192,244,0.35); color: #fff; text-decoration: none; } .collectionLinkThumb { width: 44px; height: 28px; object-fit: cover; border-radius: 3px; flex: none; background: #222; } .collectionLinkTitle { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; } .collectionLinkCount { flex: none; font-size: 10px; color: #999; display: inline-flex; align-items: center; gap: 3px; } .collectionLinkCount .fas { font-size: 9px; opacity: 0.7; } .collectionLinkMore { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: #66c0f4; cursor: pointer; padding: 4px 2px 0 2px; text-decoration: none; } .collectionLinkMore:hover { color: #9ad4f7; text-decoration: none; } .collectionLinkMore .fas { font-size: 9px; } </style> <div ng-if="extractStatusNotice" style="position:fixed;bottom:24px;right:24px;z-index:99999;background:rgba(18,24,38,0.96);border:1px solid rgba(255,255,255,0.15);border-left:4px solid;border-radius:6px;padding:9px 16px;box-shadow:0 8px 24px rgba(0,0,0,0.6);display:flex;align-items:center;gap:10px;color:#fff;font-size:12px;font-family:sans-serif;pointer-events:none;transition:all .2s ease-in-out;" ng-style="{\'border-left-color\': extractStatusNotice.phase===\'success\' ? \'#5cb85c\' : (extractStatusNotice.phase===\'error\' ? \'#d9534f\' : \'#66c0f4\')}"> <span class="fas" ng-class="{\'fa-spinner fa-spin\': extractStatusNotice.phase===\'running\', \'fa-check-circle\': extractStatusNotice.phase===\'success\', \'fa-exclamation-triangle\': extractStatusNotice.phase===\'error\'}" ng-style="{\'color\': extractStatusNotice.phase===\'success\' ? \'#5cb85c\' : (extractStatusNotice.phase===\'error\' ? \'#d9534f\' : \'#66c0f4\')}"></span> <span>{{extractStatusNotice.text}}</span> </div><div class="clientArea responsive"> \x3c!--     <div class="browseAlert browsePiracyAlert ng-hide" ng-show="showPirateWarning">\r\n        <uib-alert type="danger">\r\n            <div translate="ui_alert_connect_steam"></div>\r\n        </uib-alert>\r\n    </div> --\x3e <div class="browseWallpaperBrowseContainer"> <div class="browseWallpaperBrowseContainerLeft"> <div class="browseWallpaperBrowseContainerLeftTop"> <div class="browseWallpaperMonitorHeader" ng-if="showMonitorRow"> <div class="browseWallpaperMonitorChangeButton"> <a ng-click="toggleMonitorSelection()" class="browseWallpaperConfigHeaderLink"> <h1 class="browseWallpaperConfigHeader">{{(wallpaperConfigGroup==\'screensaver\' ? \'ui_browse_screensaver\' : \'ui_browse_monitor\' | translate) + \' \' + (showMonitorIndex ? selectedMonitor.index + 1 : \'\') + \' \' + (selectedMonitor.isSplit ? (\'ui_browse_split\' | translate) + \' \' + selectedMonitor.splitIndex : \'\')}}</h1> <button ng-if="wallpaperConfigGroup==\'wallpaper\'" class="btn btn-default btnPill" translate="ui_browse_choose_monitor"></button> <div ng-if="wallpaperConfigGroup==\'screensaver\'" ng-click="$event.stopPropagation()" style="padding: 3px 9px 3px 0;cursor:default;"> <button ng-click="openSystemWallpaperDialog();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-windows"></span> <span class="btnPillLabel" translate="ui_browse_windows_screensaver_settings"></span></button> <button ng-click="changeConfigGroup(\'wallpaper\');stopEvt($event)" class="btn btn-danger btnPill"><span class="fas fa-times"></span> <span class="btnPillLabel" translate="ui_browse_close_screensaver"></span></button> </div> </a> </div> </div> <div class="browseAlert ng-hide" ng-show="showMotdMessage"> <uib-alert close="showMotdMessage=false"> <div style="display:flex;align-items:center;"> <div>{{motdMessage|translate}}</div> </div> </uib-alert> </div> <div class="browseWallpaperSourceContainer"> <div class="controls"> <span class="controlHeaderBtn"><a class="btn controlBtn" ng-class="{\'btn-default\':mobileManagerState.connectedDevices.length==0,\'btn-success\':mobileManagerState.connectedDevices.length>0}" ng-click="toggleManageMobileDevices()" tooltip="ui_browse_header_option_mobile_devices"><span class="far fa-mobile-android"></span> <span class="controlText" translate="ui_browse_header_option_mobile_devices"></span></a> </span> <span class="controlHeaderBtn"><a class="btn btn-default controlBtn" ng-click="toggleMonitorSelection();" tooltip="ui_browse_header_option_monitors"><span class="far fa-desktop"></span> <span class="controlText" translate="ui_browse_header_option_monitors"></span></a> </span> <span class="controlHeaderBtn"><a class="btn btn-default controlBtn" ng-click="callbackShowSettings()" tooltip="ui_browse_header_option_settings"><span class="fas fa-cog"></span> <span class="controlText" translate="ui_browse_header_option_settings"></span></a> </span> </div> <div class="sourceBox" style="position: relative"> <script type="text/ng-template" id="exploreAdvertiseTemplate.html"> <div ng-click="setListSourceRecorded(\'explore\')" translate="ui_browse_advertise_explore"></div> <\/script> <script type="text/ng-template" id="workshopAdvertiseTemplate.html"> <div ng-click="setListSourceRecorded(\'workshop\')" translate="ui_browse_advertise_workshop"></div> <\/script> <div class="btn-group browserSourceGroupButton" id="configGroupSelector" uib-dropdown is-open="status.isopengroup"> <a ng-click="setListSourceInstalled()" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'installed\'}" ng-mouseenter="openConfigGroup()"><span class="fas fa-save"></span> <span translate="ui_browse_list_source_installed"></span> <span class="fas fa-caret-down"></span></a> <ul class="dropdown-menu" uib-dropdown-menu role="menu" style="border-top-left-radius: 0px;border-top-right-radius: 0px;z-index: 10001;"> <li role="menuitem"><a ng-click="changeConfigGroup(\'wallpaper\');setListSourceRecorded(\'installed\')"><span class="fas fa-image"></span> <span translate="ui_browse_monitors_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="changeConfigGroup(\'screensaver\');setListSourceRecorded(\'installed\')"><span class="fas fa-moon-stars"></span> <span translate="ui_browse_monitors_screensaver"></span></a></li> </ul> </div>  <a ng-click="setListSourceRecorded(\'workshop\')" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'workshop\', \'advertiseWorkshop\':browserSettings.advertiseworkshop&&!steamWorkshopStatus.error}" uib-popover-template="\'workshopAdvertiseTemplate.html\'" popover-placement="right" popover-is-open="browserSettings.advertiseworkshop && canAdvertiseAny && canAdvertiseWorkshop" popover-trigger="none" popover-class="popoverAdvertiseWorkshop" popover-append-to-body="true"><span ng-class="providerIcon"></span> <span translate="ui_browse_list_source_workshop"></span></a> <a ng-click="setListSourceRecorded(\'collections\')" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'collections\'}"><span class="fas fa-layer-group"></span> <span translate="ui_wep_tab_collections"></span></a>  </div> </div>  <div class="browseAlert ng-hide" ng-show="showTrialAdvertiseAlert"> <uib-alert> <div style="display:flex;align-items:center"> <div translate="ui_browse_alert_trial_reminder"></div> <a class="btn btn-primary" translate="ui_browse_alert_trial_reminder_button" style="margin-left:10px" ng-click="callOpenStorePage()"></a> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="browserOptions.activeloadrule"> <uib-alert type="info"> <div translate="ui_browse_alert_active_application_rule" translate-values="{executable:browserOptions.activeloadrule}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="browserOptions.activevramtrigger"> <uib-alert type="info"> <div translate="ui_browse_alert_vram_exhausted"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showScreensaverWindowsSettingsWarning"> <uib-alert type="info"> <div style="display:flex;align-items:center"> <div translate="ui_browse_monitors_configure_in_windows_hint" style="flex:1"></div> <button ng-click="openSystemWallpaperDialog();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-windows"></span> <span class="btnPillLabel" translate="ui_browse_windows_screensaver_settings"></span></button> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showScreensaverApplicationWallpaperWarning"> <uib-alert> <div translate="ui_browse_alert_screensaver_app"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showWorkshopAgreementUpdate"> <uib-alert> <div style="display:flex;align-items:center"> <div translate="ui_browse_mobile_modal_author_permission_missing_alert" style="margin-right: 10px;flex:1"></div> <button ng-click="openWorkshopAgreementURL();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-steam"></span> <span class="btnPillLabel" translate="ui_browse_mobile_modal_author_permission_missing_open_agreement"></span></button> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="sourceIsWorkshop && filterPreset.workshopid"> <uib-alert close="callbackClearPresetFilter()"> <div translate="ui_browse_preset_filter_notice" translate-values="{title:filterPreset.title}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="(sourceIsWorkshop && filterAuthor.authorSteamId) || (sourceIsInstalled && filterAuthor.installedAuthor)"> <uib-alert close="callbackClearAuthorFilter()"> <div translate="ui_browse_author_filter_notice" translate-values="{author: getAuthorFilterName()}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="sourceIsCollections && activeCollection"> <uib-alert close="backToCollections()"> <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"> <span class="fas fa-layer-group"></span> <span><b>{{activeCollection.title}}</b></span> <span ng-if="activeCollection.author" style="opacity:0.8;">{{activeCollection.author}}</span> <span ng-if="activeCollection.item_count" style="opacity:0.8;">(<span translate="ui_wep_collection_items" translate-values="{count: activeCollection.item_count}"></span>)</span> </div> <div ng-if="activeCollection.description" style="margin-top:4px;font-size:90%;line-height:1.35;white-space:pre-wrap;word-break:break-word;max-height:72px;overflow-y:auto;">{{activeCollection.description}}</div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="sourceIsCollections && !activeCollection && !collectionDetailLoading && collectionChildFilter"> <uib-alert close="clearCollectionChildFilter()"> <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"> <span class="fas fa-layer-group"></span> <span translate="ui_wep_collections_for_item"></span> <span><b>{{collectionChildFilter.title}}</b></span> <span ng-if="!collectionLoading && !collectionError && collectionTotal > 0" style="opacity:0.8;">({{collectionTotal}})</span> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="false"> <uib-alert type="info"> <div translate="ui_browse_steam_offline_notice" translate-values="{date:(backupDate|date)}"></div> </uib-alert> </div> <div ng-if="wallpaperConfigGroup==\'screensaver\'"> <div class="browseWallpaperScreensaverModeRow scalable"> <div class="browseWallpaperScreensaverModeRowInner"> <span class="lbl" translate="ui_browse_monitors_screensaver_mode_label"></span> <div class="btn-group"> <a class="btn scrnBtn" ng-class="{\'btn-default\':!wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_same_as_wallpaper" ng-click="wallpaperConfigScreensaver.sameaswallpaper=true"></a> <a class="btn scrnBtn" ng-class="{\'btn-default\':wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':!wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_configured_separately" ng-click="wallpaperConfigScreensaver.sameaswallpaper=false"></a> </div> </div> </div> <hr style="margin:0 0 11px 0;border-width: 3px"> </div> <div class="browseWallpaperSearchContainer" ng-if="!sourceIsExplore && !sourceIsPluginSettings && !hideWallpaperSelection"> <div class="form-group has-feedback browseWallpaperSearchContainerSearchField" ng-class="{\'showOptions\':searchHasSpaces()}"> <div ng-class="{\'input-group\':filter.text}"> <div class="textOptionsParent"> <input id="browseSearchFilterText" type="text" class="form-control" placeholder="{{\'ui_browse_search_placeholder\' | translate}}" ng-model="filter.text" ng-model-options="{debounce:100}" maxlength="40"> <span class="glyphicon glyphicon-search form-control-feedback" aria-hidden="true"></span> <div class="browseWallpaperSearchTextOptions" tabindex="0" ng-if="(sourceIsWorkshop || sourceIsCollections)&&showExactMath"> <div class="content"> <checkbox cb-title="\'ui_browse_search_exact_match\'" cb-checked="filter.exactMatch"></checkbox> </div> </div> </div> <div class="input-group-btn"> <button ng-if="filter.text" class="btn btn-danger" ng-click="resetSearchFilter()"> <i class="glyphicon glyphicon-remove"></i> </button> </div> </div> </div> <div> <a ng-if="!sourceIsCollections || activeCollection" ng-click="showFilter.visible=!showFilter.visible" class="btn btn-primary filterBtn"> <span class="fas fa-tasks filterIcon"></span> <span class="filterLabel" translate="ui_browse_filter_results"></span> <span ng-if="showFilter.counts && !sourceIsWorkshop && (steamWorkshopStatus.complete || steamWorkshopStatus.error)" class="browseFilterActiveClass" translate="ui_browse_filter_results_count" translate-values="{filtered:filteredCount, unfiltered:unfilteredCount}"></span> <span ng-if="showFilter.counts && sourceIsWorkshop && (steamWorkshopStatus.complete || steamWorkshopStatus.error)" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </a> </div> <div class="browseWallpaperSearchContainerFill"> </div> <div class="browseWallpaperSearchContainerSort"> <span style="cursor: pointer" class="glyphicon sortDirection" ng-class="{\'glyphicon-triangle-bottom\': filter.descending, \'glyphicon-triangle-top\': !filter.descending}" ng-click="skipNextFilterDebounce();filter.descending=!filter.descending;" ng-if="!sourceIsWorkshop && !sourceIsCollections"></span> <droplist style="min-width: 250px; width: 100%;" ng-if="(!sourceIsWorkshop || !filterAuthor.authorSteamId) && !(sourceIsCollections && activeCollection)" dp-options="sortOptions" dp-selected="filter.sort"></droplist> <droplist style="min-width: 250px; width: 100%;" ng-if="sourceIsWorkshop && filterAuthor.authorSteamId" dp-options="filterAuthor.sortOptions" dp-selected="filterAuthor.sort"></droplist> <droplist style="min-width: 250px; width: 100%;" ng-if="sourceIsCollections && activeCollection" dp-options="collectionDetailSortOptions" dp-selected="collectionDetailFilter.sort"></droplist> </div> </div> <div class="browseWallpaperSearchContainer" ng-if="sourceIsExplore"> <div class="browseExploreRow"> <a ng-visible="exploreNavigation.length>1" ng-click="popExplorePage()"><span class="fas fa-arrow-circle-left browseExploreIcon browseExploreBackIcon"></span></a> <span ng-show="!exploreNavigation[0].key" class="exploreQueryTitle"> <explorequerytitle eqt-query="exploreNavigation[0]" eqt-user-info="steamUserInfos"></explorequerytitle> <explorequeryactions eqt-query="exploreNavigation[0]" eqt-settings="browserSettings.explore" eqt-callbacks="{like:exploreLikedCallback,remove:exploreCustomRemoveCallback}"></explorequeryactions> </span> <span ng-show="exploreNavigation[0].key && exploreNavigation[0].title" class="browseExploreTitle">{{exploreNavigation[0].title | translate}}</span>  <span ng-show="exploreNavigation[0].key==\'favorites\'"> <a class="btn btn-default browseExploreIcon" ng-click="addExploreCustomFavoriteQuery()"><span class="fas fa-plus fa-fw"></span></a> </span> </div> </div> <div class="browseAlert" ng-if="serviceStartupStatus && serviceStartupStatus.visible"> <uib-alert type="{{serviceStartupStatus.type || \'info\'}}" close="serviceStartupStatus.visible=false"> <div style="display:flex;align-items:center;justify-content:space-between;"> <div style="display:flex;align-items:center;"> <span class="fas" ng-class="serviceStartupStatus.icon || \'fa-spinner fa-spin\'" style="margin-right:8px;"></span> <span translate="{{serviceStartupStatus.text}}" translate-values="serviceStartupStatus.values"></span> </div> </div> </uib-alert> </div> <div class="browseAlert" ng-if="(sourceIsWorkshop || sourceIsInstalled) && pluginStatus && (pluginStatus.is_downloading || !pluginsReady || pluginStatus.error)"> <uib-alert type="{{pluginStatus.error ? \'danger\' : \'info\'}}"> <div style="display:flex;align-items:center;justify-content:space-between;width:100%;"> <div style="display:flex;align-items:center;"> <span class="fas" ng-class="pluginStatus.error ? \'fa-exclamation-triangle\' : \'fa-spinner fa-spin\'" style="margin-right:8px;"></span> <span ng-if="pluginStatus.error" translate="ui_wep_plugins_init_failed" translate-values="{error: pluginStatus.error}"></span> <span ng-if="!pluginStatus.error && pluginStatus.is_downloading"> <span ng-if="pluginStatus.current_plugin === \'.NET Runtime\'"><span translate="ui_wep_downloading_runtime"></span> <b>.NET Runtime</b> ({{pluginStatus.progress | number:0}}%)...</span> <span ng-if="pluginStatus.current_plugin !== \'.NET Runtime\'"><span translate="ui_wep_downloading_plugins"></span> <b>{{pluginStatus.current_plugin}}</b> ({{pluginStatus.progress | number:0}}%)...</span> </span> <span ng-if="!pluginStatus.error && !pluginStatus.is_downloading && !pluginsReady"><span translate="ui_wep_initializing_plugins"></span></span> </div> <div style="display:flex;align-items:center;gap:10px;"> <div style="font-size:11px;color:#eee;" ng-if="pluginStatus.message && !pluginStatus.error">{{pluginStatus.message}}</div> <button ng-if="pluginStatus.error" class="btn btn-xs btn-warning" ng-click="startPluginsIfNeeded(true)"><span translate="ui_retry"></span></button> </div> </div> </uib-alert> </div> <div class="browseWallpaperGridParent" ng-hide="sourceIsPluginSettings"> <div class="browseWallpaperGridContainerParent"> <div class="browseWallpaperFilter ng-hide" ng-show="showFilter.visible && sourceIsCollections && activeCollection"> <div> <div class="browseFilterTopBar"> <span><a ng-click="showFilter.visible=false" class="btn btn-primary iconInfo"><span class="fas fa-check"></span></a></span> </div> <div class="helperFilterContainer" style="padding: 10px 10px 20px 4px;"> <div class="filterHelperGroup" ng-if="collectionItemTypeOptions.length > 1"> <label class="filterHelperLabel" translate="ui_wep_filter_collection_type"></label> <div class="filterItem" ng-repeat="opt in collectionItemTypeOptions"> <checkbox cb-checked="collectionDetailFilter.types[opt.value]" cb-title="opt.label" cb-changed="applyCollectionItemFilters()"></checkbox> </div> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_wep_filter_collection_rating"></label> <div class="filterItem"> <droplist dp-options="collectionRatingFilterOptions" dp-selected="collectionDetailFilter.minRating" dp-change="applyCollectionItemFilters()"></droplist> </div> </div> <div class="filterHelperGroup"> <div class="filterItem" style="display:flex;align-items:center;"> <checkbox cb-checked="collectionDetailFilter.installedOnly" cb-changed="applyCollectionItemFilters()" cb-title="\'ui_wep_filter_installed_only\'"></checkbox> </div> </div> </div> </div> </div> <div class="browseWallpaperFilter ng-hide" ng-show="showFilter.visible && !sourceIsExplore && !sourceIsCollections && (wallpaperConfigGroup!=\'screensaver\'||!wallpaperConfigScreensaver.sameaswallpaper||!sourceIsInstalled)"> <div> <div class="browseFilterTopBar"> <span> <a ng-click="callbackResetFilter()" class="btn btn-primary iconInfo"> <span class="fas fa-sync-alt"></span> <span translate="ui_browse_filter_reset"></span> </a> </span>  </div> <div ng-if="sourceIsWorkshop || sourceIsInstalled" class="helperFilterContainer" style="padding: 10px 10px 20px 4px;"> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_wep_filter_category"></label> <droplist dp-options="categoryOptions" dp-selected="filterHelper.category" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_browse_filter_type"></label> <droplist dp-options="typeOptions" dp-selected="filterHelper.type_tag" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_browse_filter_resolution"></label> <droplist dp-options="resolutionOptions" dp-selected="filterHelper.resolution" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_workshop_workshop_tags_rating"></label> <droplist dp-options="ageRatingOptions" dp-selected="filterHelper.age_rating" dp-change="onFilterChange()"></droplist> </div> <div ng-if="sourceIsWorkshop" class="filterHelperGroup" style="border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 8px 10px; background: rgba(0,0,0,0.15);"> <div ng-click="filterHideAssets = !filterHideAssets" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between;"> <div style="display: flex; align-items: center; gap: 6px;"> <span class="fas fa-layer-group" style="font-size: 11px; opacity: 0.8;"></span> <span style="font-size: 12px; font-weight: 600;" translate="ui_wep_filter_assets_scripts"></span> <span ng-if="filterHelper.asset_type || filterHelper.asset_genre || filterHelper.script_type" class="badge badge-info" style="font-size: 9px; padding: 2px 5px;"><span translate="ui_wep_filter_active"></span></span> </div> <span class="fas fa-fw" ng-class="{\'fa-caret-down\': !filterHideAssets, \'fa-caret-right\': filterHideAssets}"></span> </div> <div ng-hide="filterHideAssets" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;"> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_asset_type"></label> <droplist dp-options="assetTypeOptions" dp-selected="filterHelper.asset_type" dp-change="onFilterChange()"></droplist> </div> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_asset_genre"></label> <droplist dp-options="assetGenreOptions" dp-selected="filterHelper.asset_genre" dp-change="onFilterChange()"></droplist> </div> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_script_type"></label> <droplist dp-options="scriptTypeOptions" dp-selected="filterHelper.script_type" dp-change="onFilterChange()"></droplist> </div> </div> </div> <div ng-if="sourceIsWorkshop" class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_wep_filter_special"></label> <div class="filterItem" style="display:flex;align-items:center;" tooltip="ui_wep_filter_incompatible_tooltip"> <checkbox cb-checked="filterHelper.incompatible" cb-changed="onFilterChange()" cb-title="\'ui_wep_filter_incompatible\'"></checkbox> </div> </div> <div class="filterHelperGroup"> <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;"> <label class="filterHelperLabel" style="margin-bottom: 0;" translate="ui_wep_filter_misc"></label> </div> <div style="display: flex; flex-wrap: wrap; gap: 4px;"> <button type="button" ng-repeat="tag in miscTagsList" class="btn btn-xs tag-chip" ng-class="{\'btn-default\': getTagState(\'misc\', tag) === \'off\', \'btn-success\': getTagState(\'misc\', tag) === \'included\', \'btn-danger tag-chip-excluded\': getTagState(\'misc\', tag) === \'excluded\'}" ng-click="toggleMiscTag(tag)"> <span ng-if="getTagState(\'misc\', tag) === \'included\'" class="fas fa-plus" style="font-size: 9px; margin-right: 3px;"></span> <span ng-if="getTagState(\'misc\', tag) === \'excluded\'" class="fas fa-minus" style="font-size: 9px; margin-right: 3px;"></span> {{getTagLabel(tag)}} </button> </div> </div> <div class="filterHelperGroup"> <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;"> <label class="filterHelperLabel" style="margin-bottom: 0;" translate="ui_wep_filter_genres"></label> </div> <div style="display: flex; flex-wrap: wrap; gap: 4px;"> <button type="button" ng-repeat="tag in genreTagsList" class="btn btn-xs tag-chip" ng-class="{\'btn-default\': getTagState(\'genre\', tag) === \'off\', \'btn-success\': getTagState(\'genre\', tag) === \'included\', \'btn-danger tag-chip-excluded\': getTagState(\'genre\', tag) === \'excluded\'}" ng-click="toggleGenreTag(tag)"> <span ng-if="getTagState(\'genre\', tag) === \'included\'" class="fas fa-plus" style="font-size: 9px; margin-right: 3px;"></span> <span ng-if="getTagState(\'genre\', tag) === \'excluded\'" class="fas fa-minus" style="font-size: 9px; margin-right: 3px;"></span> {{getTagLabel(tag)}} </button> </div> </div> </div> <div ng-if="false"> \x3c!-- SPECIAL TAGS --\x3e <div style="margin: 0 10px 0 0" ng-if="false"> <div class="groupBox" style="padding: 15px 10px 10px 0px"> <div class="heading" translate="ui_browse_filter_show_only"></div>\x3c!-- <span class="fas fa-play headerIcon"></span> --\x3e <div class="filterItem" ng-if="showApprovedTag"> <checkbox cb-type="tag" cb-checked="filter.utilitytags.Approved"></checkbox><span ng-click="filter.utilitytags.Approved=filter.utilitytags.Approved?0:1"><span class="fas fa-trophy fa-fw browseWallpaperApproved"></span><span class="filterItemLabel" translate="ui_workshop_tags_approved" ng-class="{successText:filter.utilitytags.Approved}"></span></span> </div> <div class="filterItem" ng-if="sourceIsInstalled"> <checkbox cb-type="tag" cb-checked="filterTemp.filterFavoritesOnly" cb-changed="tempFilterChanged()"></checkbox><span ng-click="filterTemp.filterFavoritesOnly=filterTemp.filterFavoritesOnly?0:1;tempFilterChanged()"><span class="fas fa-heart fa-fw browseWallpaperFavorite"></span><span class="filterItemLabel" translate="ui_browse_query_sort_my_favorites" ng-class="{successText:filterTemp.filterFavoritesOnly}"></span></span> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filterTemp.filterMobileCompatibleOnly" cb-changed="tempFilterChanged()"></checkbox><span ng-click="filterTemp.filterMobileCompatibleOnly=filterTemp.filterMobileCompatibleOnly?0:1;tempFilterChanged()"><span class="fas fa-mobile-android fa-fw browseWallpaperPortrait"></span><span class="filterItemLabel" translate="ui_workshop_filter_mobile_compatible" ng-class="{successText:filterTemp.filterMobileCompatibleOnly}"></span></span> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filter.utilitytags[filterUtilityTags[0].value]" cb-title="filterUtilityTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filter.utilitytags[filterUtilityTags[1].value]" cb-title="filterUtilityTags[1].label"></checkbox> </div> </div> \x3c!--                                     <div class="filterItem" ng-repeat="tag in filterUtilityTags" ng-class="{\'approved\':tag.value==\'Approved\'}">\r\n                                        <checkbox cb-type="tag" cb-checked="filter.utilitytags[tag.value]" cb-title="tag.label"></checkbox> <span class="fas fa-trophy browseWallpaperApproved"></span>\r\n                                    </div> --\x3e <div class="browseFilterBottomPadding"></div> </div> \x3c!-- TYPES --\x3e <div ng-if="!sourceIsWorkshop || !filterPreset.workshopid"> <div class="filterHeader browseFilterToggle" ng-click="filterHideTypes=!filterHideTypes"> <span ng-if="filterHideTypes" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideTypes" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_type"></span> <span ng-if="filterStatus.type" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideTypes"> \x3c!--                                         <div class="filterItem" ng-repeat="tag in filterTypeTags">\r\n                                            <checkbox cb-checked="filter.typetags[tag.value]" cb-title="tag.label"></checkbox>\r\n                                        </div> --\x3e <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[0].value]" cb-title="filterTypeTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[1].value]" cb-title="filterTypeTags[1].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[2].value]" cb-title="filterTypeTags[2].label"></checkbox> </div> <div class="filterItem" ng-if="wallpaperConfigGroup!=\'screensaver\' && !sourceIsWorkshop"> <checkbox cb-checked="filter.typetags[filterTypeTags[3].value]" cb-title="filterTypeTags[3].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem"> <checkbox cb-checked="filter.categorytags[filterCategoryTags[0].value]" cb-title="filterCategoryTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.categorytags[filterCategoryTags[1].value]" cb-title="filterCategoryTags[1].label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- RATING --\x3e <div ng-if="canUseAgeRatingTags()"> <div class="filterHeader browseFilterToggle" ng-click="filterHideRating=!filterHideRating"> <span ng-if="filterHideRating" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideRating" class="fas fa-fw fa-caret-right"></span> <span translate="ui_workshop_workshop_tags_rating"></span> <span ng-if="filterStatus.rating" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideRating"> <div class="filterItem" ng-repeat="tag in filterRatingTags"> <checkbox cb-checked="filterProxy.ratingtags[tag.value]" cb-title="tag.label"></checkbox> </div>  <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- RESOLUTION --\x3e <div ng-if="!sourceIsWorkshop || !filterPreset.workshopid"> <div class="filterHeader browseFilterToggle" ng-click="filterHideResolution=!filterHideResolution"> <span ng-if="filterHideResolution" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideResolution" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_resolution"></span> <span ng-if="filterStatus.resolution" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideResolution"> <span ng-if="sourceIsWorkshop" style="display:flex;"> <a ng-click="showResolutionSettingsModal()" class="btn btn-info iconInfo" style="flex:1;margin:0 5px 0 15px;"> <span class="fas fa-cog"></span> <span translate="ui_browse_resolution_settings"></span> </a> </span> \x3c!--                                         <div class="filterItem" ng-repeat="tag in filterResolutionTags">\r\n                                            <checkbox cb-checked="filter.resolutiontags[tag.value]" cb-title="tag.label"></checkbox>\r\n                                        </div> --\x3e \x3c!-- var asd = \'\'; for(var x = 0; x < 24; ++x)asd += \'<div class="filterItem"><checkbox cb-checked="filter.resolutiontags[filterResolutionTags[%V].value]" cb-title="filterResolutionTags[%V].label"></checkbox></div>\\n\'.replaceAll(\'%V\', x);console.log(asd) --\x3e <div class="filterItem filterResolutionTitle" translate="ui_resolution_widescreen"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[0].value]" cb-title="filterResolutionTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[1].value]" cb-title="filterResolutionTags[1].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[2].value]" cb-title="filterResolutionTags[2].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[3].value]" cb-title="filterResolutionTags[3].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[4].value]" cb-title="filterResolutionTags[4].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[5].value]" cb-title="filterResolutionTags[5].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_ultrawide"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[6].value]" cb-title="filterResolutionTags[6].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[7].value]" cb-title="filterResolutionTags[7].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[8].value]" cb-title="filterResolutionTags[8].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_dual"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[9].value]" cb-title="filterResolutionTags[9].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[10].value]" cb-title="filterResolutionTags[10].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[11].value]" cb-title="filterResolutionTags[11].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[12].value]" cb-title="filterResolutionTags[12].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_triple"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[13].value]" cb-title="filterResolutionTags[13].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[14].value]" cb-title="filterResolutionTags[14].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[15].value]" cb-title="filterResolutionTags[15].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[16].value]" cb-title="filterResolutionTags[16].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[17].value]" cb-title="filterResolutionTags[17].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_portrait"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[18].value]" cb-title="filterResolutionTags[18].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[19].value]" cb-title="filterResolutionTags[19].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[20].value]" cb-title="filterResolutionTags[20].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[21].value]" cb-title="filterResolutionTags[21].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[22].value]" cb-title="filterResolutionTags[22].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[23].value]" cb-title="filterResolutionTags[23].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[24].value]" cb-title="filterResolutionTags[24].label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- SOURCE --\x3e <div ng-if="!sourceIsWorkshop"> <div class="filterHeader browseFilterToggle" ng-click="filterHideSource=!filterHideSource"> <span ng-if="!filterHideSource" class="fas fa-fw fa-caret-down"></span> <span ng-if="filterHideSource" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_source"></span> <span ng-if="filterStatus.source" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-hide="filterHideSource"> <div class="filterItem" ng-repeat="tag in filterSourceTags"> <checkbox cb-checked="filter.sourcetags[tag.value]" cb-title="tag.label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- GENRES --\x3e <div class="filterHeader browseFilterToggle" ng-click="filterHideGenres=!filterHideGenres"> <span ng-if="!filterHideGenres" class="fas fa-fw fa-caret-down"></span> <span ng-if="filterHideGenres" class="fas fa-fw fa-caret-right"></span> <span class="filterHeader" translate="ui_browse_filter_tags"></span> <span ng-if="filterStatus.tags" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-hide="filterHideGenres"> <div class="filterItem" ng-repeat="tag in filterAllTags"> <checkbox cb-checked="filter.tags[tag.value]" cb-title="tag.label"></checkbox> </div> </div> </div> </div> </div> <div class="browseWallpaperScreensaverMirrorView ng-hide" ng-show="hideWallpaperSelection"> <div class="hint" translate="ui_browse_monitors_same_as_wallpaper_hint"></div> <div> <a class="btn btn-primary btn-lg"><span class="fas fa-fw fa-question" ng-click="openScreensaverFaq()"></span></a> </div> </div> <div class="browseWallpaperGridAndNavigationView" ng-show="(!sourceIsExplore || !exploreNavigation[0].key) && !hideWallpaperSelection"> <div class="browseFolderNavigation" ng-class="{visible:sourceIsInstalled && currentFolder}"> <a class="item itemUpArrow fas fa-arrow-circle-up" ng-click="navigateFolderUp()"></a> <a class="item" ng-click="navigateFolder()" translate="ui_browse_navigation_top"></a> <span ng-repeat="folder in folderNavigation"><span class="item">&gt;</span><a class="item" ng-click="navigateFolder(folder)">{{folder.title}}</a></span> </div>  <div class="browseWallpaperGridView"> <div ng-if="sourceIsCollections && !activeCollection && !collectionDetailLoading && collectionLoading && sortedWallpapers.length == 0" class="emptyGrid"> <span ng-bind-html="\'ui_browse_grid_no_results_refreshing\' | translate"></span> <wp-anim class="wpAnimQuery" wpa-file="anims/logo_white.json"></wp-anim> </div> <div ng-if="sourceIsCollections && !activeCollection && !collectionDetailLoading && !collectionLoading && collectionError" class="emptyGrid"> <span class="emptyGridDanger" ng-if="!collectionRateLimited" translate="ui_wep_collections_error"></span> <span class="emptyGridDanger" ng-if="collectionRateLimited" translate="ui_wep_collections_rate_limited" translate-values="{seconds: collectionRetryAfterSecs}"></span> <div style="margin-top:20px;"> <a class="btn btn-default btn-lg" ng-click="reloadCollections()"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> </div> <div ng-if="sourceIsCollections && !activeCollection && !collectionDetailLoading && !collectionLoading && !collectionError && sortedWallpapers.length == 0" class="emptyGrid"> <span translate="ui_wep_collections_empty"></span> </div> <div ng-if="sourceIsCollections && activeCollection && collectionError" class="emptyGrid"> <span class="emptyGridDanger" ng-if="!collectionRateLimited" translate="ui_wep_collections_error"></span> <span class="emptyGridDanger" ng-if="collectionRateLimited" translate="ui_wep_collections_rate_limited" translate-values="{seconds: collectionRetryAfterSecs}"></span> <div style="margin-top:20px;"> <a class="btn btn-default btn-lg" ng-click="reloadCollections()"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> </div> <div ng-if="sourceIsCollections && collectionDetailLoading && !collectionError && sortedWallpapers.length == 0" class="emptyGrid"> <span ng-bind-html="\'ui_browse_grid_no_results_refreshing\' | translate"></span> <wp-anim class="wpAnimQuery" wpa-file="anims/logo_white.json"></wp-anim> </div> <div ng-if="sortedWallpapers.length == 0 && sortedFolders.length == 0 && !(sourceIsCollections && (!activeCollection || collectionError || collectionDetailLoading || collectionLoading))" class="emptyGrid"> <span ng-class="{\'emptyGridDanger\':showErrorInBackground}" ng-bind-html="queryActive ? \'ui_browse_grid_no_results_refreshing\' : showErrorInBackground ? \'ui_browse_no_service_body\' : \'ui_browse_grid_no_results\' | translate"></span> <div ng-if="!queryActive && showErrorInBackground" style="margin-top:20px;"> <a class="btn btn-default btn-lg" ng-click="callbackChangePage(currentPage, false, true)"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> <wp-anim ng-if="queryActive" class="wpAnimQuery" wpa-file="anims/logo_white.json"></wp-anim> </div> <wallpaper-thumbnail id="WallpaperBrowseInner1" class="wallpaperBrowseInner" wt-wallpapers="sortedWallpapers" wt-folders="sortedFolders" wt-wallpaper-flags="selectedMonitor.playlistFlags" wt-selection="currentSelection" wt-multiselection="multiSelection" wt-flagcallback="callbackToggleAllWallpapersInCurrentMonitorPlaylist(wallpaper)" wt-mousecallback="callbackWallpaperAllMouse(btn, context, $event)" wt-selectioncallback="callbackWallpaperSelectionRectangle(items, $event)" wt-enabledragdrop="!sourceIsWorkshop && !sourceIsCollections" ng-class="\'browseViewSize\' + browserSettings.viewiconsize" wt-blacklist="sourceIsWorkshop && browserSettingsExtensions.authorblocklist" wt-steam-user-infos="steamUserInfos" wt-tag="source!=\'explore\'?source:exploreNavigation[0].wtTag||\'explore\'"></wallpaper-thumbnail> </div> </div> <div class="browseWallpaperGridAndNavigationView" ng-show="sourceIsExplore && exploreNavigation[0].key" intersectionhandler ish-sentinel="#ExploreViewSentinel" ish-callback="exploreScrollSentinelChanged(visible)"> <div class="browseWallpaperGridView"> <div id="WallpaperBrowseInner2" class="wallpaperBrowseInner exploreList" ng-show="exploreNavigation[0].key"> <div ng-repeat="query in sortedExploreQueries" class="browseExploreQueryRow" ng-class="query.class"> <div class="browseExploreQueryControls"> <explorequerytitle eqt-query="query" eqt-user-info="steamUserInfos"></explorequerytitle> </div> <div ng-if="query.loading"> <wp-anim class="wpAnimQueryExplore" wpa-file="anims/logo_white.json"></wp-anim> \x3c!--                                             <div class="wpAnim">\r\n                                                <img class="spin" src="images/wp_logo_blue_inner_rect.png">\r\n                                            </div> --\x3e <div class="exploreQueryLoadingLabel" translate="ui_browse_grid_no_results_refreshing"></div> </div> <div ng-if="query.showError"> <span class="emptyGridDanger" ng-bind-html="\'ui_browse_no_service_body\' | translate"></span> <a class="btn btn-default btn-lg" ng-click="performExploreQuery(query)"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> <div class="browseExploreQueryWallpaperBox" ng-class="{disliked:browserSettings.explore.disliked.includes(query.name)}"> <div class="browseExploreQueryWallpapers" ng-if="query.wallpapers.length > 0" explorescroll> <div class="exploreArrow exploreArrowLeft"> <span class="fas fa-chevron-left chevronIcon"></span> </div> <div class="exploreArrow exploreArrowRight"> <span class="fas fa-chevron-right chevronIcon"></span> </div> <div class="browseExploreQueryScroll"> <wallpaper-thumbnail class="wallpaperQueryList" wt-wallpapers="query.wallpapers" wt-wallpaper-flags="selectedMonitor.playlistFlags" wt-selection="currentSelection" wt-multiselection="multiSelection" wt-flagcallback="callbackToggleAllWallpapersInCurrentMonitorPlaylist(wallpaper)" wt-mousecallback="callbackWallpaperAllMouse(btn, context, $event)" wt-selectioncallback="callbackWallpaperSelectionRectangle(items, $event)" wt-enabledragdrop="false" ng-class="\'browseViewSize\' + browserSettings.viewiconsize" wt-steam-user-infos="steamUserInfos" wt-tag="query.category!==\'highlight\' ? \'explore\' : \'exploreHighlights\'"></wallpaper-thumbnail> </div> </div> </div>  </div> <div id="ExploreViewSentinel" class="exploreViewSentinel"></div> </div> </div> </div> </div> <div class="browseWallpaperPagination" ng-show="pagination.visible && !hideWallpaperSelection && !sourceIsPluginSettings"> <span><a class="fas fa-angle-double-left paginationIcon" ng-click="callbackChangePage(\'prev\', true)"></a></span> <span ng-repeat="page in pagination.pages"><a class="paginationIcon pageItem" ng-click="callbackChangePage(page.label, true)" ng-class="{\'{{page.class}}\':true, \'linkOverrideActive\':page.label==pagination.current}">{{page.label}}</a></span> <span><a class="fas fa-angle-double-right paginationIcon" ng-click="callbackChangePage(\'next\', true)"></a></span> </div> <div class="browseWallpaperGridPlaylistParent" ng-class="{playlistShow:selectedMonitor.playlist.items.length>0 || isDragDropActive,playlistDaytime:selectedMonitor.playlist.settings.mode === \'daytime\'||selectedMonitor.playlist.settings.mode === \'dayofweek\'}" ng-show="!hideWallpaperSelection && !sourceIsPluginSettings"> <div class="browseWallpaperGridPlaylistParentChild"> <div class="browseWallpaperGridPlaylistHeader"> <h3 translate="{{(selectedMonitor.playlist.items.length) ? \'ui_browse_playlist_header_count\' : \'ui_browse_playlist_header\'}}" translate-values="{count:selectedMonitor.playlist.items.length}"></h3> <a ng-click="callbackShowPlaylists()" class="btn btn-default"> <span class="fas fa-folder-open"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_load"></span> </a> <a ng-click="callbackShowPlaylists(true)" ng-class="{\'disabled\': selectedMonitor.playlist.items.length<2}" class="btn btn-default"> <span class="fas fa-save"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_save"></span> </a> <a ng-click="callbackShowPlaylistSettings()" ng-class="{\'disabled\': !selectedMonitor.playlist.items.length}" class="btn btn-default"> <span class="fas fa-cogs"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_configure"></span> </a> <a ng-if="!selectedMonitor.playlistFlags[currentSelection.file]" ng-click="callbackToggleAllWallpapersInCurrentMonitorPlaylist(currentSelection)" ng-class="{\'disabled\': !currentSelection.file}" class="btn btn-primary"> <span class="fas fa-plus"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_add"></span> </a> <a ng-if="selectedMonitor.playlistFlags[currentSelection.file]" ng-click="callbackToggleAllWallpapersInCurrentMonitorPlaylist(currentSelection)" class="btn btn-primary"> <span class="fas fa-minus"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_remove"></span> </a> <a ng-if="selectedMonitor.playlist.items.length" style="margin-left: auto;" ng-click="callbackClearPlaylist()" class="btn btn-danger"> <span class="fas fa-trash"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_clear"></span> </a> </div> <div class="browseWallpaperPlaylist" id="PlaylistContainer" scroll-horizontal> <div class="browseWallpaperPlaylistRow" ng-attr-style="min-width:{{52 * selectedMonitor.playlist.items.length * (selectedMonitor.playlist.items.length<1001)}}px"> <div ng-if="selectedMonitor.playlist.settings.mode === \'daytime\'" class="playlistTimeline" id="PlaylistContainerTimeline"> <div class="playlistTimelineFixed"> <div class="timelineParent"><span class="timelineChild">{{1 | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*6) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*12) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*18) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*24-1000*60) | date : getTimelineFormat() : \'+0000\'}}</span></div> </div> </div> <div ng-if="selectedMonitor.playlist.settings.mode === \'dayofweek\'" class="playlistTimeline"> <div class="playlistTimelineFixed"> <div class="timelineParentDayOfWeek" ng-repeat="entry in selectedMonitor.playlist.items track by $index"> <span class="timelineChild"> {{getDayOfWeekLabel(selectedMonitor.playlist, $index)}} </span> </div> </div> </div> <div class="playlistWallpaperContainer" id="PlaylistContainerRow"> <div ng-if="selectedMonitor.playlist.items.length > 1000"> <span class="playlistWallpaperContainerLimitHint" translate="ui_browse_playlist_too_many_items"></span> </div> <div ng-if="selectedMonitor.playlist.items.length < 1001" class="playlistWallpaperRow"> <div ng-repeat="entry in selectedMonitor.playlist.items track by $index" class="browseWallpaperPlaylistImage" ng-attr-style="flex-grow:{{entry.flex || 1}}" ng-class="{selected:entry.wallpaper===currentSelection}" ng-click="callbackWallpaperSelected(entry.wallpaper)" attach-scope> <div class="browseWallpaperPlaylistImageChild" ng-attr-style="background: {{getPreviewUrl(entry.wallpaper)}}, rgba(127,127,127,0.1)"> <a class="trashIcon" ng-click="callbackToggleEntryInCurrentMonitorPlaylist(entry, true);callbackCancelEvent($event);"><span class="fas fa-times"></span></a> <div class="presetName" ng-if="entry.preset">{{entry.preset}}</div> <div class="selectBorder"></div> <div class="daytimeDragBorder"></div> <div class="playlistTimelineMarker" ng-if="entry.daytimeend > 0"></div> </div> </div> </div> </div> </div> </div> </div> </div> </div> <div class="browsePluginSettingsView autoScrollY" ng-if="sourceIsPluginSettings" style="flex:1 1 auto;overflow-y:auto;padding:15px 30px;margin-top:10px;">  <div ng-if="pluginStatus && !pluginsReady" class="alert alert-info" style="margin-bottom:15px;display:flex;align-items:center;gap:10px;"> <span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_plugins_loading_notice"></span> </div> <div class="row"> <div class="col-xs-6"> <div class="groupBox" style="padding:16px;min-height:280px;margin-bottom:20px;"> <div class="heading" style="font-size:15px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;"> <div><span class="fab fa-steam headerIcon" style="color:#66c0f4;"></span> <span translate="ui_wep_steam_web_session"></span></div> <button class="btn btn-primary btn-sm" style="margin-left: 18px;" ng-click="openSteamLoginModal()"><span class="fab fa-steam"></span> <span translate="ui_wep_btn_login"></span></button> </div> <div ng-if="steamAuthUser.logged_in" style="display:flex;align-items:center;background:rgba(0,0,0,0.25);padding:12px;border-radius:6px;margin-bottom:14px;"> <img ng-if="steamAuthUser.avatar_url" ng-src="{{steamAuthUser.avatar_url}}" style="width:52px;height:52px;border-radius:50%;margin-right:14px;border:2px solid #5cb85c;"> <div ng-if="!steamAuthUser.avatar_url" style="width:52px;height:52px;border-radius:50%;margin-right:14px;background:#333;display:flex;align-items:center;justify-content:center;font-size:24px;color:#5cb85c;"><span class="fas fa-user"></span></div> <div style="flex:1;"> <div style="font-size:15px;font-weight:bold;color:#fff;">{{steamAuthUser.persona_name || (\'ui_wep_steam_user\' | translate)}}</div> <div style="font-size:11px;color:#aaa;margin-top:2px;">SteamID: {{steamAuthUser.steamid || (\'ui_wep_unknown\' | translate)}}</div> <div style="font-size:11px;color:#5cb85c;margin-top:3px;"><span class="fas fa-check-circle"></span> <span translate="ui_wep_status_authorized"></span></div> </div> </div> <div ng-if="!steamAuthUser.logged_in" style="background:rgba(0,0,0,0.25);padding:12px;border-radius:6px;margin-bottom:14px;display:flex;align-items:center;"> <div style="width:52px;height:52px;border-radius:50%;margin-right:14px;background:#2a2f3a;display:flex;align-items:center;justify-content:center;font-size:24px;color:#888;"><span class="fas fa-user-slash"></span></div> <div> <div style="font-size:14px;font-weight:bold;color:#fff;"><span translate="ui_wep_status_not_logged_in"></span></div> <div style="font-size:11px;color:#aaa;margin-top:2px;"><span translate="ui_wep_login_for_adult"></span></div> </div> </div>  </div> </div> <div class="col-xs-6"> <div class="groupBox" style="padding:16px;min-height:280px;margin-bottom:20px;"> <div class="heading" style="font-size:15px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;"> <div><span class="fas fa-users-cog headerIcon"></span> <span translate="ui_wep_download_accounts"></span></div> <button class="btn btn-primary btn-sm" style="margin-left: 18px;" ng-click="openAddAccountModal()"><span class="fas fa-plus"></span> <span translate="ui_wep_btn_add_account"></span></button> </div> <p class="text-muted" style="font-size:11px;margin-bottom:10px;"><span translate="ui_wep_accounts_hint"></span></p> <div style="max-height:150px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:6px;padding:6px;"> <div ng-repeat="acc in downloadAccounts.accounts track by $index" ng-click="selectDownloadAccount($index)" style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;margin-bottom:4px;border-radius:4px;cursor:pointer;" ng-class="{\'bg-primary\':downloadAccounts.selected_index===$index,\'bg-dark\':downloadAccounts.selected_index!==$index}"> <div style="display:flex;align-items:center;"> <span class="fas fa-check-circle" style="margin-right:8px;" ng-style="{opacity:downloadAccounts.selected_index===$index?1:0.2}"></span> <span style="font-size:13px;font-weight:bold;">{{acc.username}}</span> <span ng-if="acc.is_auto || acc.username===\'Auto\'" class="label label-info" style="margin-left:8px;font-size:10px;"><span translate="ui_wep_account_default"></span></span> <span ng-if="!acc.is_auto && acc.username!==\'Auto\' && acc.has_password" class="label label-success" style="margin-left:8px;font-size:10px;"><span translate="ui_wep_account_protected"></span></span> </div> <div ng-if="!acc.is_auto && acc.username!==\'Auto\' && acc.is_custom"> <button class="btn btn-danger btn-xs" ng-click="removeDownloadAccount(acc, $event)"><span class="fas fa-trash"></span></button> </div> </div> </div> </div> </div> </div> </div> </div> <div class="browseWallpaperDetailView" ng-class="{\'showScrollY\':isMiniMode}" ng-hide="sourceIsPluginSettings"> <div ng-if="sourceIsInstalled && multiSelection && multiSelection.length > 0" class="details" style="display:flex;flex-direction:column;gap:10px;padding:15px;background:rgba(0,0,0,0.35);border-radius:6px;border:1px solid rgba(255,255,255,0.1);margin:10px;"> <div style="font-size:14px;font-weight:bold;color:#66c0f4;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;"> <span><i class="fas fa-check-square"></i> <span translate="ui_wep_selected_count" translate-values="{count: multiSelection.length}"></span></span> </div> <div style="display:flex;flex-direction:column;gap:8px;"> <button ng-class="getMultiExtractBtnClass()" ng-click="extractMultipleWallpapers(multiSelection)" ng-disabled="!workerRunning || !pluginsReady || (extractStatusNotice && extractStatusNotice.phase===\'running\')"> <span class="fas" ng-class="multiExtractSuccess ? \'fa-check\' : ((extractStatusNotice && extractStatusNotice.phase===\'running\') ? \'fa-spinner fa-spin\' : \'fa-box-open\')"></span> <span ng-if="multiExtractSuccess" translate="ui_wep_btn_extracted"></span> <span ng-if="!multiExtractSuccess && (!extractStatusNotice || extractStatusNotice.phase!==\'running\')"><span translate="ui_wep_extract_selected"></span></span> <span ng-if="!multiExtractSuccess && (extractStatusNotice && extractStatusNotice.phase===\'running\')"><span translate="ui_wep_extracting"></span></span> </button> <button class="btn btn-danger btn-block" ng-click="deleteMultipleWallpapers(multiSelection)" ng-disabled="!workerRunning"> <span class="fas fa-trash"></span> <span translate="ui_wep_delete_selected_disk"></span> </button> </div> </div> <div ng-if="!currentSelection && (!sourceIsInstalled || !multiSelection || multiSelection.length === 0)" class="details placeholder"> <div translate="ui_browse_select_prompt"></div> </div> <div ng-if="currentSelection && (!sourceIsInstalled || !multiSelection || multiSelection.length === 0)" class="details"> <div class="previewContainer"> <div ng-if="currentSelection.youtube && preview.play" class="browseWallpaperDetailsViewInner browseWallpaperYoutubeEmbed"> <iframe ng-src="{{currentSelection.youtube}}" onload="youtubeLoaded(this)"> </iframe> </div> <div ng-if="!currentSelection.youtube || !preview.play" class="browseWallpaperDetailsViewInner"> \x3c!-- {{currentSelection.preview}} --\x3e <img ng-src="{{currentSelection.preview}}" class="previewImage"> <div class="browseWallpaperDetailViewYoutubePlayOverlay" ng-show="currentSelection.youtube"> <a ng-click="preview.play = true"> <div> <span class="centerButton"> <span class="fas fa-play playButton"></span> </span> </div> </a> </div> </div> </div> <div class="info"> <div class="browseWallpaperDetailViewTopPadding" ng-if="isMiniMode || currentSelection.youtube"> <div class="browseWallpaperPagination" ng-if="isMiniMode"> <span><a class="fas fa-angle-double-left paginationIcon" ng-click="navigateWallpapers(\'left\')"></a></span> <span><a class="fas fa-angle-double-right paginationIcon" ng-click="navigateWallpapers(\'right\')"></a></span> </div> </div> <div class="content-title"> {{currentSelection.title}} </div> <div ng-if="detailsRateLimited" style="margin:8px 0 10px;padding:6px 10px;background:rgba(217,83,79,0.10);border:1px solid rgba(217,83,79,0.30);border-radius:5px;font-size:11px;line-height:1.35;color:#e6b8b8;text-align:center;"><span class="fas fa-hourglass-half" style="margin-right:5px;opacity:0.9;"></span><span translate="ui_wep_details_rate_limited"></span></div> <div class="infoRow center" ng-if="!sourceIsInstalled && !currentSelection.local"> <workshop-author wa-item="currentSelection" wa-infos="steamUserInfos" wa-browse-author="callbackBrowseAuthor" wa-open-user-page="openSteamUserPage"></workshop-author> </div> <div ng-if="!sourceIsInstalled && currentSelection.hasrating" class="infoRow browseWallpaperDetailsWorkshopRateRow"> <workshop-rating wr-item="currentSelection" set-user-vote="setUserVote" set-favorited="setFavorited"></workshop-rating> </div> <div class="infoRow center infoRowFaint" ng-if="!sourceIsInstalled"> <span>{{getDisplayType(currentSelection.typelabel || currentSelection.type)}}</span> <span style="margin-left:6px" ng-if="currentSelection.filesizelabel">{{currentSelection.filesizelabel}}</span> </div> <div class="infoRow center wrap" ng-if="!sourceIsInstalled && currentSelection.tags"> \x3c!-- <span class="fas fa-tags infoRowIcon"></span> --\x3e \x3c!-- {{getDisplayTags(currentSelection.tags)}} --\x3e <span ng-repeat="tag in getDisplayTags(currentSelection.tags)" class="infoTagPill">{{getTagLabel(tag)}}</span> </div> <div class="infoRow" ng-if="currentSelection.description" style="display:block;margin:10px 0 5px 0;max-height:160px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:4px;padding:8px;font-size:11px;line-height:1.4;white-space:pre-wrap;word-break:break-word;color:#ccc;text-align:left;">{{currentSelection.description}}</div> </div> <div class="detailButtons"> <div ng-if="isOnlineWorkshopSource() && currentSelection.workshopid && !currentSelection.is_collection"> <div class="browseWallpaperDetailsWorkshopControls" style="display:flex;flex-direction:column;gap:8px;"> <div ng-if="activeDownloads[currentSelection.workshopid] && (activeDownloads[currentSelection.workshopid].phase === \'starting\' || activeDownloads[currentSelection.workshopid].phase === \'running\')"> <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12px;"> <span class="text-info"><i class="fas fa-spinner fa-spin"></i> {{activeDownloads[currentSelection.workshopid].status}}</span> <span style="font-weight:bold;">{{(activeDownloads[currentSelection.workshopid].progress | number:0) || 0}}%</span> </div> <div class="progress" style="height:14px;margin-bottom:8px;background:rgba(255,255,255,0.1);"> <div class="progress-bar progress-bar-striped active" role="progressbar" ng-style="{width: (activeDownloads[currentSelection.workshopid].progress || 5) + \'%\'}"></div> </div> <button class="btn btn-danger btn-sm fullWidth" ng-click="cancelWorkshopDownload(currentSelection.workshopid)"> <span class="fas fa-times"></span> <span translate="ui_cancel"></span> </button> </div> <div ng-if="!activeDownloads[currentSelection.workshopid] || (activeDownloads[currentSelection.workshopid].phase !== \'starting\' && activeDownloads[currentSelection.workshopid].phase !== \'running\')"> <button class="btn btn-success fullWidth" ng-click="startWorkshopDownload(currentSelection.workshopid)" ng-disabled="!workerRunning || !pluginsReady || isWallpaperInstalled(currentSelection.workshopid)"> <span class="fas fa-download"></span> <span ng-if="!pluginsReady && !isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_loading_plugins"></span></span> <span ng-if="pluginsReady && isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_btn_downloaded"></span></span> <span ng-if="pluginsReady && !isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_btn_download"></span></span> </button> </div> </div> </div> <div ng-if="sourceIsInstalled && currentSelection" style="display:flex;gap:6px;margin-bottom:8px;"> <button ng-class="getExtractBtnClass(currentSelection)" style="flex:1;" ng-click="extractInstalledWallpaper(currentSelection)" ng-disabled="!workerRunning || !pluginsReady || isExtractRunning(currentSelection)"> <span class="fas" ng-class="isExtractSuccess(currentSelection) ? \'fa-check\' : (isExtractRunning(currentSelection) ? \'fa-spinner fa-spin\' : \'fa-box-open\')"></span> <span ng-if="isExtractSuccess(currentSelection)"><span translate="ui_wep_btn_extracted"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && !pluginsReady"><span translate="ui_wep_loading_plugins"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && pluginsReady && isExtractRunning(currentSelection)"><span translate="ui_wep_extracting"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && pluginsReady && !isExtractRunning(currentSelection)"><span translate="ui_wep_btn_extract"></span></span> </button> <button class="btn btn-danger" style="flex:1;" ng-click="deleteInstalledWallpaper(currentSelection)" ng-disabled="!workerRunning"> <span class="fas fa-trash"></span> <span translate="ui_wep_btn_delete"></span> </button> </div> <div ng-if="sourceIsInstalled && currentSelection && activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'] && activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'].status" style="font-size:11px;color:#aaa;margin-bottom:8px;">{{activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'].status}}</div> <div ng-if="currentSelection.localAndExternal || currentSelection.official"> <a ng-click="callbackUnsubscribeOrRemove(currentSelection)" class="btn btn-danger fullWidth"> <span class="fas fa-times" aria-hidden="true"></span> {{\'ui_browse_details_btn_remove_from_history\' | translate}} </a> </div> <div ng-if="!(currentSelection.localAndExternal || currentSelection.official || currentSelection.workshopid)"> <a ng-click="callbackOpenInEditor(currentSelection)" class="btn btn-primary fullWidth"> <span class="fas fa-folder-open" aria-hidden="true"></span> {{\'ui_browse_details_btn_open_in_editor\' | translate}} </a>  </div> </div> <div class="browseWallpaperDetailsProperties" ng-if="sourceIsInstalled && getInstalledMetadata(currentSelection)" style="margin-bottom:12px;"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem"><span class="fab fa-steam" style="margin-right:6px;color:#66c0f4;"></span><span translate="ui_wep_details_metadata"></span></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:10px;font-size:12px;color:#ccc;"> <div ng-if="getInstalledMetadata(currentSelection).author" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_browse_details_author"></span> <a style="cursor:pointer;color:#66c0f4;font-weight:bold;" ng-click="filterByAuthor(getInstalledMetadata(currentSelection).author)">{{getInstalledMetadata(currentSelection).author}}</a> </div> <div ng-if="getInstalledMetadata(currentSelection).file_size" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_size"></span> <span>{{getInstalledMetadata(currentSelection).file_size}}</span> </div> <div ng-if="getInstalledRating(currentSelection).stars > 0 || getInstalledMetadata(currentSelection).num_ratings" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"> <span class="text-muted" translate="ui_browse_details_rating"></span> <span> <span style="color:#ffc107;">{{getInstalledRating(currentSelection).filledStars}}</span><span style="color:rgba(255,193,7,0.3);">{{getInstalledRating(currentSelection).emptyStars}}</span> <span ng-if="getInstalledMetadata(currentSelection).num_ratings" class="text-muted" style="margin-left:4px;font-size:11px;">({{getInstalledMetadata(currentSelection).num_ratings}})</span> </span> </div> <div ng-if="getInstalledMetadata(currentSelection).posted_date" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_posted"></span> <span>{{formatSteamDate(getInstalledMetadata(currentSelection).posted_date)}}</span> </div> <div ng-if="getInstalledMetadata(currentSelection).updated_date" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_updated"></span> <span>{{formatSteamDate(getInstalledMetadata(currentSelection).updated_date)}}</span> </div> <div ng-if="getInstalledMetadataTags(currentSelection).length > 0" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);"> <div class="text-muted" style="margin-bottom:6px;font-size:11px;" translate="ui_browse_filter_tags"></div> <div style="display:flex;flex-wrap:wrap;gap:3px 2px;"> <span ng-repeat="tag in getInstalledMetadataTags(currentSelection)" class="infoTagPill" style="display:inline-block;background:rgba(255,255,255,0.12);color:#e0e0e0;font-size:11px;font-weight:500;padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);line-height:1.2;">{{getTagLabel(tag)}}</span> </div> </div> </div> </div> <div class="browseWallpaperDetailsProperties" ng-if="currentSelection && !currentSelection.is_collection && itemCollections.itemId === getWallpaperWorkshopId(currentSelection) && (itemCollections.loading || itemCollections.collections.length > 0 || itemCollections.total > 0 || itemCollections.error)" style="margin-bottom:12px;"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem"><span class="fas fa-layer-group" style="margin-right:6px;color:#66c0f4;"></span><span translate="ui_wep_collections_for_item"></span><span ng-if="itemCollections.total > 0" style="margin-left:5px;opacity:0.65;font-weight:normal;">({{itemCollections.total}})</span></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div ng-if="itemCollections.loading" style="font-size:11px;color:#aaa;padding:3px 0;"><i class="fas fa-spinner fa-spin"></i> <span translate="ui_wep_collections_loading"></span></div> <div ng-if="!itemCollections.loading && itemCollections.error" style="font-size:11px;padding:3px 0;"> <span class="emptyGridDanger" style="color:#d9534f;" ng-if="!itemCollections.rateLimited" translate="ui_wep_collections_error"></span> <span class="emptyGridDanger" ng-if="itemCollections.rateLimited" translate="ui_wep_collections_rate_limited" style="color:#d9534f;" translate-values="{seconds: itemCollections.retryAfterSecs}"></span> <a ng-click="retryItemCollections()" style="margin-left:6px;cursor:pointer;"><span class="fas fa-sync-alt" style="margin-right:3px;"></span><span translate="ui_browse_reload"></span></a> </div> <div ng-if="!itemCollections.loading && itemCollections.collections.length > 0"> <a class="collectionLinkRow" ng-repeat="c in itemCollections.collections track by c.id" ng-click="openItemCollection(c)" title="{{c.title}}"> <img ng-if="c.preview" class="collectionLinkThumb" ng-src="{{c.preview}}" alt=""> <span class="collectionLinkTitle">{{c.title}}</span> <span ng-if="c.item_count" class="collectionLinkCount"><span class="fas fa-layer-group"></span> {{c.item_count}}</span> </a> <a ng-if="itemCollections.total > itemCollections.collections.length" class="collectionLinkMore" ng-click="showItemCollections()"><span translate="ui_wep_collections_see_all" translate-values="{count: itemCollections.total}"></span> <span class="fas fa-arrow-right"></span></a> </div> </div> <div ng-if="mobileManagerState.connectedDevices.length > 0 && canUploadWallpaperToMobileDevice(currentSelection)" class="browseWallpaperDetailsProperties"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_mobile_devices"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <script type="text/ng-template" id="sendToAdvertiseTemplate.html"> <div ng-click="sendToMobileDevice(currentSelection, mobileManagerState.connectedDevices[0])" translate="ui_browse_advertise_send_to_mobile"></div> <\/script> <div class="browseWallpaperDetailSendToDeviceList" style="margin-top:4px" uib-popover-template="\'sendToAdvertiseTemplate.html\'" popover-placement="left" popover-is-open="browserSettings.advertisesendtomobile" popover-trigger="none" popover-class="popoverAdvertiseWorkshop" popover-append-to-body="true"> <a ng-repeat="device in mobileManagerState.connectedDevices" ng-click="sendToMobileDevice(currentSelection, device)" class="btn btn-default fullWidth sendBtn"> <span class="far fa-mobile-android" aria-hidden="true"></span> <span translate="ui_browse_details_btn_send_to_mobile_device" translate-values="{device:device.name}"></span> </a> </div> </div>  <div ng-if="sourceIsInstalled && currentSelection.status == \'installed\'" class="browseWallpaperDetailsProperties"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_properties"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div id="BrowserUserPropertiesParent"></div> <div ng-if="showPresetPublishOptions(currentSelection)"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_header_workshop"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div class="browseWallpaperDetailsActions"> <div class="browseWallpaperDetailsActionsRow"> <button class="btn btn-default browseWallpaperDetailsActionsRowItem browseWallpaperDetailsActionsRowItemSmall" ng-click="callbackShowPresetHint()"><span class="fas fa-fw fa-question"></span></button> </div> <div class="browseWallpaperDetailsActionsRow"> <button class="btn btn-primary browseWallpaperDetailsActionsRowItem" ng-click="callbackPublishPreset()"><span class="fas fa-fw fa-share"></span> {{\'ui_browse_details_properties_preset_publish_to_workshop\'|translate}}</button> </div> </div> </div> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_header_presets"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div class="browseWallpaperDetailsActions"> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- load / save --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackLoadWallpaperProperties()" tooltip="ui_browse_details_properties_load" t-align-right="true"><span class="fas fa-fw fa-folder-open"></span> <span class="browseWallpaperDetailsActionsRowItemLabel">{{\'ui_browse_details_properties_load\'|translate}}</span></a> <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackSaveWallpaperProperties()" tooltip="ui_browse_details_properties_save" t-align-right="true"><span class="fas fa-fw fa-save"></span> <span class="browseWallpaperDetailsActionsRowItemLabel">{{\'ui_browse_details_properties_save\'|translate}}</span></a> </div> <div class="browseWallpaperDetailsActionsRow" ng-if="currentSelection.type===\'Scene\'||currentSelection.type===\'Video\'||currentSelection.type===\'Image\'"> \x3c!-- set as default --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackSavePropertiesAsDefaults(currentSelection.properties[selectedMonitor.location])"><span class="fas fa-fw fa-list-alt"></span> <span translate="ui_browse_details_properties_apply_to_all_wallpapers" class="browseWallpaperDetailsActionsRowItemLabel"></span><span translate="ui_browse_details_properties_apply_to_all" class="browseWallpaperDetailsActionsRowItemLabelShow"></span></a> </div> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- share json --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackShareWallpaperProperties()"><span class="fas fa-fw fa-retweet"></span> {{\'ui_browse_details_properties_share_json\'|translate}}</a> </div> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- reset --\x3e <a class="btn btn-danger browseWallpaperDetailsActionsRowItem" ng-click="callbackResetCurrentWallpaperProperties()"><span class="fas fa-fw fa-sync-alt"></span> {{\'ui_browse_details_properties_reset\'|translate}}</a> </div> </div> </div> </div> </div> </div> <div class="browseWallpaperFooter"> <div class="browseWallpaperFooterControls"> <div class="navigationControls controlFlex"> <div> <a class="btn btn-primary" tooltip="ui_browse_footer_btn_wallpaper_editor" ng-click="callbackShowEditor()" style="margin-right: 5px;"> <span class="fas fa-pencil-ruler" aria-hidden="true"></span> <span class="footerLeftText" translate="ui_browse_footer_btn_wallpaper_editor"></span> </a> <div class="btn-group dropup" tooltip="ui_browse_footer_btn_open_wallpaper" uib-dropdown is-open="status.isopen"> <a id="open-file-button-button" type="button" class="btn btn-default" uib-dropdown-toggle> <span class="glyphicon glyphicon-open" aria-hidden="true"></span> <span class="footerLeftText" translate="ui_browse_footer_btn_open_wallpaper"></span> </a> <ul class="dropdown-menu" uib-dropdown-menu role="menu"> <li role="menuitem"><a ng-click="callbackShowEditor()"><span class="fas fa-pencil-ruler"></span> <span translate="ui_browse_footer_btn_create_new_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromFile()"><span class="fas fa-film"></span> <span translate="ui_browse_footer_btn_open_animated_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromFile(\'static\')"><span class="fas fa-image"></span> <span translate="ui_browse_footer_btn_open_static_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromUrl()"><span class="fas fa-globe"></span> <span translate="ui_browse_footer_btn_open_from_url"></span></a></li> </ul> </div> </div> </div> <div> <div class="controls footerButtons"> <a class="btn btn-primary" ng-click="callbackOk()" translate="ui_ok"></a> <a class="btn btn-default" ng-click="callbackClose()" translate="ui_cancel"></a> </div> </div> </div> </div> <div class="browseWallpaperDropOverlay"> <div native-drop-target="dropFileEditor(droppedFiles)" style="margin-bottom:20px" ndt-config="dropConfigEditor"></div> <div native-drop-target="dropFile(droppedFiles)" ndt-config="dropConfigBrowser"></div> </div> </div> <div class="browseMonitorSelectionContainer" ng-hide="!changeMonitorActive"> <div class="backdrop" ng-click="toggleMonitorSelectionBackground($event)"></div> <div class="monitorModalOuter"> <div class="inner"> <div class="row" ng-click="toggleMonitorSelection()" style="cursor:pointer"> <a class="closeSelection"> <h3 style="margin:0"><span class="glyphicon glyphicon-chevron-up"></span></h3> </a> </div> <div class="row" ng-click="toggleMonitorSelection()" style="cursor:pointer;margin-bottom:15px;"> <div class="col-xs-12"> <h1 class="monitorHeader" translate="ui_browse_monitors_choose_monitor"></h1> </div> </div> <div ng-if="wallpaperConfigGroup==\'screensaver\'"> <div> <div class="row" style="margin-top: 10px;"> <div class="col-xs-12 monitorLayoutRow"> <div class="browseWallpaperScreensaverModeRow" style="margin:0"> <div class="browseWallpaperScreensaverModeRowInner"> <span class="lbl" translate="ui_browse_monitors_screensaver_mode_label"></span> <button class="btn" style="flex:1" ng-class="{\'btn-default\':!wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_same_as_wallpaper" ng-click="wallpaperConfigScreensaver.sameaswallpaper=true"></button> <button class="btn" style="flex:1" ng-class="{\'btn-default\':wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':!wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_configured_separately" ng-click="wallpaperConfigScreensaver.sameaswallpaper=false"></button> </div> </div> </div> </div> <div class="row" style="margin-top:20px;" ng-if="wallpaperConfigScreensaver.sameaswallpaper"> <div class="col-xs-12 monitorLayoutRow"> <div class="browseAlert"> <uib-alert> <div style="display:flex;align-items:center;"> <div translate="ui_browse_monitors_same_as_wallpaper_hint"></div> </div> </uib-alert> </div> </div> </div> </div> <hr ng-if="!wallpaperConfigScreensaver.sameaswallpaper"> </div> <div ng-show="wallpaperConfigGroup==\'wallpaper\'||!wallpaperConfigScreensaver.sameaswallpaper"> <div class="row browseMonitorSelectionButtonRow"> <div class="col-xs-12 monitorLayoutRow"> <droplist class="monitorLayoutRowItem" dp-options="wallpaperConfigGroup==\'screensaver\'?layoutsScreensaver:layouts" dp-selected="wallpaperConfig.layout"></droplist> </div> </div> <div class="row" style="margin-top: 5px;" ng-show="wallpaperConfig.layout === 2"> <div class="col-xs-12 centerText" translate="ui_browse_monitors_clone_hdr_hint"> </div> </div> <div class="row browseMonitorSelectionButtonRow" ng-show="wallpaperConfig.layout === 0"> <div class="col-xs-12 monitorLayoutRow"> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_split" ng-if="!selectedMonitor.isGroup && !selectedMonitor.isInGroup" ng-click="callbackSplitSelectedMonitor(selectedMonitor)"><span class="fas fa-fw fa-cut"></span> {{\'ui_browse_monitors_split\'|translate}}</a> \x3c!-- Remove group button --\x3e <a class="btn btn-danger monitorLayoutRowItem" ng-if="selectedMonitor.isGroup || selectedMonitor.isInGroup" ng-click="callbackRemoveGroup(selectedMonitor)" tooltip="ui_browse_monitors_ungroup"><span class="fas fa-fw fa-object-ungroup"></span> {{\'ui_browse_monitors_ungroup\'|translate}}</a> \x3c!-- Group extend button, no drop down --\x3e <button class="btn btn-default dropdown-toggle monitorLayoutRowItem" ng-if="!selectedMonitor.isSplit && selectedMonitor.isGroup" ng-class="{\'active\':monitorSelectionState.createGroup}" ng-disabled="monitors.length < 2" tooltip="ui_browse_monitors_group" data-toggle="dropdown" ng-click="monitorSelectionState.createGroup=selectedMonitor.layout"><span class="fas fa-fw fa-object-group"></span> {{\'ui_browse_monitors_group\'|translate}}</button> \x3c!-- Group create button with drop down --\x3e <div class="monitorLayoutRowItem" ng-if="!selectedMonitor.isSplit && !selectedMonitor.isGroup" style="position:relative"> <button class="btn btn-default dropdown-toggle" ng-class="{\'active\':monitorSelectionState.createGroup}" ng-disabled="monitors.length < 2" tooltip="ui_browse_monitors_group" data-toggle="dropdown" ng-click="callbackCancelMonitorGrouping($event)" style="width: 100%;"><span class="fas fa-fw fa-object-group"></span> {{\'ui_browse_monitors_group\'|translate}}</button> <ul class="dropdown-menu" style="width:100%"> <li ng-click="monitorSelectionState.createGroup=1"> <a><span class="fas fa-fw fa-object-group"></span> <div class="dropdown-san-item" translate="ui_browse_monitors_stretch"></div> </a> </li> <li ng-click="monitorSelectionState.createGroup=2"> <a><span class="fas fa-fw fa-clone"></span> <div class="dropdown-san-item" translate="ui_browse_monitors_clone"></div> </a> </li> </ul> </div> <a class="btn btn-danger monitorLayoutRowItem" ng-if="selectedMonitor.isSplit" ng-click="callbackRemoveSplit(selectedMonitor)" tooltip="ui_browse_monitors_remove_split"><span class="fas fa-fw fa-times"></span> {{\'ui_browse_monitors_remove_split\'|translate}}</a> </div> </div> <div class="row browseMonitorSelectionButtonRow" style="margin-bottom: 20px"> <div class="col-xs-12 monitorLayoutRow"> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_load_profile" ng-click="callbackShowProfiles()"><span class="fas fa-fw fa-folder-open"></span> {{\'ui_browse_monitors_load_profile\'|translate}}</a> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_save_profile" ng-click="callbackShowProfiles(true)"><span class="fas fa-fw fa-save"></span> {{\'ui_browse_monitors_save_profile\'|translate}}</a> </div> </div> <div> <div class="monitorSelectionInnerLayout"> \x3c!-- <div > --\x3e <div class="monitorSelectionBox" id="MonitorSelectionBox"> <div class="monitorSelectionFlex"> <div ng-attr-style="{{monitorSelectionBoxStyle}}" ng-class="{\'monitorSelectionGroupActive\':monitorSelectionState.createGroup}"> <monitor-selection ms-controller="monitorController" ms-monitors="monitors" ms-scale="monitorScale" ms-splits="monitorSplits" ms-selected-monitor="selectedMonitor" ms-make-selection="callbackSelectMonitor(monitor, toggleMonitorSelection === true)" ms-on-split-moved="callbackSplitMoved(location, position)" ms-split-dbl-click="callbackSplitDblClick(location)" ms-selection-state="monitorSelectionState" ms-create-group="callbackCreateGroup(monitors)" ms-groups="monitorGroups" ms-layout="wallpaperConfig.layout" ms-monitor-context-menu="callbackMonitorRightClick($event, monitor, baseMonitor)" ms-split-context-menu="callbackSplitRightClick($event, location)" ms-user-monitor-settings="userMonitorSettings"></monitor-selection> </div> </div> </div> \x3c!-- </div> --\x3e </div> </div> <div class="buttonRow"> <a class="btn btn-primary" ng-click="toggleMonitorSelection()">{{wallpaperConfigGroup==\'screensaver\'?\'ui_browse_monitors_change_screensaver\':\'ui_browse_monitors_change_wallpaper\'|translate}}</a> <a class="btn btn-default" ng-click="callbackRemoveWallpaperAndPlaylistFromMonitor(selectedMonitor.location)">{{wallpaperConfigGroup==\'screensaver\'?\'ui_browse_monitors_remove_screensaver\':\'ui_browse_monitors_remove_wallpaper\'|translate}}</a> </div> </div> <div class="checkboxRow" ng-if="showMonitorAutoShowToggle"> <checkbox cb-checked="browserSettings.showmonitorselectiononstart" cb-title="\'ui_browse_monitors_show_on_start\'"></checkbox> </div> </div> </div> </div> <div class="browseMonitorSelectionContainer" ng-hide="!mobileDeviceManagementActive"> <div class="backdrop" ng-click="toggleManageMobileDevicesBackground($event)"></div> <div class="monitorModalOuter"> <div class="inner"> <div class="row" ng-click="toggleManageMobileDevices()" style="cursor:pointer;"> <a class="closeSelection"> <h3><span class="glyphicon glyphicon-chevron-up"></span></h3> </a> </div> <div class="row" ng-click="toggleManageMobileDevices()" style="cursor:pointer;"> <div class="col-xs-12"> <h1 class="monitorHeader" translate="ui_browse_mobile_devices_header"></h1> </div> </div> <div> <mobile-manager mm-state="mobileManagerState" mm-devices="browserSettings.paireddevices"></mobile-manager> </div> </div> </div> </div> <div class="browseWallpaperTopBar"> <div ng-if="steamWorkshopStatus" ng-click="callbackClickSteamStatus()" class="browseWallpapersWorkshopStatus" ng-class="{\'workshopError\' : steamWorkshopStatus.error, \'invis\':steamWorkshopStatus.hidden}"> <div> <span ng-class="providerIcon"></span></div> <div translate="{{steamWorkshopStatus.text}}" translate-values="{{steamWorkshopStatus}}"></div> </div> </div> <div class="browseMobileToastParent ng-hide" ng-show="mobileUploadState.visible"> <div class="toast"> <div> <wp-anim class="wpAnimMobile" wpa-file="anims/logo_white.json" wpa-playing="mobileUploadState.visible"></wp-anim> </div> <div class="status"> <div class="message" translate="{{mobileUploadState.token}}" translate-values="mobileUploadState"></div> <div class="info">{{mobileUploadState.status|translate}}</div> </div> <div class="controls"> <a ng-click="cancelMobileUploads()" class="cancelButton"> <span class="fas fa-times"></span> </a> </div> <div class="mmProgress" ng-attr-style="width:{{mobileUploadState.progress * 100}}%"> </div> </div> </div> </div> ',
         ),
         e.put(
           "views/modals/queryworkshopmodal.html",

@@ -88,6 +88,42 @@ The filter chips have three states: off, include (the tag must be present) and e
 be absent). The chip label is translated, but the value sent to Steam is always the original English
 tag, so translated and untranslated tags filter identically. Filters are kept separately for the
 Installed and Workshop sources, and wrapping the search field in double quotes makes an exact phrase.
+The author view filters the author's items with the same tags; since Steam's profile pages ignore
+search and sort parameters, the helper aggregates that author's pages and searches/sorts them locally
+(sort options there are "Recently added" and "Name" because Steam exposes no ratings or update dates
+on profile pages). An opened collection has its own search, sort (collection order, name, rating) and
+filters by wallpaper type, minimum rating and installed state, applied to the full collection list.
+
+### Where are Collections?
+
+The Collections tab lists Steam's Wallpaper Engine collections and supports search, sorting
+(popularity today/week/month/3 months/6 months/year, top rated, newest, recently updated) and
+pagination. Clicking a collection opens its wallpapers, where downloads and details work as in the
+Workshop tab. An opened collection uses the native orange notice bar (the same one the Workshop
+author view uses) with the title, author, wallpaper count, description and a close button; its own
+search, sort and filters sit above the grid, and the current pages of both the collections list and
+the opened collection survive switching to another tab and back. A wallpaper's details panel lists
+the collections it belongs to (up to six) and links to the full list; selecting a collection there
+opens it in the Collections tab. Collection lists, contents and membership are cached for five
+minutes, so a recently visited collection opens instantly. If Steam rate-limits the request (HTTP
+429), the Collections view and the wallpaper details' "In collections" block show a message that
+Steam temporarily limited requests, with the suggested wait in seconds and a reload/retry action;
+the main wallpaper details remain available because they do not depend on that request. The
+Recommendations/Discover tab is not
+part of the overlay.
+
+### Where did the WEngine-Plus tab go?
+
+The former WEngine-Plus source tab was removed. Click the gear directly to the left of the WEngine+
+version in the titlebar to open the same settings page (Steam session, download accounts and plugin
+setup) from the browse view.
+
+### What happens to the details panel when I switch tabs?
+
+Switching to another source clears the current selection and the details panel, so each tab starts
+without a stale wallpaper from the previous tab. The Collections tab keeps its own page state (list
+page, opened collection and its page); the Installed tab's Workshop Metadata block is shown before
+the "In collections" block.
 
 ### How do I sign in to Steam?
 

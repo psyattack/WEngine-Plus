@@ -52,6 +52,12 @@ pub struct WorkshopItem {
     pub num_ratings: String,
     #[serde(default)]
     pub installed_ts: u64,
+    /// Set by the collections browser; regular workshop browsing leaves it false.
+    #[serde(default)]
+    pub is_collection: bool,
+    /// Number of wallpapers inside a collection (`num_children` on the listing).
+    #[serde(default)]
+    pub item_count: u32,
 }
 
 fn default_item_type() -> String {
@@ -110,4 +116,71 @@ fn default_sort() -> String {
 
 fn default_num_per_page() -> u32 {
     50
+}
+
+/// Query for `GET /api/workshop/collections`: the Steam collections browser with
+/// the optional "collections containing this item" filter.
+#[derive(Debug, Clone, Deserialize)]
+pub struct CollectionsQuery {
+    #[serde(default = "default_page")]
+    pub page: u32,
+    #[serde(default = "default_collections_sort")]
+    pub sort: String,
+    #[serde(default)]
+    pub text: String,
+    /// Only a decimal published-file id is forwarded as `childpublishedfileid`.
+    #[serde(default)]
+    pub childpublishedfileid: String,
+    #[serde(default)]
+    pub token: u64,
+    #[serde(default = "default_num_per_page")]
+    pub num_per_page: u32,
+}
+
+impl CollectionsQuery {
+    /// Steam's collections browser accepts 1..=50 per page; the caller's value is
+    /// clamped into that range and defaulted to 50.
+    pub fn clamped_num_per_page(&self) -> u32 {
+        self.num_per_page.clamp(1, 50)
+    }
+
+    /// Trimmed decimal published-file id, or an empty string when the caller did
+    /// not supply a valid id (non-digits and over-long values are ignored).
+    pub fn normalized_childpublishedfileid(&self) -> String {
+        let value = self.childpublishedfileid.trim();
+        if !value.is_empty() && value.len() <= 20 && value.chars().all(|c| c.is_ascii_digit()) {
+            value.to_string()
+        } else {
+            String::new()
+        }
+    }
+}
+
+fn default_collections_sort() -> String {
+    "trend_week".to_string()
+}
+
+/// Response of `GET /api/workshop/collection?id=<collection_id>`: a Steam
+/// collection page reduced to the header plus its items in page order.
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct CollectionContents {
+    pub collection_id: String,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub preview: String,
+    #[serde(default)]
+    pub author: String,
+    #[serde(default)]
+    pub author_url: String,
+    #[serde(default)]
+    pub author_avatar: String,
+    #[serde(default)]
+    pub item_count: u32,
+    #[serde(default)]
+    pub items: Vec<WorkshopItem>,
+    #[serde(default)]
+    pub related_collections: Vec<WorkshopItem>,
 }

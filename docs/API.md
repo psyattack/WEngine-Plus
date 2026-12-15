@@ -37,7 +37,8 @@ helper starts, and the readiness check the UI runs.
   documents a different shape.
 - Extractors reject bad input before a handler runs: a wrong content type answers `415`, malformed
   JSON `400`, and a well-formed body missing a required field `422`. `/api/workshop/item` answers
-  `400` itself when the `id` query is missing.
+  `400` itself when the `id` query is missing; `/api/workshop/collection` answers `400` for a
+  missing, empty or non-decimal `id`.
 - A handler-level failure (Steam unreachable, QR session error) answers `500` with `{"error": …}` or
   an embedded `error` field, as documented per route.
 - No response contains the API token, cookies, passwords or file contents.
@@ -143,6 +144,8 @@ The mock routes exist for local end-to-end testing and are guarded like every ot
 | Method | Path | Body / query | Response |
 |---|---|---|---|
 | `GET` | `/api/workshop/browse` | `BrowseQuery` | `WorkshopPage`; `500` with an empty backup page on failure |
+| `GET` | `/api/workshop/collections` | `CollectionsQuery` | `WorkshopPage` of collection cards; `500` with an empty backup page on failure |
+| `GET` | `/api/workshop/collection` | `id=<collection id>` | `CollectionContents`; `400` without a valid id; `429` when Steam rate-limits the request; `500` on other failures |
 | `GET` | `/api/workshop/item` | `id=<pubfile id>` | `WorkshopItem`; `400` without an id; `429` whenever Steam rate-limits the request; `500` on other failures with nothing cached |
 | `POST` | `/api/workshop/download` | `{ "pubfileid": "…" }` | `{ "ok": true, "pubfileid": "…" }` or `{ "ok": false, "error": … }` |
 | `GET` | `/api/workshop/download/all` | — | Map of pubfile id → `TaskStatus` |
@@ -168,6 +171,11 @@ The mock routes exist for local end-to-end testing and are guarded like every ot
 | `token` | integer | `0` | Opaque pagination token echoed back |
 | `num_per_page` / `numperpage` | integer | `50` (`30` for authors) | Page size |
 
+Author pages (`itemid`) honour tag filters but Steam ignores their search text and sort parameters.
+The overlay compensates for the Workshop author view by aggregating the author's pages through the
+`browse` bridge and applying search/sort locally; the daemon itself forwards the parameters as
+received. The overlay does not send creation-date bounds.
+
 Downloads run as child processes: the route returns once the task is registered, and progress is
 polled from `/api/workshop/download/all`. Extraction resolves the package from the wallpaper directory
 or the supplied `file` and writes into the wallpaper directory or `<output_dir>\<pubfileid>`;
@@ -175,9 +183,97 @@ or the supplied `file` and writes into the wallpaper directory or `<output_dir>\
 both; a path is accepted only as a direct child of a known wallpaper root and must look like a
 wallpaper (a `project.json` or preview file is present, or a pubfile id was supplied).
 
+### Collections browse
+
+`GET /api/workshop/collections` browses Steam's collections section (`section=collections`) and
+returns the same `WorkshopPage` envelope as `/api/workshop/browse`, with collection cards in
+`wallpapers`. `childpublishedfileid` narrows the list to collections that contain one item — this is
+the "collections containing this item" lookup for the details panel, since current Steam no longer
+renders parent-collection lists on item pages.
+
+`CollectionsQuery` fields (all optional except the defaults):
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `page` | integer | `1` | One-based page number; values below 1 are sent as `1` |
+| `sort` | string | `trend_week` | Wallpaper Engine sort value; mapped to Steam as below |
+| `text` | string | empty | Search text; surrounding quotes mean exact search (`search_text_mode=1`), as on browse |
+| `childpublishedfileid` | string | — | Decimal published-file id, up to 20 digits; only a digits-only value is appended, anything else is ignored |
+| `token` | integer | `0` | Opaque pagination token echoed back |
+| `num_per_page` | integer | `50` | Page size, clamped to `1..=50` |
+
+| Wallpaper Engine `sort` | Steam `browsesort` | Extra parameter |
+|---|---|---|
+| `trend_today`, `trend_day`, `1` | `trend` | `days=1` |
+| `trend_week`, `trend_7`, `7`, `trend`, empty | `trend` | `days=7` |
+| `trend_month`, `trend_30`, `30` | `trend` | `days=30` |
+| `trend_3months`, `trend_90`, `90` | `trend` | `days=90` |
+| `trend_6months`, `trend_180`, `180` | `trend` | `days=180` |
+| `trend_year`, `trend_365`, `365` | `trend` | `days=365` |
+| `trend_all`, `trend_-1`, `-1` | `trend` | `days=-1` |
+| `top_rated`, `toprated`, `most_up_votes`, `published_votes` | `toprated` | — |
+| `most_recent`, `mostrecent`, `published_desc` | `mostrecent` | — |
+| `last_updated`, `lastupdated` | `lastupdated` | — |
+| `subscriptions`, `totaluniquesubscribers` | `totaluniquesubscribers` | — |
+| any other non-empty value | passed through as `browsesort` | — |
+
+`appid=431960`, `section=collections` and `actualsort=<browsesort>` are always sent; `days` is only
+sent for `trend`. Unlike the regular browser, an empty `sort` with search text stays on
+`trend`/`days=7`. The overlay's collections list offers every sort except `subscriptions` (today,
+week, month, 3 months, 6 months, year, top rated, most recent, recently updated); `subscriptions`
+remains available in the API but is not offered because of the Steam behaviour below.
+
+Two Steam behaviours explain the page contents:
+
+- Steam normalizes `browsesort=totaluniquesubscribers` to `accepted` for collections and answers it
+  with no results. The sort is therefore a normal empty page (`200`, `wallpapers: []`,
+  `pagecount: 1`, `total_items: 0`, `isbackup: false`), not an error.
+- Steam only honours `num_per_page` values of 10, 30 and 50 for collections and normalizes other
+  sizes (for example `6` becomes `30`). The daemon forwards the clamped value and returns the page
+  Steam actually produced: `wallpapers` holds the returned cards (at most Steam's page size),
+  while `pagecount` and `total_items` come from Steam's SSR payload. A page past the end is a
+  normal `200` with `wallpapers: []` and the real `pagecount`/`total_items`.
+
+Each card is a `WorkshopItem` with `is_collection: true`, `item_count` from Steam's `num_children`,
+`status: "collection"`, `file: "collection/<id>"`, `type`/`typelabel` `"Collection"`, `approved`
+from `workshop_accepted`, tags, author fields from Steam's creator map, Unix-second
+`posted_date`/`updated_date`, and zero rating/votes (`hasrating: false`). `author_url` is always an
+absolute community URL: Steam's creator data carries an empty `profile_url` for numeric profiles
+(`https://steamcommunity.com/profiles/<steamid>`) and a vanity slug for custom ones
+(`https://steamcommunity.com/id/<slug>`). `description` is the listing `short_description`,
+truncated at 256 characters and marked with `…` like every other listing item. When Steam's SSR
+`preview_url` is empty (collections without a custom image), `preview` and `previewsmall` both
+fall back to the image rendered in the HTML card — Steam's default collection asset.
+
+Successful collection pages are cached for 300 seconds in the shared page cache under a
+`collections:`-prefixed key built from the normalized page, page size, sort, text and child filter;
+the token is rewritten into cached pages so pagination stays consistent.
+
+### Collection contents
+
+`GET /api/workshop/collection?id=<collection_id>` parses
+`https://steamcommunity.com/sharedfiles/filedetails/?id=<id>` into `CollectionContents`. The id is
+trimmed and must be decimal and at most 20 digits: a missing or empty id answers
+`400 { "error": "Missing collection id" }`, non-digits answer
+`400 { "error": "Invalid collection id" }`. The page is requested with the session cookies and
+retried with the anonymous age-gate cookies when the authenticated request fails or yields nothing
+usable. An upstream failure answers `500 { "error": … }`; a rate-limited upstream request stays
+`429 { "error": …, "rate_limited": true, "retry_after_secs": N }`, where `N` is Steam's numeric
+`Retry-After` header clamped to `1..=600` or `30` when Steam sends none. A page without the usual card markup still returns `200` with whatever header
+fields could be parsed and an empty `items` list — only a failed Steam request is an error.
+
+The parsed collection is cached for 300 seconds by id in a separate bounded map (60 entries; the
+oldest entry is evicted when full) and its items refresh the in-memory workshop listing cache.
+`items` keeps page order, drops duplicate ids and never includes the collection itself.
+Steam's shared-file page has no server-side search, sort or tag filter for collection contents, so
+the overlay applies its collection search, sort (collection order/title/rating) and type/rating/
+installed filters to this full list on the client and paginates the filtered result at 100 per page.
+
 ### Failure shape of a browse request
 
-A Steam failure produces HTTP `500` with a page-shaped body so the overlay can render a fallback:
+A Steam failure on `/api/workshop/browse` or `/api/workshop/collections` produces HTTP `500` with a
+page-shaped body so the overlay can render a fallback (the collections route adds
+`"total_items": 0`):
 
 ```json
 {
@@ -189,6 +285,16 @@ A Steam failure produces HTTP `500` with a page-shaped body so the overlay can r
   "error": "Steam returned HTTP 429 for https://steamcommunity.com/workshop/browse/?…"
 }
 ```
+
+`/api/workshop/collection` failures use the plain `{ "error": "…" }` form described above instead
+of a page-shaped body.
+
+When Steam rate-limits `/api/workshop/collections` (HTTP 429, also after the anonymous retry), the
+route answers HTTP `429` instead of `500` with the same page-shaped body plus
+`"rate_limited": true` and `"retry_after_secs": N` (Steam's numeric `Retry-After` clamped to
+`1..=600`, otherwise `30`). The overlay uses these fields to show a rate-limit-specific message with
+the wait hint and to keep the failed "In collections" block visible with a retry action instead of
+hiding it.
 
 ## Models
 
@@ -294,20 +400,22 @@ A Steam failure produces HTTP `500` with a page-shaped body so the overlay can r
 | `workshopid` | string | Steam published-file id |
 | `title`, `titleoverride` | string | `titleoverride` wins in the UI when set |
 | `preview`, `previewsmall` | string | Preview image URLs |
-| `tags` | string | Comma-separated Steam tag names |
-| `type`, `typelabel` | string | `Scene`, `Video`, `Web`, `Application` |
-| `status` | string | `downloadable` for workshop items |
-| `file` | string | `workshop/<id>` |
+| `tags` | string | Comma-separated Steam tag names; empty on collection-contents items |
+| `type`, `typelabel` | string | `Scene`, `Video`, `Web`, `Application`; collection cards use `Collection` |
+| `status` | string | `downloadable` for workshop items; `collection` for cards from `/api/workshop/collections` |
+| `file` | string | `workshop/<id>` for workshop items; `collection/<id>` for collection cards |
 | `author`, `authorsteamid`, `author_url`, `author_avatar` | string | Author fields, possibly empty |
-| `description` | string | Steam's `short_description` from the listing, truncated to 256 characters and marked with an ellipsis; the details fallback fills it in full |
+| `description` | string | Steam's `short_description` from the listing, truncated to 256 characters and marked with an ellipsis; collection-contents items keep the card's short description; the details fallback fills it in full |
 | `file_size`, `filesizelabel` | string | Human-readable size formatted from the listing byte count (`2.194 MB`) |
-| `rating`, `ratingrounded`, `hasrating` | number/bool | Rating is 0–100; stars are 1–5 |
-| `votesup` | integer | Upvotes |
-| `approved`, `portrait` | bool | Derived from the listing tags |
+| `rating`, `ratingrounded`, `hasrating` | number/bool | Rating is 0–100; stars are 1–5; collection cards report zeros/`false`, collection-contents items derive them from the card's star sprite |
+| `votesup` | integer | Upvotes; 0 on collection cards and collection-contents items |
+| `approved`, `portrait` | bool | Wallpaper listings derive both from the listing tags; collection cards take `approved` from Steam's `workshop_accepted` and report `portrait: false` |
 | `posted_date`, `updated_date` | string | Unix seconds from the listing (`time_created` / `time_updated`); the details fallback fills Steam-formatted date strings |
 | `rating_star_file` | string | Steam sprite file, filled only by the details fallback |
-| `num_ratings` | string | Rating count text; mirrors `votesup` for listing items |
+| `num_ratings` | string | Rating count text; mirrors `votesup` for listing items; empty on collection cards and collection-contents items |
 | `installed_ts` | integer | Local install timestamp (metadata only) |
+| `is_collection` | bool | `true` on cards from `/api/workshop/collections`, `false` everywhere else |
+| `item_count` | integer | Wallpaper count for collection cards (`num_children`); `0` everywhere else |
 
 Browse results are built from Steam's listing. `/api/workshop/item` is also used once when an
 author-profile item is selected, for installed wallpapers without a `metadata.json` record, and for
@@ -315,6 +423,13 @@ tiles whose author did not come through. A rate-limited request stays `429` even
 snapshot exists, so the overlay can show a notice under the details title and suppress further details
 requests for 60 seconds; non-rate-limit failures fall back to the persisted metadata record and then
 to the listing snapshot.
+
+Collection cards from `/api/workshop/collections` carry `is_collection: true`, so the overlay can
+distinguish them from downloadable wallpapers without guessing from `file` or `type`; their
+`preview`/`previewsmall` are either Steam's SSR preview URL or the HTML-card fallback image, and
+their `author_url` is always absolute. Items inside `CollectionContents` are ordinary downloadable
+`WorkshopItem`s (`is_collection: false`, `status: "downloadable"`) with the extra fields listed
+under [CollectionContents](#collectioncontents).
 
 ### WorkshopPage
 
@@ -328,6 +443,54 @@ to the listing snapshot.
   "total_items": 587
 }
 ```
+
+`/api/workshop/collections` returns the same envelope with collection cards in `wallpapers`.
+`pagecount` and `total_items` are Steam's `total_pages` / `total_count`; an empty result page is
+still a `200` with `wallpapers: []` and `pagecount: 1` when Steam reports zero pages.
+
+### CollectionContents
+
+Response of `GET /api/workshop/collection?id=<collection_id>`:
+
+```json
+{
+  "collection_id": "1884258271",
+  "title": "Winter Wallpapers",
+  "description": "",
+  "preview": "https://images.steamusercontent.com/ugc/1813269674148277706/298D57A4E4ED34460E5127C6FECCD5C279C19A89/?imw=5000&imh=5000&ima=fit&impolicy=Letterbox&imcolor=%23000000&letterbox=false",
+  "author": "Tim",
+  "author_url": "https://steamcommunity.com/id/TheRealTimShady",
+  "author_avatar": "",
+  "item_count": 88,
+  "items": [ { "workshopid": "1275921440", "title": "4K & 2K Aurora Lake", "…": "…" } ],
+  "related_collections": []
+}
+```
+
+| Field | Type | Notes |
+|---|---|---|
+| `collection_id` | string | Echo of the validated request id |
+| `title` | string | Collection header title (`.workshopItemTitle`); falls back to `og:title` / `<title>` with the `Steam Workshop::` prefix removed |
+| `description` | string | Full description text from `.workshopItemDescription`; `<br>` and block elements are kept as line breaks, so multi-paragraph descriptions stay readable. Empty when the collection has none. Falls back to `og:description` with the generic `Steam Workshop: Wallpaper Engine.` prefix removed |
+| `preview` | string | Collection hero image from `og:image` (current Steam renders no `#previewImageMain` or collection background image); for a collection without a custom preview this is Steam's default workshop image |
+| `author`, `author_url` | string | Creator from the `.creatorsBlock` sidebar ("created by", or "Collection assembled by" when the items come from several authors); only when no creator block exists does the first `.collectionItemAuthor a` contributor stand in |
+| `author_avatar` | string | Always empty on collections |
+| `item_count` | integer | Digits from `.childCount` (or the "A collection of N items" sidebar); falls back to `items.length` |
+| `items` | array | `WorkshopItem`s in page order, duplicate ids removed and the collection itself excluded |
+| `related_collections` | array | Reserved for related collections; currently always `[]` |
+
+Item specifics:
+
+- `preview` is the full-size asset: the card's `.workshopItemPreviewImage` src without its `?…`
+  query string. `previewsmall` keeps the original 200px letterboxed card URL.
+- `author` and `author_url` come from `.workshopItemAuthorName a`; `authorsteamid` is filled from a
+  `/profiles/<digits>` profile link and is empty for vanity `/id/…` links. `author_avatar` is empty.
+- `rating`, `ratingrounded` and `hasrating` derive from the card's `img.fileRating` sprite:
+  `5-star` → 100 / 5 / `true`, `4-star` → 80 / 4, `3-star` → 60 / 3, `2-star` → 40 / 2,
+  `1-star` → 20 / 1; `not-yet.png` or a missing sprite means 0 / 0 / `false`. `rating_star_file`,
+  `votesup` (0), `num_ratings` (empty) and both dates (empty) are not filled from the collection page.
+- `tags` is empty, `file` is `workshop/<id>`, `status` is `downloadable`, `type`/`typelabel` are
+  `Scene`, and `is_collection` is `false` with `item_count` 0.
 
 ### TaskStatus (download)
 
@@ -372,6 +535,8 @@ The overlay wraps these routes. See `frontend/wengine-plus.js` for the exact sig
 | `getAllMetadata`, `saveMetadata`, `saveAllMetadata`, `deleteMetadata` | `/api/metadata/*` |
 | `checkUpdate`, `getUpdateStatus`, `startUpdateDownload`, `applyUpdate` | `/api/update/*` |
 | `browse` | `GET /api/workshop/browse` |
+| `getCollections` | `GET /api/workshop/collections` |
+| `getCollection` | `GET /api/workshop/collection` |
 | `getItemDetails` | `GET /api/workshop/item` |
 | `downloadItem`, `cancelDownload`, `getDownloadsAll` | `/api/workshop/download*` |
 | `checkExtractable`, `extractItem`, `getExtractStatus`, `pickFolder` | `/api/workshop/extract*`, `/api/dialog/folder` |
