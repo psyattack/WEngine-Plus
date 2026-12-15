@@ -89,7 +89,7 @@ static WE_VERSION_RE: once_cell::sync::Lazy<regex::Regex> = once_cell::sync::Laz
 });
 
 /// Wallpaper Engine version this patch was built and tested against.
-pub const BUILT_FOR_WE_VERSION: &str = "2.8.42";
+pub const BUILT_FOR_WE_VERSION: &str = "2.9.23";
 
 /// Reads `<WE>\version.json`.
 pub fn detect_we_version(we_dir: &Path) -> Option<String> {
@@ -1055,10 +1055,10 @@ mod tests {
         assert_eq!(detect_we_version(&dir), None);
         fs::write(
             dir.join("version.json"),
-            "{\n\t\"version\" : \"2.8.42\"\n}\n",
+            "{\n\t\"version\" : \"2.9.23\"\n}\n",
         )
         .unwrap();
-        assert_eq!(detect_we_version(&dir).as_deref(), Some("2.8.42"));
+        assert_eq!(detect_we_version(&dir).as_deref(), Some("2.9.23"));
 
         fs::remove_dir_all(&dir).ok();
     }

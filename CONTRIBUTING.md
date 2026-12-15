@@ -70,7 +70,7 @@ instance exits quietly; a foreign process on port 43196 makes the daemon exit wi
 | QR, cookie and credentials login, session storage | `src/auth/auth.rs` |
 | Download accounts, built-in account bundle, QR download login | `src/auth/accounts.rs` |
 | Windows resources: icon, version info, manifest | `build.rs` |
-| Icon source and raster exports | `assets/app.svg`, `assets/app.png`, `assets/app.ico` |
+| Icon source and raster exports | `assets/logo.svg`, `assets/logo.png`, `assets/logo.ico` |
 | Service facade | `src/services.rs` |
 | Download tasks (DepotDownloaderMod) | `src/services/download.rs` |
 | Package extraction (RePKG) | `src/services/extract.rs` |
@@ -85,7 +85,7 @@ instance exits quietly; a foreign process on port 43196 makes the daemon exit wi
 | Workshop data models | `src/steam/types.rs` |
 | Workshop URL and filter construction | `src/steam/url_builder.rs` |
 | Runtime overlay: bridge, i18n, queue-patch, templates | `frontend/wengine-plus.js` |
-| Documentation | `docs/`, READMEs, `CONTRIBUTING.md`, `SECURITY.md`, `NOTICES.md` |
+| Documentation | `docs/`, READMEs, `CONTRIBUTING.md`, `SECURITY.md`, `THIRD_PARTY_NOTICES.md` |
 | CI and release automation | `.github/workflows/` |
 
 Adding a route touches `src/main.rs` (route and handler) and the overlay bridge
@@ -111,8 +111,8 @@ Adding a route touches `src/main.rs` (route and handler) and the overlay bridge
 version is derived from `Cargo.toml` and never written there (see
 [docs/RELEASING.md](docs/RELEASING.md#version-source)).
 
-The icon is authored as `assets/app.svg` (flat, two-colour, no gradients). `assets/app.png` is the
-1024 px export and `assets/app.ico` the 16–256 px export consumed by `build.rs`; regenerate both
+The icon is authored as `assets/logo.svg` (flat, two-colour, no gradients). `assets/logo.png` is the
+1024 px export and `assets/logo.ico` the 16–256 px export consumed by `build.rs`; regenerate both
 together when the mark changes and rebuild to confirm the executable picks them up:
 
 ```powershell

@@ -87,9 +87,9 @@ too. The job runs on `windows-latest`:
 2. The executable's `FileVersion` and `ProductVersion` resources are asserted to equal `<version>.0`
    before anything is packaged.
 3. `WEngine-Plus-v<version>-Windows-x64.zip` contains `wengine-helper.exe`, `README.md`, `LICENSE` and
-   `NOTICES.md`. **This single `.zip` asset is what the in-app updater downloads**: it extracts the
-   executable and requires exactly one zip asset, so do not publish loose executables or a second
-   `.zip`.
+   `THIRD_PARTY_NOTICES.md`. **This single `.zip` asset is what the in-app updater downloads**: it
+   extracts the executable and requires exactly one zip asset, so do not publish loose executables or
+   a second `.zip`.
 4. `SHA256SUMS.txt`: lowercase SHA-256 hashes, one per artifact, sorted by file name.
 5. Release notes extracted from the first `CHANGELOG.md` section, with a generic fallback.
 6. A GitHub Release named `WEngine-Plus vX.Y.Z` with every file from `dist_artifacts/`.

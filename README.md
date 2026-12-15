@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/app.svg" alt="WEngine-Plus icon" width="120" height="120">
+  <img src="assets/logo.svg" alt="WEngine-Plus icon" width="120" height="120">
 </p>
 
 <h1 align="center">WEngine-Plus</h1>
@@ -12,6 +12,7 @@
   <a href="https://github.com/psyattack/WEngine-Plus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/psyattack/WEngine-Plus/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://github.com/psyattack/WEngine-Plus/releases/latest"><img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6"></a>
+  <a href="#requirements"><img alt="Supported Wallpaper Engine version" src="https://img.shields.io/badge/Wallpaper%20Engine-2.9.23-0078D6"></a>
 </p>
 
 <p align="center">
@@ -88,7 +89,7 @@ flowchart LR
 ## Requirements
 
 - **Windows 10 / 11 (x64)**
-- **Wallpaper Engine 2.8.42** installed through Steam — the only version WEngine-Plus is developed and
+- **Wallpaper Engine 2.9.23** installed through Steam — the only version WEngine-Plus is developed and
   tested against. Other versions will most likely work too, but they are not guaranteed.
 - **.NET Runtime 8 or newer** — optional; the helper downloads a portable .NET runtime when no
   compatible system runtime is found.
@@ -139,7 +140,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the module map, conventions and revie
 
 > [!WARNING]
 > The patch is tied to a Wallpaper Engine UI build. The installer warns when the detected
-> `version.json` differs from `2.8.42`. If the overlay stops appearing after a Wallpaper Engine
+> `version.json` differs from `2.9.23`. If the overlay stops appearing after a Wallpaper Engine
 > update, run the latest WEngine-Plus installer again.
 
 ## Updating and uninstalling
@@ -186,7 +187,7 @@ The API listens on `127.0.0.1:43196` only and requires the per-install token on 
 ## License
 
 This project is licensed under the [MIT License](LICENSE). Third-party components:
-[NOTICES.md](NOTICES.md).
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Credits
 

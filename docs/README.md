@@ -26,7 +26,7 @@ copying its content; this index is the only place where the document set is enum
 |---|---|
 | [RELEASING.md](RELEASING.md) | Version source, changelog entry shape, tag flow and what CI publishes. |
 | [../CHANGELOG.md](../CHANGELOG.md) | Release history, one section per version. |
-| [../NOTICES.md](../NOTICES.md) | Direct dependencies and their license texts. |
+| [../THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) | Direct dependencies and their license texts. |
 
 ## Documentation rules
 

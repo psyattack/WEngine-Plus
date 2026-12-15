@@ -61,7 +61,7 @@ The executable is a Windows GUI-subsystem binary, so all diagnostics go to `weng
 `find_wallpaper_engine_dir` uses the same process/registry/path order to find the installation root,
 which is needed for `projects\` and `workshop\` content.
 
-The detected `version.json` is compared with `BUILT_FOR_WE_VERSION` (`2.8.42`). A different version
+The detected `version.json` is compared with `BUILT_FOR_WE_VERSION` (`2.9.23`). A different version
 only prints a warning in interactive setup: the patched registrations are copies of a specific UI
 build.
 
@@ -377,12 +377,12 @@ Requirements that must not break:
    `WengineHelper` bridge and a delayed `ensureRunning()` call.
 2. **Stage 1** — two new controllers, `SteamLoginModalCtrl` and `AddAccountModalCtrl`, registered
    directly with `angular.module("wallpaperbrowserApp").controller(...)`.
-3. **Stage 2 IIFE** — WEP versions of `titlebar`, `localeLoader`, `wallpaperThumbnail`, `modals` and
-   `BrowseWallpapersCtrl`. They are not registered again; the IIFE rewrites the already queued
-   registrations.
+3. **Stage 2 IIFE** — WEP versions of `titlebar`, `localeLoader` (a `$provide.provider`, not a
+   factory), `wallpaperThumbnail`, `modals` and `BrowseWallpapersCtrl`. They are not registered
+   again; the IIFE rewrites the already queued registrations.
 4. **Stage 3 IIFE** — the same mechanism for `utils`, `host`, `radialProgress` and
    `EditorEffectListModalCtrl`, plus the `window.effectListModalGalleryMode` global the controller reads.
-5. **Run block** — one `run(["$templateCache", ...])` that puts ten templates. Run blocks execute in
+5. **Run block** — one `run(["$templateCache", ...])` that puts eight templates. Run blocks execute in
    registration order, and the overlay's block is registered last, so its `put` wins.
 
 ### Queue-patch contract
@@ -408,22 +408,23 @@ Patched registrations and why they exist:
 
 | Registration | WEP delta |
 |---|---|
-| `titlebar` | strips " - Steam Edition" from the caption, exposes `appUpdate`/`initUpdateCheck`/`startAppUpdate`/`openWepSettings` to the version widget; the settings gear sits immediately before the WEngine+ label |
-| `localeLoader` | merges `WEP_LOCALES` between the engine dictionary and the English fallback |
-| `wallpaperThumbnail` | installed badge and tooltip driven by `WengineHelper.isWallpaperInstalled`; radial download overlay lifecycle (immediate teardown for cancelled/failed tasks, 100 % finish animation) and the collection count badge |
+| `titlebar` | exposes `appUpdate`/`initUpdateCheck`/`startAppUpdate`/`openWepSettings` to the version widget; the gear and WEngine+ label render as a native pill inside `titlebarDragRegion`, in place of the upstream Steam status badge, while the upstream separator stays. Upstream version/branch splitting and Steam status handlers are kept; captions are not rewritten |
+| `localeLoader` | registered through `$provide.provider`; its `$get` loader merges `WEP_LOCALES` between the engine dictionary and the English fallback (no caption rewriting) |
+| `wallpaperThumbnail` | ported 2.9 renderer: card status comes from `browseWallpapersCtrl.getDownloadCardStatus` when the helper owns the download; installed badge and tooltip driven by `WengineHelper.isWallpaperInstalled`; WEP radial lifecycle (immediate teardown for cancelled/failed tasks, 100 % finish animation) and the collection count badge |
 | `modals` | adds the `steamLogin` and `addDownloadAccount` modal cases |
-| `BrowseWallpapersCtrl` | daemon browsing, filters, pagination, downloads, extraction, deletion, metadata, accounts, update widget, the Collections source with its own pagers/filters, and the WEngine-Plus settings page opened from the titlebar gear |
-| `utils` | tag translation, language helpers, quieter error toasts; Discover stays disabled (no Recommendations tab) |
+| `BrowseWallpapersCtrl` | WEP-owned fork (not a verbatim upstream copy): daemon browsing, filters, pagination, downloads, extraction, deletion, metadata, accounts, update widget, the Collections source with its own pagers/filters, and the WEngine-Plus settings page opened from the titlebar gear |
+| `utils` | quieter error toasts; Discover stays disabled (no Recommendations tab). Upstream 2.9 supplies tag translation and language helpers |
 | `host` | suppresses the `queryWorkshopCallback` error toast |
-| `radialProgress` | ignores missing or non-finite percentages instead of rendering `NaN%` while the overlay is being cleared |
+| `radialProgress` | ported 2.9 registration with the WEP guard that ignores missing or non-finite percentages instead of rendering `NaN%` while the overlay is being cleared |
 | `EditorEffectListModalCtrl` | opens author profile links through the platform browser |
 
-The bodies inside the IIFEs are copies of the upstream registrations and must stay verbatim so the
+Except for the WEP-owned `BrowseWallpapersCtrl` fork, the bodies inside the IIFEs are copies of the
+upstream `2.9.23` registrations and must stay verbatim outside the documented WEP deltas so the
 patched result remains auditable against the build it was derived from.
 
 ### Templates
 
-The run block replaces ten templates:
+The run block replaces eight templates:
 
 | Template | Surface |
 |---|---|
@@ -431,15 +432,17 @@ The run block replaces ten templates:
 | `views/modals/steamloginmodal.html` | Steam Workshop login dialog (QR, password, cookie, system) |
 | `views/modals/addaccountmodal.html` | add a download account (QR or credentials) |
 | `views/views/browsewallpapers.html` | browse view: sources (Installed, Workshop, Collections), filters, native author-style collection alert, collection item search/sort/filters, accounts card, download/extract/delete, plugin progress, service banner, collections list in wallpaper details |
-| `views/modals/queryworkshopmodal.html` | editor asset picker with tag chips |
 | `views/templates/workshopauthordynamic.html` | author block while the author resolves |
 | `views/templates/workshopauthorstatic.html` | author block, static variant |
 | `views/templates/workshopratingscore.html` | rating percentage row |
 | `views/templates/workshopratingstars.html` | rating stars row |
-| `views/views/welcome.html` | first-run wizard including the language picker |
 
 Two of them (`steamloginmodal`, `addaccountmodal`) do not exist in the pristine UI; the others are
-overridden by the later `put`.
+overridden by the later `put`. The titlebar template is the upstream `2.9.23` template with the WEP
+version widget in place of the Steam status badge; the other overrides are WEP-maintained templates
+that run on the ported 2.9 services and registrations. The editor asset picker
+(`queryworkshopmodal.html`) and the first-run wizard (`welcome.html`) are no longer overridden, so the
+pristine 2.9 templates are used.
 
 ### Bridge
 

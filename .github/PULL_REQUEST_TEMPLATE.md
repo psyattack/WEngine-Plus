@@ -32,7 +32,7 @@ node --check frontend/wengine-plus.js
       and documented in `docs/API.md`.
 - [ ] The owning document is updated (new or renamed documents are registered in `docs/README.md`)
       and `README.md`, `README.ru.md` and `README.zh.md` still match.
-- [ ] `NOTICES.md` is updated if dependencies changed.
+- [ ] `THIRD_PARTY_NOTICES.md` is updated if dependencies changed.
 - [ ] Logs and errors contain identifiers and outcomes only, no tokens, cookies or passwords.
 
 ## Screenshots

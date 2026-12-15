@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/app.svg" alt="Иконка WEngine-Plus" width="120" height="120">
+  <img src="assets/logo.svg" alt="Иконка WEngine-Plus" width="120" height="120">
 </p>
 
 <h1 align="center">WEngine-Plus</h1>
@@ -12,6 +12,7 @@
   <a href="https://github.com/psyattack/WEngine-Plus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/psyattack/WEngine-Plus/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Лицензия: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://github.com/psyattack/WEngine-Plus/releases/latest"><img alt="Платформа" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6"></a>
+  <a href="#требования"><img alt="Поддерживаемая версия Wallpaper Engine" src="https://img.shields.io/badge/Wallpaper%20Engine-2.9.23-0078D6"></a>
 </p>
 
 <p align="center">
@@ -89,7 +90,7 @@ flowchart LR
 ## Требования
 
 - **Windows 10 / 11 (x64)**
-- **Wallpaper Engine 2.8.42**, установленный через Steam — единственная версия, на которой
+- **Wallpaper Engine 2.9.23**, установленный через Steam — единственная версия, на которой
   WEngine-Plus разрабатывается и проверяется. На других версиях всё, скорее всего, тоже будет
   работать, но это не гарантируется.
 - **.NET Runtime 8 или новее** — необязательно: помощник скачает переносимую среду .NET, если
@@ -141,7 +142,7 @@ cargo run                                    # интерактивный уст
 
 > [!WARNING]
 > Патч привязан к сборке интерфейса Wallpaper Engine. Установщик предупреждает, если обнаруженная
-> версия в `version.json` отличается от `2.8.42`. Если после обновления Wallpaper Engine оверлей
+> версия в `version.json` отличается от `2.9.23`. Если после обновления Wallpaper Engine оверлей
 > перестал появляться, запустите установщик последней версии WEngine-Plus.
 
 ## Обновление и удаление
@@ -190,7 +191,7 @@ cargo run                                    # интерактивный уст
 ## Лицензия
 
 Проект распространяется по [лицензии MIT](LICENSE). Сторонние компоненты —
-в [NOTICES.md](NOTICES.md).
+в [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Благодарности
 

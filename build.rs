@@ -2,18 +2,18 @@
 //!
 //! The version is derived from `Cargo.toml` by `winres` (numeric `FILEVERSION`/`PRODUCTVERSION`
 //! and the strings Explorer shows), so this file must not carry a second version. The icon source
-//! is `assets/app.svg`; `assets/app.png` and `assets/app.ico` are exports and only the `.ico` is
+//! is `assets/logo.svg`; `assets/logo.png` and `assets/logo.ico` are exports and only the `.ico` is
 //! consumed here.
 
 fn main() {
     // Track the inputs used here so a version bump or a replaced icon rebuilds the resources.
     println!("cargo:rerun-if-changed=Cargo.toml");
-    println!("cargo:rerun-if-changed=assets/app.ico");
+    println!("cargo:rerun-if-changed=assets/logo.ico");
 
     #[cfg(windows)]
     {
         let mut res = winres::WindowsResource::new();
-        res.set_icon("assets/app.ico");
+        res.set_icon("assets/logo.ico");
         res.set("ProductName", "WEngine-Plus");
         res.set("FileDescription", "WEngine-Plus helper daemon and frontend patch");
         res.set("CompanyName", "psyattack");

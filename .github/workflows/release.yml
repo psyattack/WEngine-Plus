@@ -90,7 +90,7 @@ jobs:
               throw 'Executable does not start with the MZ signature'
           }
 
-          Compress-Archive -Path $exe, 'README.md', 'LICENSE', 'NOTICES.md' `
+          Compress-Archive -Path $exe, 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md' `
               -DestinationPath (Join-Path $distDir "WEngine-Plus-v$ver-Windows-x64.zip") -Force
 
       - name: Generate SHA-256 checksums

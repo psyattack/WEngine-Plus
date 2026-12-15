@@ -43,7 +43,7 @@
     };
   })(),
   // WEngine-Plus UI translations. These are merged on top of the Wallpaper
-  // Engine locale dictionaries by the localeLoader factory above, so the
+  // Engine locale dictionaries by the localeLoader provider below, so the
   // ui_wep_* namespace never replaces a built-in Wallpaper Engine key. The
   // en-us dictionary doubles as fallback for languages without a WEP entry.
   (window.WEP_LOCALES = {
@@ -1934,55 +1934,39 @@
     var titlebar = [
     "$rootScope",
     "$route",
+    "$timeout",
+    "$translate",
     "skin",
-    function (e, t, n) {
+    "utils",
+    function (m, f, h, v, _, b) {
       return {
         templateUrl: "views/templates/titlebar.html",
         restrict: "E",
-        link: function (a) {
-          function i(e) {
-            angular.isObject(e) &&
-              angular.isObject(e.options) &&
-              ((a.caption = e.options.caption),
-              (a.isDialog = e.options.isDialog),
-              (a.hideTitle = e.options.hideTitle),
-              (a.showMiniMode = e.options.showMiniMode));
-          }
-          function stripSteamEdition() {
-            try {
-              var el = document.querySelector(".titlebar .title");
-              if (el) {
-                var spans = el.querySelectorAll("span");
-                for (var s = 0; s < spans.length; s++) {
-                  if (spans[s].textContent && spans[s].textContent.indexOf("Steam Edition") !== -1) {
-                    spans[s].textContent = spans[s].textContent.replace(/\s*-\s*Steam\s+Edition/gi, "");
-                  }
-                }
-                for (var n = 0; n < el.childNodes.length; n++) {
-                  var c = el.childNodes[n];
-                  if (c.nodeType === 3 && c.nodeValue && c.nodeValue.indexOf("Steam Edition") !== -1) {
-                    c.nodeValue = c.nodeValue.replace(/\s*-\s*Steam\s+Edition/gi, "");
-                  }
-                }
-              }
-            } catch (err) {}
-          }
-          ((a.isMaximized = n.isMaximized()),
-            (a.appUpdate = e.appUpdate || {
-              current_version: "0.9.0",
-              latest_version: null,
-              has_update: !1,
-              status: "idle",
-              progress: 0,
-              error: null,
-              checking: !1,
-              upToDateNotice: !1,
+        link: function (r, s) {
+          ((r.isMaximized = _.isMaximized()),
+            (r.isDialog = !1),
+            (r.maximizeEnabled = !0),
+            (r.caption = "404"),
+            (r.captionValues = {}),
+            (r.steamWorkshopStatus = { complete: !1, error: !1 }),
+            (r.steamStatusText = ""));
+          // WEP delta: expose update state and titlebar actions to the version
+          // widget that now sits in the titlebar drag region.
+          ((r.appUpdate = m.appUpdate || {
+            current_version: "0.9.0",
+            latest_version: null,
+            has_update: !1,
+            status: "idle",
+            progress: 0,
+            error: null,
+            checking: !1,
+            upToDateNotice: !1,
+          }),
+            m.$watch("appUpdate", function (val) {
+              val && (r.appUpdate = val);
             }),
-            e.$watch("appUpdate", function (val) {
-              val && (a.appUpdate = val);
-            }),
-            (a.initUpdateCheck = function (manual, ev) {
-              if (e.initUpdateCheck) return e.initUpdateCheck(manual, ev);
+            (r.initUpdateCheck = function (manual, ev) {
+              if (m.initUpdateCheck) return m.initUpdateCheck(manual, ev);
               if (window.WengineHelper && window.WengineHelper.checkUpdate) {
                 var isMock = !!(ev && (ev.shiftKey || ev.altKey));
                 return window.WengineHelper.checkUpdate({ force: !!manual, mock: isMock });
@@ -1991,7 +1975,7 @@
             // The WEngine-Plus tab moved from the source row into this gear.
             // Open it from any route: jump to the browse view first and wait
             // for the real controller when the route is still loading.
-            (a.openWepSettings = function (ev) {
+            (r.openWepSettings = function (ev) {
               if (ev) {
                 if (ev.preventDefault) ev.preventDefault();
                 if (ev.stopPropagation) ev.stopPropagation();
@@ -2017,183 +2001,512 @@
                 }
               }, 100);
             }),
-            (a.startAppUpdate = function () {
-              if (e.startAppUpdate) return e.startAppUpdate();
+            (r.startAppUpdate = function () {
+              if (m.startAppUpdate) return m.startAppUpdate();
               if (window.WengineHelper && window.WengineHelper.startUpdateDownload) {
                 return window.WengineHelper.startUpdateDownload();
               }
+            }));
+          var t,
+            l,
+            i,
+            o = {};
+          function n(e) {
+            angular.isObject(e) &&
+              angular.isObject(e.options) &&
+              ((r.caption = e.options.caption),
+              (r.isDialog = e.options.isDialog),
+              (r.hideTitle = e.options.hideTitle),
+              (r.showMiniMode = e.options.showMiniMode),
+              (r.showSteamStatus = e.options.expectProviderConnection));
+          }
+          function a() {
+            (h.cancel(t), (t = void 0));
+          }
+          function c(e) {
+            var t = s[0].querySelector(".titlebarSteamStatus");
+            t && (t.style.width = angular.isNumber(e) ? e + "px" : "");
+          }
+          function d() {
+            l && (window.cancelAnimationFrame(l), (l = void 0));
+          }
+          function p(i) {
+            var n,
+              a,
+              r,
+              o = s[0].querySelector(".titlebarSteamStatus");
+            o &&
+              angular.isNumber(i) &&
+              (d(),
+              (n = o.getBoundingClientRect().width),
+              (a = i - n),
+              (l = window.requestAnimationFrame(function e(t) {
+                r = r || t;
+                t = Math.min((t - r) / 200, 1);
+                ((o.style.width = n + t * t * (3 - 2 * t) * a + "px"),
+                  t < 1
+                    ? (l = window.requestAnimationFrame(e))
+                    : ((l = void 0), c(i)));
+              })));
+          }
+          function u(e) {
+            (a(),
+              (t = h(function () {
+                ((r.steamStatusCollapsed = !0), p(22));
+              }, e)));
+          }
+          function g() {
+            var e;
+            !r.steamWorkshopStatus.error ||
+            !angular.isString(r.steamWorkshopStatus.text) ||
+            (e = v.instant(
+              r.steamWorkshopStatus.text,
+              r.steamWorkshopStatus,
+            )) === r.steamWorkshopStatus.text
+              ? (r.steamStatusText = "")
+              : ((r.steamStatusText = e),
+                h(function () {
+                  var e = s[0].querySelector(".titlebarSteamStatus");
+                  e &&
+                    r.steamWorkshopStatus.error &&
+                    (d(),
+                    (e.style.width = ""),
+                    (i = Math.ceil(e.getBoundingClientRect().width)),
+                    c(r.steamStatusCollapsed ? 22 : i));
+                }));
+          }
+          var e = m.$on("$translateChangeSuccess", function () {
+            r.steamWorkshopStatus.error && g();
+          });
+          ((r.closeWindow = function () {
+            _.runCloseCallbacks().then(function () {
+              window.ui.close();
+            });
+          }),
+            (r.sendToggleMiniMode = function () {
+              m.$broadcast("sendToggleMiniMode");
             }),
-            (a.isDialog = !1),
-            (a.maximizeEnabled = !0),
-            (a.caption = "404"),
-            (a.captionValues = {}),
-            (a.closeWindow = function () {
-              n.runCloseCallbacks().then(function () {
-                window.ui.close();
-              });
+            (r.callbackClickSteamStatus = function () {
+              r.steamWorkshopStatus.error && b.showSteamError();
             }),
-            (a.sendToggleMiniMode = function () {
-              e.$broadcast("sendToggleMiniMode");
+            (r.expandSteamStatus = function () {
+              r.steamWorkshopStatus.error &&
+                (a(), (r.steamStatusCollapsed = !1), p(i));
             }),
-            a.$on("onMiniModeChanged", function (e, t) {
-              a.isMiniMode = t;
+            (r.leaveSteamStatus = function () {
+              r.steamWorkshopStatus.error && u(1e3);
             }),
-            a.$on("onMaximizedChanged", function (e, t) {
-              ((a.isMaximized = t), window.safeApply(a));
+            r.$on("onMiniModeChanged", function (e, t) {
+              r.isMiniMode = t;
             }),
-            a.$on("onMaximizeEnabledChanged", function (e, t) {
-              ((a.maximizeEnabled = t), window.safeApply(a));
+            r.$on("onMaximizedChanged", function (e, t) {
+              ((r.isMaximized = t), window.safeApply(r));
             }),
-            a.$on("$routeChangeSuccess", function (e, t) {
-              i(t);
+            r.$on("onMaximizeEnabledChanged", function (e, t) {
+              ((r.maximizeEnabled = t), window.safeApply(r));
             }),
-            e.$on("onVersionSubmitted", function (e, t) {
-              ((a.captionValues.version = t), stripSteamEdition());
+            r.$on("$routeChangeSuccess", function (e, t) {
+              n(t);
             }),
-            setTimeout(function () {
-              stripSteamEdition();
-              if (typeof MutationObserver !== "undefined") {
-                var target = document.querySelector(".titlebar .title");
-                if (target) {
-                  var obs = new MutationObserver(function () {
-                    stripSteamEdition();
-                  });
-                  obs.observe(target, { childList: true, subtree: true, characterData: true });
-                }
-              }
-            }, 100),
-            i(t.current));
+            m.$on("onVersionSubmitted", function (e, t) {
+              var i = (r.captionValues.version = t).indexOf(" - ");
+              0 <= i
+                ? ((r.titlebarVersion = t.substring(0, i)),
+                  (r.titlebarBranch = t.substring(i + 3)))
+                : ((r.titlebarVersion = t), (r.titlebarBranch = ""));
+            }),
+            m.$on("onSteamStatusChanged", function (e, t) {
+              var i = r.steamWorkshopStatus.error;
+              ((r.steamWorkshopStatus = angular.copy(t)),
+                (r.steamWorkshopStatus.error
+                  ? ((o = {}), i || ((r.steamStatusCollapsed = !1), u(1e4)), g)
+                  : (a(),
+                    d(),
+                    (r.steamStatusCollapsed = !1),
+                    (r.steamStatusText = ""),
+                    c))());
+            }),
+            m.$on("onSteamItemsUpdated", function (e, t) {
+              var i, n, a;
+              ((t = t),
+                angular.isArray(t) &&
+                  !r.steamWorkshopStatus.error &&
+                  (angular.forEach(t, function (e) {
+                    var t, i;
+                    angular.isDefined(e.workshopid) &&
+                      ((t = e.workshopid.toString()),
+                      (i = o[t]),
+                      "downloading" === e.status || "pending" === e.status
+                        ? (i || (o[t] = i = {}),
+                          (i.complete = !1),
+                          (i.percent =
+                            "pending" === e.status
+                              ? 0
+                              : Math.max(
+                                  0,
+                                  Math.min(e.downloadpercent || 0, 100),
+                                )))
+                        : i && ((i.complete = !0), (i.percent = 100)));
+                  }),
+                  (a = n = i = 0),
+                  angular.forEach(o, function (e) {
+                    (++i, (a += e.percent), e.complete || ++n);
+                  }),
+                  0 < n
+                    ? ((r.steamWorkshopStatus.downloading = !0),
+                      (r.steamWorkshopStatus.downloadCount = n),
+                      (r.steamWorkshopStatus.downloadPercent = Math.round(
+                        a / i,
+                      )))
+                    : ((r.steamWorkshopStatus.downloading = !1), (o = {}))));
+            }),
+            r.$on("$destroy", function () {
+              (a(), d(), e());
+            }),
+            n(f.current));
         },
       };
     },
   ];
 
-    var localeLoader = [
-      "$q",
-      "$http",
-      "localeLoaderSupport",
-      function (n, e, o) {
-        var r = {};
-        return function (a) {
-          function t(e) {
-            var t = o.getTranslations(a.key);
-            (angular.isObject(t) && (angular.extend(t, e), (e = t)),
-              (e = angular.extend(
-                {},
-                (window.WEP_LOCALES || {})["en-us"] || {},
-                (window.WEP_LOCALES || {})[a.key] || {},
-                e || {},
-              )),
-              e && e.ui_caption_browse && (e.ui_caption_browse = e.ui_caption_browse.replace(/\s*-\s*Steam\s+Edition/gi, "")),
-              i.resolve(e));
+    var localeLoader = function () {
+      var s = Object.create(null);
+      function l(e, t) {
+        if (angular.isString(t))
+          try {
+            t = JSON.parse(t);
+          } catch (e) {
+            return;
           }
-          var e,
-            i = n.defer();
+        if (angular.isObject(t) && !angular.isArray(t))
           return (
-            angular.isObject(r[a.key])
-              ? t(r[a.key])
-              : ((e = n.defer()),
-                window.global._wpxLocale &&
-                  e.resolve(window.global._wpxLocale(a.key)),
-                e.promise.then(function (e) {
-                  e.success
-                    ? ((e = angular.fromJson(e.translations)),
-                      "en-us" === a.key &&
-                        angular.extend(e, {
-                          "system_language_ar-sa": "اللغة العربية الفصحى",
-                          "system_language_be-by": "Беларуская",
-                          "system_language_bg-bg": "български",
-                          "system_language_cs-cz": "čeština",
-                          "system_language_da-dk": "Dansk",
-                          "system_language_de-de": "Deutsch",
-                          "system_language_el-gr": "Eλληνικά",
-                          "system_language_en-us": "English",
-                          "system_language_es-es": "Español",
-                          "system_language_eu-es": "Euskara",
-                          "system_language_fa-ir": "فارسی",
-                          "system_language_fi-fi": "Suomi",
-                          "system_language_fr-fr": "Français",
-                          "system_language_he-il": "עברית",
-                          "system_language_hu-hu": "Magyar",
-                          "system_language_id-id": "Bahasa Indonesia",
-                          "system_language_it-it": "Italiano",
-                          "system_language_ja-jp": "日本語",
-                          "system_language_ko-kr": "한국어",
-                          "system_language_lt-lt": "Lietuvių kalba",
-                          "system_language_nl-nl": "Nederlands",
-                          "system_language_nb-no": "Norsk",
-                          "system_language_pl-pl": "Polski",
-                          "system_language_pt-br": "Português-Brasil",
-                          "system_language_pt-pt": "Português",
-                          "system_language_ro-ro": "Română",
-                          "system_language_ru-ru": "Русский язык",
-                          "system_language_sk-sk": "Slovenčina",
-                          "system_language_sl-si": "Slovenščina",
-                          "system_language_sv-se": "Svenska",
-                          "system_language_th-th": "ภาษาไทย",
-                          "system_language_tr-tr": "Türkçe",
-                          "system_language_uk-ua": "Українська",
-                          "system_language_vi-vn": "tiếng việt",
-                          "system_language_zh-chs": "简体中文",
-                          "system_language_zh-cht": "繁體中文",
-                        }),
-                      e && e.ui_caption_browse && (e.ui_caption_browse = e.ui_caption_browse.replace(/\s*-\s*Steam\s+Edition/gi, "")),
-                      (r[a.key] = e),
-                      t(e))
-                    : t({});
-                })),
-            i.promise
+            "en-us" === e &&
+              angular.extend(t, {
+                "system_language_ar-sa": "اللغة العربية الفصحى",
+                "system_language_be-by": "Беларуская",
+                "system_language_bg-bg": "български",
+                "system_language_cs-cz": "čeština",
+                "system_language_da-dk": "Dansk",
+                "system_language_de-de": "Deutsch",
+                "system_language_el-gr": "Eλληνικά",
+                "system_language_en-us": "English",
+                "system_language_es-419": "Español-Latinoamérica",
+                "system_language_es-es": "Español",
+                "system_language_fa-ir": "فارسی",
+                "system_language_fi-fi": "Suomi",
+                "system_language_fil-ph": "Filipino",
+                "system_language_fr-fr": "Français",
+                "system_language_he-il": "עברית",
+                "system_language_hu-hu": "Magyar",
+                "system_language_id-id": "Bahasa Indonesia",
+                "system_language_it-it": "Italiano",
+                "system_language_ja-jp": "日本語",
+                "system_language_ko-kr": "한국어",
+                "system_language_lt-lt": "Lietuvių kalba",
+                "system_language_ms-my": "Bahasa Melayu",
+                "system_language_nl-nl": "Nederlands",
+                "system_language_nb-no": "Norsk",
+                "system_language_pl-pl": "Polski",
+                "system_language_pt-br": "Português-Brasil",
+                "system_language_pt-pt": "Português",
+                "system_language_ro-ro": "Română",
+                "system_language_ru-ru": "Русский язык",
+                "system_language_sk-sk": "Slovenčina",
+                "system_language_sl-si": "Slovenščina",
+                "system_language_sv-se": "Svenska",
+                "system_language_th-th": "ภาษาไทย",
+                "system_language_tr-tr": "Türkçe",
+                "system_language_uk-ua": "Українська",
+                "system_language_vi-vn": "tiếng việt",
+                "system_language_zh-chs": "简体中文",
+                "system_language_zh-cht": "繁體中文",
+              }),
+            (s[e] = t)
           );
-        };
-      },
-    ];
+      }
+      ((this.cacheTranslations = l),
+        (this.$get = [
+          "$q",
+          "$http",
+          "localeLoaderSupport",
+          function (a, r, o) {
+            return function (i) {
+              function t(e) {
+                var t = o.getTranslations(i.key);
+                // WEP delta: merge the overlay dictionaries between the engine
+                // dictionary and its English fallback. The provider itself and
+                // its caching stay upstream 2.9.
+                (angular.isObject(t) && (angular.extend(t, e), (e = t)),
+                  (e = angular.extend(
+                    {},
+                    (window.WEP_LOCALES || {})["en-us"] || {},
+                    (window.WEP_LOCALES || {})[i.key] || {},
+                    e || {},
+                  )),
+                  n.resolve(e));
+              }
+              var e,
+                n = a.defer();
+              return (
+                angular.isObject(s[i.key])
+                  ? t(s[i.key])
+                  : window.global &&
+                      angular.isFunction(window.global._wpxLocale)
+                    ? ((e =
+                        (e = window.global._wpxLocale(i.key)) &&
+                        e.success &&
+                        l(i.key, e.translations)),
+                      t(e || {}))
+                    : r
+                        .get(
+                          "http://wpx.internal/__locale/" +
+                            encodeURIComponent(i.key),
+                        )
+                        .then(
+                          function (e) {
+                            t(l(i.key, e.data) || {});
+                          },
+                          function () {
+                            t({});
+                          },
+                        ),
+                n.promise
+              );
+            };
+          },
+        ]));
+    };
 
     var wallpaperThumbnail = [
-      "$translate",
-      "$document",
-      "$timeout",
-      "$compile",
-      "utils",
-      "dragdrop",
-      function (V, F, j, L, z, H) {
-        return {
-          restrict: "E",
-          scope: {
-            wtWallpapers: "=",
-            wtWallpaperFlags: "=",
-            wtFolders: "=",
-            wtSelection: "=",
-            wtMultiselection: "=",
-            wtEnabledragdrop: "=",
-            wtTag: "=",
-            wtSteamUserInfos: "=",
-            wtMousecallback: "&",
-            wtSelectioncallback: "&",
-            wtFlagcallback: "&",
-            wtBlacklist: "=",
-            wtConfig: "=",
-          },
-          link: function (m, c, v) {
-            c = angular.element(c);
-            var o,
-              d,
-              p = [],
-              u = [],
-              n = [],
-              t = !1,
-              r = {},
-              s = [],
-              g = [],
-              f = !1;
-            let h =
-                "data:image/bmp;base64,Qk08AAAAAAAAADYAAAAoAAAAAQAAAAEAAAABABAAAAAAAAYAAAASCwAAEgsAAAAAAAAAAAAA/39vVAAA",
-              b = document.createElement("template");
-            b.innerHTML = `<div class="icons">
+    "$translate",
+    "$document",
+    "$timeout",
+    "$compile",
+    "utils",
+    "dragdrop",
+    function (ye, we, ke, xe, Se, Ce) {
+      var Pe = new Map(),
+        Ee = new ResizeObserver(function (e) {
+          angular.forEach(e, function (t) {
+            var e = Pe.get(t.target);
+            e &&
+              e.forEach(function (e) {
+                e(t.contentRect.width);
+              });
+          });
+        });
+      function Me(e) {
+        e.hasAttribute("src") && (e.removeAttribute("src"), e.load());
+      }
+      var Ae = new IntersectionObserver(function (e) {
+        angular.forEach(e, function (e) {
+          var t = e.target;
+          e.isIntersecting && t.previewUrl ? (t.src = t.previewUrl) : Me(t);
+        });
+      });
+      return {
+        restrict: "E",
+        scope: {
+          wtWallpapers: "=",
+          wtWallpaperFlags: "=",
+          wtFolders: "=",
+          wtSelection: "=",
+          wtMultiselection: "=",
+          wtEnabledragdrop: "=",
+          wtTag: "=",
+          wtSteamUserInfos: "=",
+          wtMousecallback: "&",
+          wtSelectioncallback: "&",
+          wtFlagcallback: "&",
+          wtBlacklist: "=",
+          wtConfig: "=",
+          wtSize: "=",
+          wtLayout: "@",
+        },
+        link: function (f, l, V) {
+          l = angular.element(l);
+          var p,
+            r,
+            B,
+            n,
+            c,
+            d,
+            u,
+            o = [],
+            s = [],
+            a = [],
+            i = !1,
+            g = {},
+            m = [],
+            h = !1,
+            L = new Set(f.wtMultiselection || []),
+            v = new Set(f.wtBlacklist || []),
+            _ = "horizontal" === f.wtLayout,
+            j = _ ? l[0].parentElement : l[0],
+            b = 0,
+            y = !1,
+            w = !1,
+            k = {
+              layout: _ ? "horizontal" : "wrap",
+              columns: 1,
+              itemWidth: 0,
+              gap: 0,
+              justify: "start",
+            };
+          // WEP delta: helper-owned downloads keep their own task state. The
+          // browse controller maps it onto the card status (downloading,
+          // installed, downloadable) and the thumbnail renders that override.
+          function wepCardStatus(w) {
+            var status = w && w.status;
+            if (window.browseWallpapersCtrl && window.browseWallpapersCtrl.getDownloadCardStatus) {
+              var overrideStatus = window.browseWallpapersCtrl.getDownloadCardStatus(w);
+              if (overrideStatus) status = overrideStatus;
+            }
+            return status;
+          }
+          // The radial progress overlay is only valid while the card is
+          // downloading. A finished download keeps the short 100 % finish
+          // animation, while a cancelled or failed one is removed at once so a
+          // stale overlay cannot outlive the task.
+          function wepReleaseProgress(t, finished) {
+            ke.cancel(t.ctx.progressShowTimeout);
+            ke.cancel(t.ctx.progressHideTimeout);
+            if (!t.ctx.progress) return;
+            var remove = function () {
+              if (!t.ctx.progress) return;
+              m.findAndRemove(t.progressContext);
+              if (t.progressContext && !t.progressContext.$$destroyed) t.progressContext.$destroy();
+              t.ctx.progress.remove();
+              delete t.progressContext;
+              delete t.ctx.progress;
+              t.ctx.downloadElement.removeClass("hideProgress finishProgress");
+              t.ctx.downloadElement.hide();
+            };
+            if (!finished) {
+              remove();
+              return;
+            }
+            t.ctx.downloadElement.addClass("hideProgress");
+            t.ctx.downloadElement.addClass("finishProgress");
+            t.ctx.progressHideTimeout = ke(remove, 700);
+          }
+          function F() {
+            var e, t;
+            n &&
+              c &&
+              ((e = l[0].getBoundingClientRect()),
+              (t = c.ctx.info.icons[0].getBoundingClientRect()),
+              n.css({
+                left: Math.round(t.left - e.left) + "px",
+                top: Math.round(t.top - e.top) + "px",
+              }));
+          }
+          function z() {
+            d = void 0;
+            var e,
+              t,
+              i,
+              n,
+              a,
+              r,
+              o,
+              s = Math.floor(b || j.clientWidth);
+            s <= 0 ||
+              ((e = y),
+              (y = !1),
+              (a = f.wtConfig && f.wtConfig.fixedSize),
+              (t = ((e) => {
+                if (f.wtConfig && angular.isNumber(f.wtConfig.itemMinWidth))
+                  return {
+                    minWidth: f.wtConfig.itemMinWidth,
+                    maxWidth: angular.isNumber(f.wtConfig.itemMaxWidth)
+                      ? f.wtConfig.itemMaxWidth
+                      : f.wtConfig.itemMinWidth,
+                    gap: angular.isNumber(f.wtConfig.itemGap)
+                      ? f.wtConfig.itemGap
+                      : 4,
+                  };
+                switch (f.wtSize) {
+                  case "small":
+                    return 1450 <= e
+                      ? { minWidth: 128, maxWidth: 148, gap: 3 }
+                      : { minWidth: 96, maxWidth: 128, gap: 3 };
+                  case "large":
+                    return 2e3 <= e
+                      ? { minWidth: 230, maxWidth: 260, gap: 6 }
+                      : 1450 <= e
+                        ? { minWidth: 200, maxWidth: 250, gap: 6 }
+                        : { minWidth: 168, maxWidth: 250, gap: 6 };
+                  default:
+                    return 2e3 <= e
+                      ? { minWidth: 200, maxWidth: 220, gap: 6 }
+                      : 1450 <= e
+                        ? { minWidth: 160, maxWidth: 200, gap: 6 }
+                        : 1230 <= e
+                          ? { minWidth: 140, maxWidth: 185, gap: 4 }
+                          : { minWidth: 128, maxWidth: 168, gap: 4 };
+                }
+              })(window.innerWidth)),
+              (i = Math.max(1, Math.floor((s + t.gap) / (t.minWidth + t.gap)))),
+              (n = a ? t.minWidth : Math.floor((s - t.gap * (i - 1)) / i)),
+              (n = Math.max(1, Math.min(n, t.maxWidth))),
+              (a = !_ && !a && 720 <= s ? "space-between" : "start"),
+              (s = l[0].style),
+              (o = k.columns !== i),
+              (r = k.itemWidth !== n),
+              o && (k.columns = i),
+              r && (k.itemWidth = n),
+              _
+                ? r && (s.gridAutoColumns = n + "px")
+                : (o || r) &&
+                  (s.gridTemplateColumns = "repeat(" + i + ", " + n + "px)"),
+              k.gap !== t.gap && ((k.gap = t.gap), (s.gap = t.gap + "px")),
+              k.justify !== a && ((k.justify = a), (s.justifyContent = a)),
+              e &&
+                (_ || c) &&
+                ((o = _),
+                (w = w || o),
+                (u =
+                  u ||
+                  window.requestAnimationFrame(function () {
+                    ((u = void 0),
+                      w &&
+                        ((w = !1),
+                        l.triggerHandler("wallpaperThumbnailLayoutChanged")),
+                      c && F());
+                  }))));
+          }
+          function x(e) {
+            if (angular.isNumber(e)) {
+              if (((e = Math.floor(e)), b === e && 0 < e)) return;
+              b = e;
+            }
+            ((y = !0), (d = d || window.requestAnimationFrame(z)));
+          }
+          (l.addClass("wallpaperThumbnailGrid"),
+            _ && l.addClass("wallpaperThumbnailHorizontal"),
+            (l[0].wallpaperThumbnail = k));
+          ((e = j),
+            (H = x),
+            (t = Pe.get(e)) || ((t = new Set()), Pe.set(e, t), Ee.observe(e)),
+            t.add(H));
+          var e,
+            H,
+            t,
+            S,
+            $ = function () {
+              (t.delete(H), 0 === t.size && (Pe.delete(e), Ee.unobserve(e)));
+            };
+          let U = document.createElement("template"),
+            G =
+              ((U.innerHTML = `<div class="icons">
 <span class="fas fa-trophy statusIconAppoved wallpaperStatusIcon galleryTooltipApproved"></span>
 <span class="fas fa-mobile-android statusIconPortrait wallpaperStatusIcon galleryTooltipPortrait"></span>
 <span class="fas fa-heart statusIconHeart wallpaperStatusIcon galleryTooltipFavorite"></span>
 <span class="fas fa-check-circle statusIconInstalled wallpaperStatusIcon galleryTooltipInstalled" style="color:#5cb85c !important;"></span>
-<div class="browseWallpaperImageIconTooltipParent">
+</div>`),
+              document.createElement("template"));
+          ((G.innerHTML = `<div class="browseWallpaperImageIconTooltipParent">
 <div class="browseWallpaperImageIconTooltip">
 <div class="galleryTooltipApproved">
 <span class="fas fa-fw fa-trophy statusIconAppoved galleryTooltipIcon"></span><span class="iconLabelApproved"></span>
@@ -2208,256 +2521,307 @@
 <span class="fas fa-fw fa-check-circle statusIconInstalled galleryTooltipIcon" style="color:#5cb85c !important;"></span><span class="iconLabelInstalled"></span>
 </div>
 </div>
-</div>
-</div>`;
-            let a = document.createElement("template");
-            function i(e) {
-              e.stopPropagation();
-            }
-            function l(e) {
-              (o && (o.removeClass("selected"), (o = void 0)),
-                e && (o = e).addClass("selected"));
-            }
-            function _(e) {
-              m.wtMultiselection && m.wtMultiselection.includes(e.ctx.wallpaper)
-                ? e.addClass("multiselect")
-                : e.removeClass("multiselect");
-            }
-            function y(e) {
-              e.ctx.info &&
-                e.ctx.info.checkbox &&
-                (m.wtWallpaperFlags && m.wtWallpaperFlags[e.ctx.wallpaper.file]
-                  ? (e.ctx.info.checkboxChecked.show(),
-                    e.ctx.info.checkboxNotChecked.hide(),
-                    e.ctx.info.checkbox.addClass("visible"))
-                  : (e.ctx.info.checkboxChecked.hide(),
-                    e.ctx.info.checkboxNotChecked.show(),
-                    e.ctx.info.checkbox.removeClass("visible")));
-            }
-            // WEP delta: the radial progress overlay is only valid while the
-            // card is downloading. A finished download keeps the short 100 %
-            // finish animation, while a cancelled or failed one is removed at
-            // once so a stale overlay cannot outlive the task (and a cleared
-            // downloadpercent can never turn into "NaN%").
-            function releaseProgress(t, finished) {
-              j.cancel(t.ctx.progressShowTimeout);
-              j.cancel(t.ctx.progressHideTimeout);
-              if (!t.ctx.progress) return;
-              var remove = function () {
-                if (!t.ctx.progress) return;
-                s.findAndRemove(t.progressContext);
-                if (t.progressContext) t.progressContext.$destroy();
-                t.ctx.progress.remove();
-                delete t.progressContext;
-                delete t.ctx.progress;
-                t.ctx.downloadElement.removeClass("hideProgress finishProgress");
-                t.ctx.downloadElement.hide();
-              };
-              if (!finished) {
-                remove();
-                return;
-              }
-              t.ctx.downloadElement.addClass("hideProgress");
-              t.ctx.downloadElement.addClass("finishProgress");
-              t.ctx.progressHideTimeout = j(remove, 700);
-            }
-            function w(t) {
-              switch (m.wtTag) {
-                case "exploreHighlights":
-                case "homeHighlights":
-                  var e = V.instant(
-                    t.ctx.wallpaper.titleoverride || t.ctx.wallpaper.title,
-                    {
-                      collectiontitle: t.ctx.wallpaper.queryTitle,
-                      user: t.ctx.wallpaper.queryTitle,
-                      year: t.ctx.wallpaper.year,
-                      emoji: t.ctx.wallpaper.emoji,
-                    },
-                  )
-                    .toString()
-                    .replace(/(<b>|<\/b>)/g, "");
-                  t.ctx.title[0].innerHTML !== e && t.ctx.title.text(e);
-                  break;
-                default:
-                  t.ctx.title[0].innerHTML !== t.ctx.wallpaper.title &&
-                    t.ctx.title.text(t.ctx.wallpaper.title);
-              }
-              var cardStatus = t.ctx.wallpaper.status;
-              if (
-                window.browseWallpapersCtrl &&
-                window.browseWallpapersCtrl.getDownloadCardStatus
+</div>`),
+            (f.wtConfig && !1 === f.wtConfig.tooltipsupport) ||
+              (((S = G.content.firstChild.cloneNode(!0)).querySelector(
+                ".iconLabelPortrait",
+              ).textContent = ye.instant("ui_browse_wallpaper_info_portrait")),
+              (S.querySelector(".iconLabelApproved").textContent = ye.instant(
+                "ui_browse_wallpaper_info_approved",
+              )),
+              (S.querySelector(".iconLabelFavorite").textContent = ye.instant(
+                "ui_browse_wallpaper_info_favorite",
+              )),
+              (S.querySelector(".iconLabelInstalled").textContent = ye.instant(
+                "ui_browse_wallpaper_info_installed",
+              )),
+              (n = angular.element(S)),
+              l.append(n)));
+          let q = document.createElement("template");
+          function N(e) {
+            e.stopPropagation();
+          }
+          function C(e, t, i) {
+            return !(
+              (Object.prototype.hasOwnProperty.call(e.rendered, t) &&
+                e.rendered[t] === i) ||
+              ((e.rendered[t] = i), 0)
+            );
+          }
+          function P(e) {
+            p !== e &&
+              (p &&
+                (p.removeClass("selected"),
+                (p.ctx.rendered.selected = !1),
+                (p = void 0)),
+              e) &&
+              ((p = e).addClass("selected"), (e.ctx.rendered.selected = !0));
+          }
+          function K(e) {
+            var t = L.has(e.ctx.wallpaper);
+            C(e.ctx, "multiselection", t) &&
+              (t ? e.addClass("multiselect") : e.removeClass("multiselect"));
+          }
+          function Y(e) {
+            var t;
+            e.ctx.info &&
+              e.ctx.info.checkbox &&
+              ((t = !(
+                !f.wtWallpaperFlags || !f.wtWallpaperFlags[e.ctx.wallpaper.file]
+              )),
+              C(e.ctx, "flagged", t)) &&
+              (t
+                ? (e.ctx.info.checkboxChecked.show(),
+                  e.ctx.info.checkboxNotChecked.hide(),
+                  e.ctx.info.checkbox.addClass("visible"))
+                : (e.ctx.info.checkboxChecked.hide(),
+                  e.ctx.info.checkboxNotChecked.show(),
+                  e.ctx.info.checkbox.removeClass("visible")));
+          }
+          function X(t) {
+            var cardStatus = wepCardStatus(t.ctx.wallpaper);
+            if (C(t.ctx, "status", cardStatus)) {
+              var e;
+              switch (
+                (t.removeClass("installed downloadable"),
+                t.ctx.progress && "downloading" !== cardStatus
+                  ? wepReleaseProgress(t, "installed" === cardStatus)
+                  : t.ctx.progress ||
+                    "downloading" !== cardStatus ||
+                    (t.ctx.downloadElement.removeClass("finishProgress"),
+                    t.ctx.downloadElement.addClass("hideProgress"),
+                    t.ctx.downloadElement.show(),
+                    (t.progressContext = f.$new(!0)),
+                    (t.progressContext.wallpaper = t.ctx.wallpaper),
+                    m.push(t.progressContext),
+                    (t.ctx.progress = xe(
+                      '<radial-progress class="inner radialProgressContainer" rp-percent="wallpaper.downloadpercent" rp-label="wallpaper.downloadlabel"></radial-progress>',
+                    )(t.progressContext, function (e) {
+                      (t.ctx.downloadElement.append(e),
+                        (t.ctx.progressShowTimeout = ke(function () {
+                          t.ctx.downloadElement.removeClass("hideProgress");
+                        })));
+                    }))),
+                "error" === t.ctx.lastStatus
+                  ? ((e = t).removeClass("error"),
+                    e.ctx.steamDownloadError && e.ctx.steamDownloadError.hide())
+                  : "error" === cardStatus &&
+                    ((e = t).addClass("error"),
+                    e.ctx.steamDownloadError
+                      ? e.ctx.steamDownloadError.show()
+                      : ((e.ctx.steamDownloadError = angular.element(
+                          document.createElement("div"),
+                        )),
+                        e.ctx.steamDownloadError.addClass("steamDownloadError"),
+                        e.ctx.steamDownloadError.html(
+                          ye
+                            .instant("ui_browse_download_error_restart_steam")
+                            .toString(),
+                        ),
+                        e.append(e.ctx.steamDownloadError))),
+                cardStatus)
               ) {
-                var overrideStatus =
-                  window.browseWallpapersCtrl.getDownloadCardStatus(t.ctx.wallpaper);
-                if (overrideStatus) cardStatus = overrideStatus;
+                case "installed":
+                  t.addClass("installed");
+                  break;
+                case "downloadable":
+                  t.addClass("downloadable");
+                  break;
+                case "downloading":
+                  ke.cancel(t.ctx.progressHideTimeout);
               }
-              if (t.ctx.info) {
-                if (t.ctx.lastStatus !== cardStatus) {
-                  switch (
-                    (t.removeClass("installed downloadable"),
-                    t.ctx.progress && "downloading" !== cardStatus
-                      ? releaseProgress(t, "installed" === cardStatus)
-                      : t.ctx.progress ||
-                        "downloading" !== cardStatus ||
-                        (t.ctx.downloadElement.removeClass("finishProgress"),
-                        t.ctx.downloadElement.addClass("hideProgress"),
-                        t.ctx.downloadElement.show(),
-                        (t.progressContext = t.ctx.$new()),
-                        s.push(t.progressContext),
-                        (t.ctx.progress = L(
-                          '<radial-progress class="inner radialProgressContainer" rp-percent="wallpaper.downloadpercent" rp-label="wallpaper.downloadlabel"></radial-progress>',
-                        )(t.progressContext, function (e) {
-                          (t.ctx.downloadElement.append(e),
-                            (t.ctx.progressShowTimeout = j(function () {
-                              t.ctx.downloadElement.removeClass("hideProgress");
-                            })));
-                        }))),
-                    "error" === t.ctx.lastStatus
-                      ? ((n = t).removeClass("error"),
-                        n.ctx.steamDownloadError &&
-                          n.ctx.steamDownloadError.hide())
-                      : "error" === cardStatus &&
-                        ((n = t).addClass("error"),
-                        n.ctx.steamDownloadError
-                          ? n.ctx.steamDownloadError.show()
-                          : ((n.ctx.steamDownloadError = angular.element(
-                              document.createElement("div"),
-                            )),
-                            n.ctx.steamDownloadError.addClass(
-                              "steamDownloadError",
-                            ),
-                            n.ctx.steamDownloadError.html(
-                              V.instant(
-                                "ui_browse_download_error_restart_steam",
-                              ).toString(),
-                            ),
-                            n.append(n.ctx.steamDownloadError))),
-                    cardStatus)
-                  ) {
-                    case "installed":
-                      t.addClass("installed");
-                      break;
-                    case "downloadable":
-                      t.addClass("downloadable");
-                      break;
-                    case "downloading":
-                      j.cancel(t.ctx.progressHideTimeout);
-                  }
-                  t.ctx.lastStatus = cardStatus;
+              t.ctx.lastStatus = cardStatus;
+            }
+          }
+          function Q(e, t) {
+            e = e.ctx.video;
+            e &&
+              e.previewUrl !== t &&
+              (Ae.unobserve(e), Me(e), (e.previewUrl = t)) &&
+              Ae.observe(e);
+          }
+          function E(e, t, i) {
+            C(e.ctx, t, i) &&
+              (i
+                ? e.ctx.info.icons.addClass(t)
+                : e.ctx.info.icons.removeClass(t),
+              n) &&
+              c === e[0] &&
+              (i ? n.addClass(t) : n.removeClass(t));
+          }
+          function J(e) {
+            var t =
+              !!e.ctx.wallpaper.authorsteamid &&
+              v.has(e.ctx.wallpaper.authorsteamid);
+            C(e.ctx, "blacklisted", t) &&
+              (t ? e.addClass("blacklisted") : e.removeClass("blacklisted"));
+          }
+          function M(e) {
+            switch (f.wtTag) {
+              case "exploreHighlights":
+              case "homeHighlights":
+                var t = e.ctx.wallpaper;
+                switch (t.category) {
+                  case "creator":
+                    var i = f.wtSteamUserInfos && f.wtSteamUserInfos[t.itemid],
+                      n = i && i.name,
+                      i = (i && i.avatar) || "images/noavatar.svg";
+                    (t.queryTitle !== n && (t.queryTitle = n),
+                      t.avatar !== i && (t.avatar = i));
+                    break;
+                  case "collection":
+                    angular.isUndefined(t.avatar) || delete t.avatar;
                 }
-                if (
-                  (t.css({
-                    "background-image": (i = t.ctx.wallpaper.previewsmall)
-                      ? 'url("' + i + '")'
+            }
+            var a = e;
+            switch (f.wtTag) {
+              case "exploreHighlights":
+              case "homeHighlights":
+                var r = C(a.ctx, "title", a.ctx.wallpaper.title),
+                  r =
+                    C(a.ctx, "titleoverride", a.ctx.wallpaper.titleoverride) ||
+                    r;
+                ((r = C(a.ctx, "queryTitle", a.ctx.wallpaper.queryTitle) || r),
+                  (r = C(a.ctx, "year", a.ctx.wallpaper.year) || r),
+                  (C(a.ctx, "emoji", a.ctx.wallpaper.emoji) || r) &&
+                    ((r = ye
+                      .instant(
+                        a.ctx.wallpaper.titleoverride || a.ctx.wallpaper.title,
+                        {
+                          collectiontitle: a.ctx.wallpaper.queryTitle,
+                          user: a.ctx.wallpaper.queryTitle,
+                          year: a.ctx.wallpaper.year,
+                          emoji: a.ctx.wallpaper.emoji,
+                        },
+                      )
+                      .toString()
+                      .replace(/(<b>|<\/b>)/g, "")),
+                    a.ctx.title.text(r)));
+                break;
+              default:
+                C(a.ctx, "title", a.ctx.wallpaper.title) &&
+                  a.ctx.title.text(a.ctx.wallpaper.title);
+            }
+            if (e.ctx.info) {
+              (X(e),
+                C((l = e).ctx, "previewsmall", l.ctx.wallpaper.previewsmall) &&
+                  l.css({
+                    "background-image": (l = l.ctx.wallpaper.previewsmall)
+                      ? 'url("' + l + '")'
                       : "",
                   }),
-                  t.ctx.video &&
-                    t.ctx.video.attr("src", t.ctx.wallpaper.videopreviewurl),
-                  t.ctx.wallpaper === m.wtSelection ? l(t) : t === o && l(),
-                  t.ctx.wallpaper.approved
-                    ? t.ctx.info.icons.addClass("showGalleryTooltipApproved")
-                    : t.ctx.info.icons.removeClass(
-                        "showGalleryTooltipApproved",
-                      ),
-                  t.ctx.wallpaper.portrait
-                    ? t.ctx.info.icons.addClass("showGalleryTooltipPortrait")
-                    : t.ctx.info.icons.removeClass(
-                        "showGalleryTooltipPortrait",
-                      ),
-                  t.ctx.wallpaper.favorite
-                    ? t.ctx.info.icons.addClass("showGalleryTooltipFavorite")
-                    : t.ctx.info.icons.removeClass(
-                        "showGalleryTooltipFavorite",
-                      ),
-                  ("installed" !== m.wtTag &&
-                   "downloading" !== cardStatus &&
-                   (cardStatus === "installed" ||
-                    (window.WengineHelper && window.WengineHelper.isWallpaperInstalled && window.WengineHelper.isWallpaperInstalled(t.ctx.wallpaper.workshopid || t.ctx.wallpaper.id))))
-                    ? t.ctx.info.icons.addClass("showGalleryTooltipInstalled")
-                    : t.ctx.info.icons.removeClass("showGalleryTooltipInstalled"),
-                  m.wtBlacklist &&
-                  t.ctx.wallpaper.authorsteamid &&
-                  m.wtBlacklist.includes(t.ctx.wallpaper.authorsteamid)
-                    ? t.addClass("blacklisted")
-                    : t.removeClass("blacklisted"),
-                  t.ctx.assetCategory &&
-                    (t.ctx.assetCategory.removeClass("layers effects scripts"),
-                    t.ctx.wallpaper.assettypes) &&
-                    0 < t.ctx.wallpaper.assettypes.length)
-                ) {
-                  var a = "ui_query_workshop_modal_asset_category_layers";
-                  switch (z.assetGroupType[t.ctx.wallpaper.assettypes[0]]) {
+                Q(e, e.ctx.wallpaper.videopreviewurl),
+                (c = (l = e).ctx.wallpaper === f.wtSelection),
+                C(l.ctx, "selected", c) &&
+                  (c ? P(l) : l === p ? P() : l.removeClass("selected")),
+                E(
+                  (c = e),
+                  "showGalleryTooltipApproved",
+                  !!c.ctx.wallpaper.approved,
+                ),
+                E(c, "showGalleryTooltipPortrait", !!c.ctx.wallpaper.portrait),
+                E(c, "showGalleryTooltipFavorite", !!c.ctx.wallpaper.favorite),
+                E(
+                  c,
+                  "showGalleryTooltipInstalled",
+                  "installed" !== f.wtTag &&
+                    wepCardStatus(c.ctx.wallpaper) !== "downloading" &&
+                    (wepCardStatus(c.ctx.wallpaper) === "installed" ||
+                      (window.WengineHelper &&
+                        window.WengineHelper.isWallpaperInstalled &&
+                        window.WengineHelper.isWallpaperInstalled(
+                          c.ctx.wallpaper.workshopid || c.ctx.wallpaper.id,
+                        ))),
+                ),
+                J(e));
+              var o,
+                s,
+                l = e;
+              if (l.ctx.assetCategory) {
+                if (
+                  l.ctx.wallpaper.assettypes &&
+                  0 < l.ctx.wallpaper.assettypes.length
+                )
+                  switch (
+                    ((s = "ui_query_workshop_modal_asset_category_layers"),
+                    Se.assetGroupType[l.ctx.wallpaper.assettypes[0]])
+                  ) {
                     case "layers":
-                      t.ctx.assetCategory.addClass("layers");
+                      o = "layers";
                       break;
                     case "effects":
-                      (t.ctx.assetCategory.addClass("effects"),
-                        (a = "ui_query_workshop_modal_asset_category_effects"));
+                      ((o = "effects"),
+                        (s = "ui_query_workshop_modal_asset_category_effects"));
                       break;
                     case "scripts":
-                      (t.ctx.assetCategory.addClass("scripts"),
-                        (a = "ui_query_workshop_modal_asset_category_scripts"));
+                      ((o = "scripts"),
+                        (s = "ui_query_workshop_modal_asset_category_scripts"));
                   }
-                  i = r[a];
-                  (i || ((r[a] = V.instant(a)), (i = r[a])),
-                    t.ctx.assetCategory.text(i));
-                }
-                (t.ctx.avatar &&
-                  (t.ctx.wallpaper.avatar
-                    ? (t.ctx.avatar.show(),
-                      t.ctx.avatar.attr("src", t.ctx.wallpaper.avatar))
-                    : t.ctx.avatar.hide()),
-                  _(t),
-                  y(t));
+                var c = C(l.ctx, "assetCategoryType", o),
+                  d = C(l.ctx, "assetCategory", s);
+                (c || d) &&
+                  (l.ctx.assetCategory.removeClass("layers effects scripts"),
+                  o && l.ctx.assetCategory.addClass(o),
+                  s
+                    ? ((c = g[s]) || ((g[s] = ye.instant(s)), (c = g[s])),
+                      l.ctx.assetCategory.text(c))
+                    : l.ctx.assetCategory.text(""));
               }
-              // Collection badge lifecycle. Tiles are recycled when the grid
-              // switches between collection cards and wallpaper cards (same
-              // "collections" wtTag), so the class/badge must follow the item
-              // instead of being decided only at element-creation time.
-              var isCollectionCard = !!(
-                t.ctx.wallpaper && t.ctx.wallpaper.is_collection
-              );
-              if (isCollectionCard) {
-                t.addClass("collectionCard");
-                if (!t.ctx.collectionBadge) {
-                  t.ctx.collectionBadge = angular
-                    .element(document.createElement("span"))
-                    .addClass("collectionCardBadge");
-                  t.append(t.ctx.collectionBadge);
-                }
-                t.ctx.collectionBadge.css("display", "");
-                t.ctx.collectionBadge.html(
-                  '<span class="fas fa-layer-group"></span> ' +
-                    (t.ctx.wallpaper.item_count || 0)
-                );
-              } else {
-                t.removeClass("collectionCard");
-                if (t.ctx.collectionBadge) {
-                  t.ctx.collectionBadge.remove();
-                  delete t.ctx.collectionBadge;
-                }
+              ((d = e).ctx.avatar &&
+                C(d.ctx, "avatar", d.ctx.wallpaper.avatar) &&
+                (d.ctx.wallpaper.avatar
+                  ? (d.ctx.avatar.show(),
+                    d.ctx.avatar.attr("src", d.ctx.wallpaper.avatar))
+                  : d.ctx.avatar.hide()),
+                K(e),
+                Y(e));
+            }
+            // WEP delta: collection badge lifecycle. Tiles are recycled when
+            // the grid switches between collection cards and wallpaper cards
+            // (same "collections" wtTag), so the class/badge follows the item.
+            var isCollectionCard = !!(e.ctx.wallpaper && e.ctx.wallpaper.is_collection);
+            if (isCollectionCard) {
+              e.addClass("collectionCard");
+              if (!e.ctx.collectionBadge) {
+                e.ctx.collectionBadge = angular
+                  .element(document.createElement("span"))
+                  .addClass("collectionCardBadge");
+                e.append(e.ctx.collectionBadge);
               }
-              var i, n;
-            }
-            function k(e, t) {
-              ((e.ctx.wallpaper = t), w(e));
-            }
-            function x(e) {
-              t = a.content.firstChild.cloneNode(!0);
-              var t = angular.element(t);
-              return (
-                t.click(i),
-                t.dblclick(i),
-                (e.checkboxChecked = angular.element(
-                  t[0].querySelector(".chkYes"),
-                )),
-                (e.checkboxNotChecked = angular.element(
-                  t[0].querySelector(".chkNo"),
-                )),
-                t
+              e.ctx.collectionBadge.css("display", "");
+              e.ctx.collectionBadge.html(
+                '<span class="fas fa-layer-group"></span> ' +
+                  (e.ctx.wallpaper.item_count || 0),
               );
+            } else {
+              e.removeClass("collectionCard");
+              if (e.ctx.collectionBadge) {
+                e.ctx.collectionBadge.remove();
+                delete e.ctx.collectionBadge;
+              }
             }
-            a.innerHTML = `<div class="checkBoxBase">
+          }
+          function Z(e, t) {
+            ((e.ctx.wallpaper = t),
+              e.progressContext && (e.progressContext.wallpaper = t),
+              M(e));
+          }
+          function ee(e) {
+            t = q.content.firstChild.cloneNode(!0);
+            var t = angular.element(t);
+            return (
+              t.click(N),
+              t.dblclick(N),
+              (e.checkboxChecked = angular.element(
+                t[0].querySelector(".chkYes"),
+              )),
+              (e.checkboxNotChecked = angular.element(
+                t[0].querySelector(".chkNo"),
+              )),
+              t
+            );
+          }
+          q.innerHTML = `<div class="checkBoxBase">
 <div class="checkBoxOuter">
     <span class="fas fa-square checkBoxBackground"></span>
     <span>
@@ -2466,506 +2830,546 @@
     </span>
 </div>
 </div>`;
-            var S = {
-                click: function (e) {
-                  t ||
-                    (m.wtMousecallback({
-                      btn: "left",
-                      context: e.currentTarget.ctx.wallpaper,
-                      $event: e,
-                    }),
-                    window.safeApply(m));
-                },
-                dblclick: function (e) {
-                  (m.wtMousecallback({
+          var te = [
+            "showGalleryTooltipApproved",
+            "showGalleryTooltipPortrait",
+            "showGalleryTooltipFavorite",
+            "showGalleryTooltipInstalled",
+          ];
+          function ie(e) {
+            return angular
+              .element(e.target)
+              .closest(".browseWallpaperImage")[0];
+          }
+          function ne(e) {
+            if (n) {
+              var e = angular.element(e.target).closest(".icons")[0],
+                t = e && angular.element(e).closest(".browseWallpaperImage")[0];
+              if (t && t.ctx && t.ctx.info && t.ctx.info.icons[0] === e)
+                return { icons: e, thumbnail: t };
+            }
+          }
+          function ae(e, t) {
+            return t && t.nodeType && e.contains(t);
+          }
+          function re(e) {
+            var t = ne(e);
+            t &&
+              !ae(t.icons, e.relatedTarget) &&
+              ((c = t.thumbnail),
+              angular.forEach(te, function (e) {
+                t.thumbnail.ctx.rendered[e] ? n.addClass(e) : n.removeClass(e);
+              }),
+              F(),
+              n.addClass("showGalleryTooltip"));
+          }
+          function A(e) {
+            if (e) {
+              var t = ne(e);
+              if (!t || t.thumbnail !== c || ae(t.icons, e.relatedTarget))
+                return;
+            }
+            (n && n.removeClass("showGalleryTooltip"), (c = void 0));
+          }
+          var I = {
+              click: function (e) {
+                var t = ie(e);
+                !i &&
+                  t &&
+                  t.ctx &&
+                  angular.isObject(t.ctx.wallpaper) &&
+                  (f.wtMousecallback({
+                    btn: "left",
+                    context: t.ctx.wallpaper,
+                    $event: e,
+                  }),
+                  window.safeApply(f));
+              },
+              dblclick: function (e) {
+                var t = ie(e);
+                t &&
+                  t.ctx &&
+                  angular.isObject(t.ctx.wallpaper) &&
+                  (f.wtMousecallback({
                     btn: "dbl",
-                    context: e.currentTarget.ctx.wallpaper,
+                    context: t.ctx.wallpaper,
                     $event: e,
                   }),
-                    window.safeApply(m));
-                },
-                contextmenu: function (e) {
-                  (m.wtMousecallback({
-                    btn: "right",
-                    context:
-                      e.currentTarget.ctx && e.currentTarget.ctx.wallpaper,
-                    $event: e,
-                  }),
-                    window.safeApply(m));
-                },
-                folderclick: function (e) {
-                  (e.currentTarget.ctx.editTitle.val(
-                    e.currentTarget.ctx.wallpaper.title,
-                  ),
-                    e.currentTarget.ctx.title.hide(),
-                    e.currentTarget.ctx.editTitle.show(),
-                    e.stopPropagation(),
-                    e.currentTarget.ctx.editTitle.focus());
-                },
-                folderkeyup: function (e) {
-                  (13 !== e.which && 27 !== e.which) ||
-                    (27 === e.which &&
-                      e.currentTarget.ctx.editTitle.val(
-                        e.currentTarget.ctx.wallpaper.title,
-                      ),
-                    e.currentTarget.ctx.editTitle.blur(),
-                    window.safeApply(m));
-                },
-                folderblur: function (e) {
-                  ((e.currentTarget.ctx.wallpaper.title =
-                    e.currentTarget.ctx.editTitle.val()),
-                    e.currentTarget.ctx.title.text(
+                  window.safeApply(f));
+              },
+              contextmenu: function (e) {
+                var t = ie(e);
+                (f.wtMousecallback({
+                  btn: "right",
+                  context: t && t.ctx && t.ctx.wallpaper,
+                  $event: e,
+                }),
+                  window.safeApply(f));
+              },
+              folderclick: function (e) {
+                (e.currentTarget.ctx.editTitle.val(
+                  e.currentTarget.ctx.wallpaper.title,
+                ),
+                  e.currentTarget.ctx.title.hide(),
+                  e.currentTarget.ctx.editTitle.show(),
+                  e.stopPropagation(),
+                  e.currentTarget.ctx.editTitle.focus());
+              },
+              folderkeyup: function (e) {
+                (13 !== e.which && 27 !== e.which) ||
+                  (27 === e.which &&
+                    e.currentTarget.ctx.editTitle.val(
                       e.currentTarget.ctx.wallpaper.title,
                     ),
-                    e.currentTarget.ctx.editTitle.hide(),
-                    e.currentTarget.ctx.title.show(),
-                    window.safeApply(m));
-                },
-                toggleplaylist: function (e) {
-                  e = angular
-                    .element(e.currentTarget)
-                    .closest(".browseWallpaperImage")[0].ctx.wallpaper;
-                  (m.wtFlagcallback({ wallpaper: e }), window.safeApply(m));
-                },
+                  e.currentTarget.ctx.editTitle.blur(),
+                  window.safeApply(f));
               },
-              C = {
-                click: function () {
-                  ((f = !0), m.rebuildGallery(m.wtWallpapers));
-                },
-              };
-            function E(e) {
-              var t,
-                a,
-                i,
-                n,
-                o,
-                r,
-                s,
-                l = m.$new(!0),
-                c =
-                  ((l.wallpaper = e),
-                  angular.element(document.createElement("div"))),
-                d =
-                  ((c[0].ctx = l),
-                  (c.ctx = l),
-                  c.addClass("browseWallpaperImage"),
-                  m.wtConfig &&
-                    m.wtConfig.videosupport &&
-                    ((d = angular.element(
-                      document.createElement("video"),
-                    )).addClass("videoBg"),
-                    d.attr("autoplay", "autoplay"),
-                    d.attr("muted", "muted"),
-                    d.attr("loop", "loop"),
-                    c.append(d),
-                    (l.video = d)),
-                  angular.element(document.createElement("img"))),
-                d =
-                  (d.attr("src", h),
-                  d.addClass("translucentBox"),
+              folderblur: function (e) {
+                ((e.currentTarget.ctx.wallpaper.title =
+                  e.currentTarget.ctx.editTitle.val()),
+                  e.currentTarget.ctx.title.text(
+                    e.currentTarget.ctx.wallpaper.title,
+                  ),
+                  (e.currentTarget.ctx.rendered.title =
+                    e.currentTarget.ctx.wallpaper.title),
+                  e.currentTarget.ctx.editTitle.hide(),
+                  e.currentTarget.ctx.title.show(),
+                  window.safeApply(f));
+              },
+              toggleplaylist: function (e) {
+                e = angular
+                  .element(e.currentTarget)
+                  .closest(".browseWallpaperImage")[0].ctx.wallpaper;
+                (f.wtFlagcallback({ wallpaper: e }), window.safeApply(f));
+              },
+            },
+            oe = {
+              click: function () {
+                ((h = !0), f.rebuildGallery(f.wtWallpapers));
+              },
+            };
+          function se(e) {
+            e &&
+              e.ctx &&
+              (Q(e),
+              ke.cancel(e.ctx.progressShowTimeout),
+              ke.cancel(e.ctx.progressHideTimeout));
+          }
+          function T(e) {
+            e &&
+              (p === e && (p = void 0),
+              c === e[0] && A(),
+              se(e),
+              e.progressContext &&
+                (m.findAndRemove(e.progressContext),
+                e.progressContext.$$destroyed || e.progressContext.$destroy(),
+                delete e.progressContext),
+              e[0] && delete e[0].ctx,
+              delete e.ctx,
+              e.remove());
+          }
+          function le(e) {
+            (angular.forEach(e, T), (e.length = 0));
+          }
+          function ce() {
+            var e = {},
+              t = angular.element(document.createElement("div")),
+              i =
+                ((t[0].ctx = e),
+                (t.ctx = e),
+                t.addClass("browseWallpaperImage"),
+                angular.element(document.createElement("div")));
+            return (
+              i.addClass("browseWallpaperBlacklistInfo"),
+              t.append(i),
+              i.click(oe.click),
+              (e.hint = i),
+              t
+            );
+          }
+          function de(e) {
+            r &&
+              r.ctx.count !== e &&
+              (r.ctx.hint.text(
+                ye
+                  .instant("ui_browse_gallery_block_info", { count: e })
+                  .toString(),
+              ),
+              (r.ctx.count = e));
+            e = 0 < e;
+            B !== e &&
+              ((B = e)
+                ? l.addClass("blacklistTruncated")
+                : l.removeClass("blacklistTruncated"));
+          }
+          function pe(e) {
+            var t,
+              i,
+              n,
+              a,
+              r,
+              o,
+              s,
+              l = { wallpaper: e, rendered: {} },
+              c = angular.element(document.createElement("div")),
+              d =
+                ((c[0].ctx = l),
+                (c.ctx = l),
+                c.addClass("browseWallpaperImage"),
+                f.wtConfig &&
+                  f.wtConfig.videosupport &&
+                  (((d = document.createElement("video")).className =
+                    "videoBg"),
+                  (d.autoplay = !0),
+                  (d.muted = !0),
+                  (d.loop = !0),
                   c.append(d),
-                  c.click(S.click),
-                  c.dblclick(S.dblclick),
-                  c.contextmenu(S.contextmenu),
-                  angular.element(document.createElement("div"))),
-                p = angular.element(document.createElement("div")),
-                u = angular.element(document.createElement("div")),
-                g = angular.element(document.createElement("div"));
-              switch (
-                ("folder" !== e.type
-                  ? ((a = angular.element(
-                      document.createElement("div"),
-                    )).addClass("progressParent"),
-                    (l.downloadElement = a).hide(),
-                    c.append(a),
-                    (a = {}),
-                    ((s = b.content.firstChild.cloneNode(!0)).querySelector(
-                      ".iconLabelPortrait",
-                    ).textContent = V.instant(
-                      "ui_browse_wallpaper_info_portrait",
-                    )),
-                    (s.querySelector(".iconLabelApproved").textContent =
-                      V.instant("ui_browse_wallpaper_info_approved")),
-                    (s.querySelector(".iconLabelFavorite").textContent =
-                      V.instant("ui_browse_wallpaper_info_favorite")),
-                    (s.querySelector(".iconLabelInstalled").textContent =
-                      V.instant("ui_browse_wallpaper_info_installed")),
-                    (s = angular.element(s)),
-                    c.append((a.icons = s)),
-                    "wtFlagcallback" in v &&
-                      "collections" !== m.wtTag &&
-                      ((s = angular.element(document.createElement("div"))),
-                      (t = x(a)),
-                      s.addClass("checker"),
-                      s.append(t),
-                      d.append((a.checkbox = s)),
-                      t.click(S.toggleplaylist)),
-                    (l.info = a))
-                  : (c.addClass("folder"),
-                    (s = angular.element(document.createElement("div"))),
-                    (t = angular.element(document.createElement("span"))),
-                    (a = angular.element(document.createElement("span"))),
-                    (i = angular.element(document.createElement("span"))),
-                    (n = angular
-                      .element(document.createElement("input"))
-                      .attr("type", "text")),
-                    e.folderIcon
-                      ? ((o = e.folderIcon.replace("fa ", "fas ")),
-                        (r = (e.folderIconOpen || e.folderIcon).replace(
-                          "fa ",
-                          "fas ",
-                        )),
-                        e.folderIconOpen &&
-                          ((o += " folderClosed"), (r += " folderOpened")))
-                      : ((o = "fas fa-folder folderClosed"),
-                        (r = "fas fa-folder-open folderOpened")),
-                    e.folderColor &&
-                      ((o += " " + e.folderColor), (r += " " + e.folderColor)),
-                    a.addClass(o + " fa-stack-1x"),
-                    i.addClass(r + " fa-stack-1x"),
-                    s.addClass("folderContainer"),
-                    t.addClass("browseFolderStack fa-stack"),
-                    n.addClass("folderTitleEdit"),
-                    n.hide(),
-                    p.addClass("editable"),
-                    t.append(a),
+                  (l.video = d)),
+                angular.element(document.createElement("div"))),
+              p = angular.element(document.createElement("div")),
+              u = angular.element(document.createElement("div")),
+              g = angular.element(document.createElement("div"));
+            switch (
+              ("folder" !== e.type
+                ? ((n = angular.element(
+                    document.createElement("div"),
+                  )).addClass("progressParent"),
+                  (l.downloadElement = n).hide(),
+                  c.append(n),
+                  (n = {}),
+                  (t = angular.element(U.content.firstChild.cloneNode(!0))),
+                  c.append((n.icons = t)),
+                  "wtFlagcallback" in V &&
+                    ((t = angular.element(document.createElement("div"))),
+                    (i = ee(n)),
+                    t.addClass("checker"),
                     t.append(i),
-                    s.append(t),
-                    c.append(s),
-                    u.append(n),
-                    (l.editTitle = n),
-                    (u[0].ctx = l),
-                    (n[0].ctx = l),
-                    u.click(S.folderclick),
-                    n.keyup(S.folderkeyup),
-                    n.blur(S.folderblur)),
-                d.addClass("wallpaperInfo"),
-                p.addClass("caption"),
-                m.wtTag)
-              ) {
-                case "assetworkshop":
-                  var f = angular.element(document.createElement("span"));
-                  (f.addClass("assetCategory"),
-                    c.append(f),
-                    (l.assetCategory = f));
-                  break;
-                case "exploreHighlights":
-                case "homeHighlights":
-                  f = angular.element(document.createElement("img"));
-                  (f.addClass("avatarImg"),
-                    u.append(f),
-                    (l.avatar = f),
-                    p.addClass("captionHighlights"));
-              }
-              if (e.is_collection) {
-                c.addClass("collectionCard");
-                f = angular.element(document.createElement("span"));
-                (f.addClass("collectionCardBadge"),
-                  c.append(f),
-                  (l.collectionBadge = f));
-              }
-              ((l.title = g),
-                u.append(g),
-                p.append(u),
-                d.append(p),
-                c.append(d));
-              e = angular.element(document.createElement("div"));
-              return (e.addClass("selectBorder"), c.append(e), w(c), c);
+                    d.append((n.checkbox = t)),
+                    i.click(I.toggleplaylist)),
+                  (l.info = n))
+                : (c.addClass("folder"),
+                  (t = angular.element(document.createElement("div"))),
+                  (i = angular.element(document.createElement("span"))),
+                  (n = angular.element(document.createElement("span"))),
+                  (a = angular.element(document.createElement("span"))),
+                  (r = angular
+                    .element(document.createElement("input"))
+                    .attr("type", "text")),
+                  e.folderIcon
+                    ? ((o = e.folderIcon.replace("fa ", "fas ")),
+                      (s = (e.folderIconOpen || e.folderIcon).replace(
+                        "fa ",
+                        "fas ",
+                      )),
+                      e.folderIconOpen &&
+                        ((o += " folderClosed"), (s += " folderOpened")))
+                    : ((o = "fas fa-folder folderClosed"),
+                      (s = "fas fa-folder-open folderOpened")),
+                  e.folderColor &&
+                    ((o += " " + e.folderColor), (s += " " + e.folderColor)),
+                  n.addClass(o + " fa-stack-1x"),
+                  a.addClass(s + " fa-stack-1x"),
+                  t.addClass("folderContainer"),
+                  i.addClass("browseFolderStack fa-stack"),
+                  r.addClass("folderTitleEdit"),
+                  r.hide(),
+                  p.addClass("editable"),
+                  i.append(n),
+                  i.append(a),
+                  t.append(i),
+                  c.append(t),
+                  u.append(r),
+                  (l.editTitle = r),
+                  (u[0].ctx = l),
+                  (r[0].ctx = l),
+                  u.click(I.folderclick),
+                  r.keyup(I.folderkeyup),
+                  r.blur(I.folderblur)),
+              d.addClass("wallpaperInfo"),
+              p.addClass("caption"),
+              f.wtTag)
+            ) {
+              case "assetworkshop":
+                var m = angular.element(document.createElement("span"));
+                (m.addClass("assetCategory"),
+                  c.append(m),
+                  (l.assetCategory = m));
+                break;
+              case "exploreHighlights":
+              case "homeHighlights":
+                m = angular.element(document.createElement("img"));
+                (m.addClass("avatarImg"),
+                  u.append(m),
+                  (l.avatar = m),
+                  p.addClass("captionHighlights"));
             }
-            c.contextmenu(S.contextmenu);
-            var P,
-              e,
-              M = {
-                findElement: function (e) {
-                  if (1 === e.which && m.wtEnabledragdrop) {
-                    var e = angular.element(
-                        angular
-                          .element(e.target)
-                          .closest(".browseWallpaperImage")[0],
-                      ),
-                      t = e && e[0] && e[0].ctx;
-                    if (
-                      angular.isObject(t) &&
-                      angular.isObject(t.wallpaper) &&
-                      "downloadable" !== t.wallpaper.status
-                    )
-                      return { element: e, data: t.wallpaper };
-                  }
-                },
-              };
-            function A() {
-              (P && P.element && P.element.remove(), (P = void 0));
-            }
-            function T(e) {
-              ((e = angular.offsetToAncestor(e, c)),
-                (e = {
-                  left: Math.min(P.origin.left, e.left),
-                  top: Math.min(P.origin.top, e.top),
-                  width: Math.abs(P.origin.left - e.left),
-                  height: Math.abs(P.origin.top - e.top),
-                }));
-              (e.top + e.height > c[0].scrollHeight &&
-                (e.height = c[0].scrollHeight - e.top),
-                P.element.css(e));
-            }
-            function R() {
-              e && (e.cancel(), (e = void 0));
-            }
-            function B() {
-              function e(e) {
-                var t = z.getElementBounds(e);
-                z.checkBoundsOverlap(i, t) && a.push(e);
-              }
-              var a = [],
-                i = z.getElementBounds(P.element);
-              return (angular.forEach(n, e), angular.forEach(p, e), a);
-            }
-            if (
-              (H.registerInitiator(M),
-              c.mousedown(function (a) {
-                (R(),
-                  (e = H.beginAutoScroll("browseScroll", c)),
-                  1 === a.which &&
-                    m.wtEnabledragdrop &&
-                    a.target === c[0] &&
-                    H.beginDragTest(a, {
-                      start: function (e) {
-                        var t;
-                        ((t = a),
-                          (e = e),
-                          A(),
-                          (t = angular.offsetToAncestor(t, c)),
-                          (P = {
-                            origin: t,
-                            element: angular.element(
-                              document.createElement("div"),
-                            ),
-                          }).element.addClass(
-                            "browseWallpaperSelectionRectangle",
-                          ),
-                          c.append(P.element),
-                          T(e));
-                      },
-                      finish: function () {
-                        var e = B().map(function (e) {
-                          return e.ctx.wallpaper;
-                        });
-                        (m.wtSelectioncallback({ items: e, $event: a }),
-                          window.safeApply(m),
-                          A());
-                      },
-                      cancel: function () {
-                        A();
-                      },
-                      move: function (e) {
-                        T(e);
-                      },
-                    }));
-              }),
-              c.contextmenu(function (e) {
-                (m.wtMousecallback({ btn: "right", $event: e }),
-                  window.safeApply(m));
-              }),
-              F.mouseup(R),
-              !(
-                "explore" === m.wtTag ||
-                "exploreHighlights" === m.wtTag ||
-                (m.wtConfig && m.wtConfig.removePseudoElements)
-              ))
-            )
-              for (var I = 0; I < 20; ++I) {
-                var O = angular.element(document.createElement("div"));
-                (O.addClass("browseWallpaperImage pseudo"), g.push(O));
-              }
-            function D(e) {
-              if (angular.isArray(e)) {
-                for (var t = 0; t < Math.min(e.length, p.length); ++t)
-                  k(p[t], e[t]);
-                var a,
-                  i,
-                  n,
-                  o = f
-                    ? 0
-                    : ((e) => {
-                        if (!m.wtBlacklist) return 0;
-                        for (var t = 0, a = 0; a < e.length; ++a)
-                          e[a].authorsteamid &&
-                            m.wtBlacklist.includes(e[a].authorsteamid) &&
-                            ++t;
-                        return t;
-                      })(e),
-                  r = p.length !== e.length || (0 < o && void 0 === d);
-                if (
-                  (0 === o && d && (d.detach(), (d = void 0)),
-                  r &&
-                    angular.forEach(g, function (e) {
-                      e.detach();
-                    }),
-                  0 < u.length && p.length < e.length)
-                ) {
-                  for (
-                    var s = Math.min(e.length - p.length, u.length), t = 0;
-                    t < s;
-                    ++t
-                  )
-                    (k(u[t], e[p.length]), p.push(u[t]), c.append(u[t]));
-                  u.splice(0, s);
-                }
-                for (t = p.length; t < e.length; ++t) {
-                  var l = E(e[t]);
-                  (l.attr("id", "wpimg" + t), c.append(l), p.push(l));
-                }
-                if (e.length < p.length) {
-                  for (t = e.length; t < p.length; ++t)
-                    (u.push(p[t]), p[t].detach());
-                  p.splice(e.length, p.length - e.length);
-                }
-                (void 0 === d &&
-                  0 < o &&
-                  ((n = m.$new(!0)),
-                  ((a = angular.element(document.createElement("div")))[0].ctx =
-                    n),
-                  (a.ctx = n),
-                  a.addClass("browseWallpaperImage"),
-                  (i = angular.element(document.createElement("img"))).attr(
-                    "src",
-                    h,
-                  ),
-                  i.addClass("translucentBox"),
-                  a.append(i),
-                  (i = angular.element(document.createElement("div"))).addClass(
-                    "browseWallpaperBlacklistInfo",
-                  ),
-                  a.append(i),
-                  i.click(C.click),
-                  (n.hint = i),
-                  (d = a),
-                  c.append(d)),
-                  r &&
-                    angular.forEach(g, function (e) {
-                      c.append(e);
-                    }),
-                  (n = o),
-                  d &&
-                    d.ctx.hint.text(
-                      V.instant("ui_browse_gallery_block_info", {
-                        count: n,
-                      }).toString(),
+            ((l.title = g), u.append(g), p.append(u), d.append(p), c.append(d));
+            e = angular.element(document.createElement("div"));
+            return (e.addClass("selectBorder"), c.append(e), M(c), c);
+          }
+          (l.click(I.click),
+            l.dblclick(I.dblclick),
+            l.contextmenu(I.contextmenu),
+            n && (l.on("mouseover", re), l.on("mouseout", A)));
+          var O,
+            R,
+            ue = {
+              findElement: function (e) {
+                if (1 === e.which && f.wtEnabledragdrop) {
+                  var e = angular.element(
+                      angular
+                        .element(e.target)
+                        .closest(".browseWallpaperImage")[0],
                     ),
-                  0 < n
-                    ? c.addClass("blacklistTruncated")
-                    : c.removeClass("blacklistTruncated"));
-              } else
-                (angular.forEach(p, function (e) {
-                  e.detach();
-                }),
-                  (u = p.concat(u)),
-                  (p = []));
-            }
-            function W() {
-              ("exploreHighlights" !== m.wtTag &&
-                "homeHighlights" !== m.wtTag) ||
-                p.forEach((e) => {
-                  switch (e.ctx.wallpaper.category) {
-                    case "creator":
-                      var t =
-                        m.wtSteamUserInfos &&
-                        m.wtSteamUserInfos[e.ctx.wallpaper.itemid];
-                      ((e.ctx.wallpaper.queryTitle = t && t.name),
-                        (e.ctx.wallpaper.avatar =
-                          (t && t.avatar) || "images/noavatar.jpg"));
-                      break;
-                    case "collection":
-                      delete e.ctx.wallpaper.avatar;
-                  }
-                  w(e);
-                });
-            }
-            ((m.rebuildGallery = D),
-              m.$watch("wtWallpapers", function (e, t) {
-                ((angular.isArray(e) &&
-                  angular.isArray(t) &&
-                  e.length === t.length &&
-                  0 !== e.length &&
-                  0 !== t.length &&
-                  e[0].workshopid === t[0].workshopid) ||
-                  (f = !1),
-                  D(e),
-                  W());
-              }),
-              m.$watch("wtFolders", function (e) {
-                if (
-                  (angular.forEach(n, function (e) {
-                    e.remove();
-                  }),
-                  (n = []),
-                  angular.isArray(e))
-                )
-                  for (var t = e.length - 1; 0 <= t; --t) {
-                    var a = E(e[t]);
-                    (a.attr("id", "wpfolder" + t), c.prepend(a), n.push(a));
-                  }
-              }),
-              m.$watch(
-                "wtWallpaperFlags",
-                function () {
-                  angular.forEach(p, y);
-                },
-                !0,
-              ),
-              m.$watch("wtSelection", function (t) {
-                var a;
-                (o && o.ctx.wallpaper === t) ||
-                  ((a = !1),
-                  angular.forEach(p, function (e) {
-                    e.ctx.wallpaper === t && (l(e), (a = !0));
-                  }),
-                  a) ||
-                  l();
-              }),
-              m.$watch(
-                "wtMultiselection",
-                function () {
-                  (angular.forEach(p, function (e) {
-                    _(e);
-                  }),
-                    angular.forEach(n, function (e) {
-                      _(e);
-                    }));
-                },
-                !0,
-              ),
-              m.$watch("wtTag", function (e, t) {
-                e && t && e !== t && (D(), (u = []), D(m.wtWallpapers), W());
-              }),
-              m.$watch(
-                "wtSteamUserInfos",
-                function () {
-                  W();
-                },
-                !0,
-              ),
-              m.$on("$destroy", function () {
-                (H.unregisterInitiator(M),
-                  angular.forEach(s, function (e) {
-                    e.$destroy();
-                  }),
-                  (s = []));
-              }),
-              m.$on("onInternalDropStart", function () {
-                j(function () {
-                  t = !0;
-                });
-              }),
-              m.$on("onInternalDropStop", function () {
-                j(function () {
-                  t = !1;
-                });
+                    t = e && e[0] && e[0].ctx;
+                  if (
+                    angular.isObject(t) &&
+                    angular.isObject(t.wallpaper) &&
+                    "downloadable" !== t.wallpaper.status
+                  )
+                    return { element: e, data: t.wallpaper };
+                }
+              },
+            };
+          function D() {
+            (O && O.element && O.element.remove(), (O = void 0));
+          }
+          function ge(e) {
+            ((e = angular.offsetToAncestor(e, l)),
+              (e = {
+                left: Math.min(O.origin.left, e.left),
+                top: Math.min(O.origin.top, e.top),
+                width: Math.abs(O.origin.left - e.left),
+                height: Math.abs(O.origin.top - e.top),
               }));
-          },
-        };
-      },
-    ];
+            (e.top + e.height > l[0].scrollHeight &&
+              (e.height = l[0].scrollHeight - e.top),
+              O.element.css(e));
+          }
+          function W() {
+            (R && (R.cancel(), (R = void 0)), we.off("mouseup", W));
+          }
+          function me() {
+            function e(e) {
+              var t = Se.getElementBounds(e);
+              Se.checkBoundsOverlap(n, t) && i.push(e);
+            }
+            var i = [],
+              n = Se.getElementBounds(O.element);
+            return (angular.forEach(a, e), angular.forEach(o, e), i);
+          }
+          function fe(e) {
+            if (0 === v.size) return 0;
+            for (var t = 0, i = 0; i < e.length; ++i)
+              e[i].authorsteamid && v.has(e[i].authorsteamid) && ++t;
+            return t;
+          }
+          function he(e) {
+            (Q(e), e.detach());
+          }
+          function ve(e) {
+            if (angular.isArray(e)) {
+              for (var t = 0; t < Math.min(e.length, o.length); ++t)
+                Z(o[t], e[t]);
+              var i = h ? 0 : fe(e);
+              if (
+                (0 === i && r && (T(r), (r = void 0)),
+                0 < s.length && o.length < e.length)
+              ) {
+                for (
+                  var n = Math.min(e.length - o.length, s.length), t = 0;
+                  t < n;
+                  ++t
+                )
+                  (Z(s[t], e[o.length]), o.push(s[t]), l.append(s[t]));
+                s.splice(0, n);
+              }
+              for (t = o.length; t < e.length; ++t) {
+                var a = pe(e[t]);
+                (a.attr("id", "wpimg" + t), l.append(a), o.push(a));
+              }
+              if (e.length < o.length) {
+                for (t = e.length; t < o.length; ++t)
+                  (c === o[t][0] && A(), s.push(o[t]), he(o[t]));
+                o.splice(e.length, o.length - e.length);
+              }
+              (void 0 === r && 0 < i && ((r = ce()), l.append(r)), de(i));
+            } else (A(), angular.forEach(o, he), (s = o.concat(s)), (o = []));
+            x();
+          }
+          function _e(e) {
+            if ((le(a), angular.isArray(e)))
+              for (var t = e.length - 1; 0 <= t; --t) {
+                var i = e[t],
+                  n = pe(i);
+                (n.attr("id", "wpfolder" + t),
+                  i === f.wtSelection && P(n),
+                  l.prepend(n),
+                  a.push(n));
+              }
+          }
+          function be(e) {
+            switch (e) {
+              case "assetworkshop":
+                return "asset";
+              case "exploreHighlights":
+              case "homeHighlights":
+                return "highlight";
+              default:
+                return "normal";
+            }
+          }
+          (Ce.registerInitiator(ue),
+            l.mousedown(function (i) {
+              1 === i.which &&
+                f.wtEnabledragdrop &&
+                i.target === l[0] &&
+                (W(),
+                (R = Ce.beginAutoScroll("browseScroll", l)),
+                we.on("mouseup", W),
+                Ce.beginDragTest(i, {
+                  start: function (e) {
+                    var t;
+                    ((t = i),
+                      (e = e),
+                      D(),
+                      (t = angular.offsetToAncestor(t, l)),
+                      (O = {
+                        origin: t,
+                        element: angular.element(document.createElement("div")),
+                      }).element.addClass("browseWallpaperSelectionRectangle"),
+                      l.append(O.element),
+                      ge(e));
+                  },
+                  finish: function () {
+                    var e = me().map(function (e) {
+                      return e.ctx.wallpaper;
+                    });
+                    (f.wtSelectioncallback({ items: e, $event: i }),
+                      window.safeApply(f),
+                      D(),
+                      W());
+                  },
+                  cancel: function () {
+                    (D(), W());
+                  },
+                  move: function (e) {
+                    ge(e);
+                  },
+                }));
+            }),
+            (f.rebuildGallery = ve),
+            f.$watch("wtWallpapers", function (e, t) {
+              ((angular.isArray(e) &&
+                angular.isArray(t) &&
+                e.length === t.length &&
+                0 !== e.length &&
+                0 !== t.length &&
+                e[0].workshopid === t[0].workshopid) ||
+                (h = !1),
+                ve(e));
+            }),
+            f.$watch("wtFolders", _e),
+            f.$watch(
+              "wtWallpaperFlags",
+              function () {
+                angular.forEach(o, Y);
+              },
+              !0,
+            ),
+            f.$watch("wtSelection", function (t) {
+              var i;
+              (p && p.ctx.wallpaper === t) ||
+                ((i = !1),
+                angular.forEach(o, function (e) {
+                  e.ctx.wallpaper === t && (P(e), (i = !0));
+                }),
+                i) ||
+                P();
+            }),
+            f.$watchCollection("wtMultiselection", function (e) {
+              ((L = new Set(e || [])),
+                angular.forEach(o, function (e) {
+                  K(e);
+                }),
+                angular.forEach(a, function (e) {
+                  K(e);
+                }));
+            }),
+            f.$watchCollection("wtBlacklist", function (e) {
+              ((v = new Set(e || [])), angular.forEach(o, J));
+              ((e = angular.isArray(f.wtWallpapers) ? f.wtWallpapers : []),
+                (e = h ? 0 : fe(e)));
+              (0 === e && r
+                ? (T(r), (r = void 0))
+                : 0 < e && !r && ((r = ce()), l.append(r)),
+                de(e),
+                x());
+            }),
+            f.$watch("wtTag", function (e, t) {
+              e !== t &&
+                (be(e) !== be(t)
+                  ? (le(o),
+                    le(s),
+                    _e(f.wtFolders),
+                    r && (T(r), (r = void 0)),
+                    ve(f.wtWallpapers))
+                  : (angular.forEach(o, M), angular.forEach(a, M)));
+            }),
+            f.$watch(
+              "wtSteamUserInfos",
+              function () {
+                ("exploreHighlights" !== f.wtTag &&
+                  "homeHighlights" !== f.wtTag) ||
+                  angular.forEach(o, M);
+              },
+              !0,
+            ),
+            f.$watchGroup(
+              [
+                "wtSize",
+                "wtConfig.itemMinWidth",
+                "wtConfig.itemMaxWidth",
+                "wtConfig.itemGap",
+                "wtConfig.fixedSize",
+              ],
+              x,
+            ),
+            f.$on("$destroy", function () {
+              (Ce.unregisterInitiator(ue),
+                W(),
+                D(),
+                l.off("click", I.click),
+                l.off("dblclick", I.dblclick),
+                l.off("contextmenu", I.contextmenu),
+                l.off("mouseover", re),
+                l.off("mouseout", A),
+                $(),
+                d && (window.cancelAnimationFrame(d), (d = void 0)),
+                u && (window.cancelAnimationFrame(u), (u = void 0)),
+                (w = !1),
+                delete l[0].wallpaperThumbnail,
+                angular.forEach(o, se),
+                angular.forEach(s, se),
+                angular.forEach(m, function (e) {
+                  e.$$destroyed || e.$destroy();
+                }),
+                (m = []));
+            }),
+            f.$on("onInternalDropStart", function () {
+              ke(function () {
+                i = !0;
+              });
+            }),
+            f.$on("onInternalDropStop", function () {
+              ke(function () {
+                i = !1;
+              });
+            }));
+        },
+      };
+    },
+  ];
 
     // Dependency closure: BrowseWallpapersCtrl opens the modal types
     // "steamLogin" / "addDownloadAccount"; their templates and controllers are
@@ -2977,279 +3381,295 @@
     "$rootScope",
     "$timeout",
     "$uibModal",
-    function (i, o, r, s) {
+    function (n, r, o, s) {
       var l = 0,
-        n = this;
-      ((this.open = function (e, t, a) {
-        var i = {
+        a = this;
+      ((this.open = function (e, t, i) {
+        var n = {
           animation: !0,
           backdrop: "static",
-          backdropClass: a && a.backdropClass,
+          windowTopClass: "modalTop",
+          backdropClass: i && i.backdropClass,
           resolve: t,
         };
         switch (e) {
           case "steamLogin":
-            ((i.templateUrl = "views/modals/steamloginmodal.html"),
-              (i.controller = "SteamLoginModalCtrl"),
-              (i.size = "md"));
+            ((n.templateUrl = "views/modals/steamloginmodal.html"),
+              (n.controller = "SteamLoginModalCtrl"),
+              (n.size = "md"));
             break;
           case "addDownloadAccount":
-            ((i.templateUrl = "views/modals/addaccountmodal.html"),
-              (i.controller = "AddAccountModalCtrl"),
-              (i.size = "md"));
+            ((n.templateUrl = "views/modals/addaccountmodal.html"),
+              (n.controller = "AddAccountModalCtrl"),
+              (n.size = "md"));
             break;
-          
           case "editorWelcome":
-            ((i.templateUrl = "views/modals/editorwelcomemodal.html"),
-              (i.controller = "EditorWelcomeModalCtrl"));
+            ((n.templateUrl = "views/modals/editorwelcomemodal.html"),
+              (n.controller = "EditorWelcomeModalCtrl"));
             break;
           case "editorOpenWallpaper":
-            ((i.templateUrl = "views/modals/editoropenwallpapermodal.html"),
-              (i.controller = "EditorOpenWallpaperModalCtrl"),
-              (i.windowClass = "modal-dialog-full"));
+            ((n.templateUrl = "views/modals/editoropenwallpapermodal.html"),
+              (n.controller = "EditorOpenWallpaperModalCtrl"),
+              (n.windowClass = "modal-dialog-full"));
             break;
           case "editorSteamPublish":
-            ((i.templateUrl = "views/modals/editorsteampublishmodal.html"),
-              (i.controller = "EditorSteamPublishModalCtrl"),
-              (i.size = "lg"));
+            ((n.templateUrl = "views/modals/editorsteampublishmodal.html"),
+              (n.controller = "EditorSteamPublishModalCtrl"),
+              (n.size = "lg"));
             break;
           case "editorImportModel":
-            ((i.templateUrl = "views/modals/editorimportmodelmodal.html"),
-              (i.controller = "EditorImportModelModalCtrl"),
-              (i.windowClass = "modal-dialog-allow-overflow"),
-              (i.size = "mlg"));
+            ((n.templateUrl = "views/modals/editorimportmodelmodal.html"),
+              (n.controller = "EditorImportModelModalCtrl"),
+              (n.windowClass = "modal-dialog-allow-overflow"),
+              (n.size = "mlg"));
             break;
           case "editorProjectSettings":
-            ((i.templateUrl = "views/modals/editorprojectsettingsmodal.html"),
-              (i.controller = "EditorProjectSettingsModalCtrl"),
-              (i.size = "slg"));
+            ((n.templateUrl = "views/modals/editorprojectsettingsmodal.html"),
+              (n.controller = "EditorProjectSettingsModalCtrl"),
+              (n.size = "slg"));
             break;
           case "editorTemplateWizard":
-            ((i.templateUrl = "views/modals/editortemplatewizardmodal.html"),
-              (i.controller = "EditorTemplateWizardModalCtrl"));
+            ((n.templateUrl = "views/modals/editortemplatewizardmodal.html"),
+              (n.controller = "EditorTemplateWizardModalCtrl"));
             break;
           case "editorWorkshopRules":
-            ((i.resolve = { data: {} }),
-              (i.templateUrl = "views/modals/editorworkshoprules.html"),
-              (i.controller = "EditorWorkshopRulesModalCtrl"));
+            ((n.resolve = { data: {} }),
+              (n.templateUrl = "views/modals/editorworkshoprules.html"),
+              (n.controller = "EditorWorkshopRulesModalCtrl"));
             break;
           case "editorEffectList":
-            ((i.templateUrl = "views/modals/editoreffectlistmodal.html"),
-              (i.controller = "EditorEffectListModalCtrl"),
-              (i.size = "xlg"));
+            ((n.templateUrl = "views/modals/editoreffectlistmodal.html"),
+              (n.controller = "EditorEffectListModalCtrl"),
+              (n.size = "xlg"));
             break;
           case "editorParticleEditor":
-            ((i.templateUrl = "views/modals/editorparticleeditormodal.html"),
-              (i.controller = "EditorParticleEditorModalCtrl"),
-              (i.size = "xlg"));
+            ((n.templateUrl = "views/modals/editorparticleeditormodal.html"),
+              (n.controller = "EditorParticleEditorModalCtrl"),
+              (n.size = "xlg"));
             break;
           case "editorModelEditor":
-            ((i.templateUrl = "views/modals/editormodeleditormodal.html"),
-              (i.controller = "EditorModelEditorModalCtrl"),
-              (i.size = "xlg"));
+            ((n.templateUrl = "views/modals/editormodeleditormodal.html"),
+              (n.controller = "EditorModelEditorModalCtrl"),
+              (n.windowClass = "modal-dialog-full modal-model-editor"));
+            break;
+          case "editorAnimationSelect":
+            ((n.templateUrl = "views/modals/editoranimationselectmodal.html"),
+              (n.controller = "EditorAnimationSelectModalCtrl"),
+              (n.size = "mlg"));
             break;
           case "editorMaterials":
-            ((i.templateUrl = "views/modals/editormaterialsmodal.html"),
-              (i.controller = "EditorMaterialsModalCtrl"),
-              (i.windowClass = "modal-dialog-full"));
+            ((n.templateUrl = "views/modals/editormaterialsmodal.html"),
+              (n.controller = "EditorMaterialsModalCtrl"),
+              (n.windowClass = "modal-dialog-full"));
             break;
           case "editorRating":
-            ((i.templateUrl = "views/modals/editorratingmodal.html"),
-              (i.controller = "EditorRatingModalCtrl"),
-              (i.size = "mlg"));
+            ((n.templateUrl = "views/modals/editorratingmodal.html"),
+              (n.controller = "EditorRatingModalCtrl"),
+              (n.size = "mlg"));
             break;
           case "editorUserProperties":
-            ((i.templateUrl = "views/modals/editoruserpropertiesmodal.html"),
-              (i.controller = "EditorUserPropertiesModalCtrl"));
+            ((n.templateUrl = "views/modals/editoruserpropertiesmodal.html"),
+              (n.controller = "EditorUserPropertiesModalCtrl"));
             break;
           case "editorUserPropertyDetails":
-            ((i.templateUrl =
+            ((n.templateUrl =
               "views/modals/editoruserpropertydetailsmodal.html"),
-              (i.controller = "EditorUserPropertyDetailsModalCtrl"));
+              (n.controller = "EditorUserPropertyDetailsModalCtrl"));
+            break;
+          case "editorUserPropertyTranslations":
+            ((n.templateUrl =
+              "views/modals/editoruserpropertytranslationsmodal.html"),
+              (n.controller = "EditorUserPropertyTranslationsModalCtrl"),
+              (n.size = "lg"));
             break;
           case "editorSelectAssets":
-            ((i.templateUrl = "views/modals/editorselectassetsmodal.html"),
-              (i.controller = "EditorSelectAssetsModalCtrl"));
+            ((n.templateUrl = "views/modals/editorselectassetsmodal.html"),
+              (n.controller = "EditorSelectAssetsModalCtrl"));
             break;
           case "editorAnimationOptions":
-            ((i.templateUrl = "views/modals/editoranimationoptionsmodal.html"),
-              (i.controller = "EditorAnimationOptionsModalCtrl"));
+            ((n.templateUrl = "views/modals/editoranimationoptionsmodal.html"),
+              (n.controller = "EditorAnimationOptionsModalCtrl"));
             break;
           case "editorAnimationEvents":
-            ((i.templateUrl = "views/modals/editoranimationeventsmodal.html"),
-              (i.controller = "EditorAnimationEventsModalCtrl"));
+            ((n.templateUrl = "views/modals/editoranimationeventsmodal.html"),
+              (n.controller = "EditorAnimationEventsModalCtrl"));
             break;
           case "editorAnimationHelp":
-            ((i.templateUrl = "views/modals/editoranimationhelpmodal.html"),
-              (i.controller = "GenericConfirmModalCtrl"));
+            ((n.templateUrl = "views/modals/editoranimationhelpmodal.html"),
+              (n.controller = "GenericConfirmModalCtrl"));
             break;
           case "editorBoneConstraints":
-            ((i.templateUrl = "views/modals/editorboneconstraintsmodal.html"),
-              (i.controller = "EditorBoneConstraintsModalCtrl"));
+            ((n.templateUrl = "views/modals/editorboneconstraintsmodal.html"),
+              (n.controller = "EditorBoneConstraintsModalCtrl"));
             break;
           case "editorBoneBlendRules":
-            ((i.templateUrl = "views/modals/editorboneblendrulesmodal.html"),
-              (i.controller = "EditorBoneBlendRulesModalCtrl"));
+            ((n.templateUrl = "views/modals/editorboneblendrulesmodal.html"),
+              (n.controller = "EditorBoneBlendRulesModalCtrl"));
             break;
           case "editorSettings":
-            ((i.templateUrl = "views/modals/editorsettingsmodal.html"),
-              (i.controller = "EditorSettingsModalCtrl"));
+            ((n.templateUrl = "views/modals/editorsettingsmodal.html"),
+              (n.controller = "EditorSettingsModalCtrl"));
             break;
           case "editorDeleteUploads":
-            ((i.templateUrl = "views/modals/editordeleteuploadsmodal.html"),
-              (i.controller = "EditorDeleteUploadsModalCtrl"),
-              (i.windowClass = "modal-dialog-full"));
+            ((n.templateUrl = "views/modals/editordeleteuploadsmodal.html"),
+              (n.controller = "EditorDeleteUploadsModalCtrl"),
+              (n.windowClass = "modal-dialog-full"));
             break;
           case "editorCharacterSeparation":
-            ((i.templateUrl =
+            ((n.templateUrl =
               "views/modals/editorcharacterseparationmodal.html"),
-              (i.controller = "EditorCharacterSeparationModalCtrl"),
-              (i.windowClass = "modal-dialog-full"));
+              (n.controller = "EditorCharacterSeparationModalCtrl"),
+              (n.windowClass = "modal-dialog-full"));
+            break;
+          case "editorPuppetAppearances":
+            ((n.templateUrl = "views/modals/editorpuppetappearancesmodal.html"),
+              (n.controller = "EditorPuppetAppearancesModalCtrl"),
+              (n.windowClass = "modal-dialog-full"));
             break;
           case "editorExpressionMatrix":
-            ((i.templateUrl = "views/modals/editorexpressionmatrixmodal.html"),
-              (i.controller = "EditorExpressionMatrixModalCtrl"));
+            ((n.templateUrl = "views/modals/editorexpressionmatrixmodal.html"),
+              (n.controller = "EditorExpressionMatrixModalCtrl"));
             break;
           case "editorBlendShapeSettings":
-            ((i.templateUrl =
+            ((n.templateUrl =
               "views/modals/editorblendshapesettingsmodal.html"),
-              (i.controller = "EditorBlendShapeSettingsModalCtrl"));
+              (n.controller = "EditorBlendShapeSettingsModalCtrl"));
             break;
           case "editorExport":
-            ((i.templateUrl = "views/modals/editorexportmodal.html"),
-              (i.controller = "EditorExportModalCtrl"));
+            ((n.templateUrl = "views/modals/editorexportmodal.html"),
+              (n.controller = "EditorExportModalCtrl"));
             break;
           case "editorEula":
-            ((i.templateUrl = "views/modals/editoreulamodal.html"),
-              (i.controller = "EditorEULAModalCtrl"));
+            ((n.templateUrl = "views/modals/editoreulamodal.html"),
+              (n.controller = "EditorEULAModalCtrl"));
             break;
           case "editorCleanProject":
-            ((i.templateUrl = "views/modals/editorcleanproject.html"),
-              (i.controller = "EditorCleanProjectModalCtrl"));
+            ((n.templateUrl = "views/modals/editorcleanproject.html"),
+              (n.controller = "EditorCleanProjectModalCtrl"));
             break;
           case "editorSystemResources":
-            ((i.templateUrl = "views/modals/editorsystemresourcesmodal.html"),
-              (i.controller = "EditorSystemResourcesModalCtrl"));
+            ((n.templateUrl = "views/modals/editorsystemresourcesmodal.html"),
+              (n.controller = "EditorSystemResourcesModalCtrl"));
             break;
           case "openFromUrl":
-            ((i.templateUrl = "views/modals/openfromurlmodal.html"),
-              (i.controller = "OpenFromUrlModalCtrl"));
+            ((n.templateUrl = "views/modals/openfromurlmodal.html"),
+              (n.controller = "OpenFromUrlModalCtrl"));
             break;
           case "changelog":
-            ((i.templateUrl = "views/modals/settingschangelogmodal.html"),
-              (i.controller = "SettingsChangelogModalCtrl"),
-              (i.size = "lg"));
+            ((n.templateUrl = "views/modals/settingschangelogmodal.html"),
+              (n.controller = "SettingsChangelogModalCtrl"),
+              (n.size = "lg"));
             break;
           case "settingsPerApplication":
-            ((i.templateUrl = "views/modals/settingsperapplicationmodal.html"),
-              (i.controller = "SettingsPerApplicationModalCtrl"));
+            ((n.templateUrl = "views/modals/settingsperapplicationmodal.html"),
+              (n.controller = "SettingsPerApplicationModalCtrl"));
             break;
           case "settingsHotkeys":
-            ((i.templateUrl = "views/modals/settingshotkeysmodal.html"),
-              (i.controller = "SettingsHotkeysModalCtrl"));
+            ((n.templateUrl = "views/modals/settingshotkeysmodal.html"),
+              (n.controller = "SettingsHotkeysModalCtrl"));
             break;
           case "settingsPlugin":
-            ((i.templateUrl = "views/modals/settingspluginmodal.html"),
-              (i.controller = "SettingsPluginModalCtrl"));
+            ((n.templateUrl = "views/modals/settingspluginmodal.html"),
+              (n.controller = "SettingsPluginModalCtrl"));
             break;
           case "settingsMediaBlocklist":
-            ((i.templateUrl = "views/modals/settingsmediablocklistmodal.html"),
-              (i.controller = "SettingsMediaBlocklistCtrl"));
+            ((n.templateUrl = "views/modals/settingsmediablocklistmodal.html"),
+              (n.controller = "SettingsMediaBlocklistCtrl"));
             break;
           case "settingsManageMonitors":
-            ((i.templateUrl = "views/modals/settingsmanagemonitorsmodal.html"),
-              (i.controller = "SettingsManageMonitorsCtrl"));
+            ((n.templateUrl = "views/modals/settingsmanagemonitorsmodal.html"),
+              (n.controller = "SettingsManageMonitorsCtrl"));
             break;
           case "browseCollections":
-            ((i.templateUrl = "views/modals/browsecollectionsmodal.html"),
-              (i.controller = "BrowseCollectionsModalCtrl"));
+            ((n.templateUrl = "views/modals/browsecollectionsmodal.html"),
+              (n.controller = "BrowseCollectionsModalCtrl"));
             break;
           case "browsePlaylistSettings":
-            ((i.templateUrl = "views/modals/browseplaylistsettingsmodal.html"),
-              (i.controller = "BrowsePlaylistSettingsModalCtrl"));
+            ((n.templateUrl = "views/modals/browseplaylistsettingsmodal.html"),
+              (n.controller = "BrowsePlaylistSettingsModalCtrl"));
             break;
           case "browseSplitMonitor":
-            ((i.templateUrl = "views/modals/browsesplitmonitormodal.html"),
-              (i.controller = "BrowseSplitMonitorModalCtrl"));
+            ((n.templateUrl = "views/modals/browsesplitmonitormodal.html"),
+              (n.controller = "BrowseSplitMonitorModalCtrl"));
             break;
           case "browseWallpaperSharePreset":
-            ((i.templateUrl =
+            ((n.templateUrl =
               "views/modals/browsewallpapersharepresetmodal.html"),
-              (i.controller = "BrowseWallpaperSharePresetModalCtrl"));
+              (n.controller = "BrowseWallpaperSharePresetModalCtrl"));
             break;
           case "browseWallpaperWorkshopInfo":
-            ((i.templateUrl =
+            ((n.templateUrl =
               "views/modals/browsewallpaperworkshopinfomodal.html"),
-              (i.controller = "BrowseWallpaperWorkshopInfoModalCtrl"));
+              (n.controller = "BrowseWallpaperWorkshopInfoModalCtrl"));
             break;
           case "browseReport":
-            ((i.templateUrl = "views/modals/browsereportmodal.html"),
-              (i.controller = "BrowseReportModalCtrl"));
+            ((n.templateUrl = "views/modals/browsereportmodal.html"),
+              (n.controller = "BrowseReportModalCtrl"));
             break;
           case "browseExploreCreateQuery":
-            ((i.templateUrl =
+            ((n.templateUrl =
               "views/modals/browseexplorecreatequerymodal.html"),
-              (i.controller = "BrowseExploreCreateQueryModalCtrl"));
+              (n.controller = "BrowseExploreCreateQueryModalCtrl"));
             break;
           case "browseAssignHotkey":
-            ((i.templateUrl = "views/modals/browseassignhotkey.html"),
-              (i.controller = "BrowseAssignHotkeyModalCtrl"));
+            ((n.templateUrl = "views/modals/browseassignhotkey.html"),
+              (n.controller = "BrowseAssignHotkeyModalCtrl"));
             break;
           case "browseSetDefaults":
-            ((i.templateUrl = "views/modals/browsesetdefaultsmodal.html"),
-              (i.controller = "BrowseSetDefaultsModalCtrl"));
+            ((n.templateUrl = "views/modals/browsesetdefaultsmodal.html"),
+              (n.controller = "BrowseSetDefaultsModalCtrl"));
             break;
           case "browseResolutionSettings":
-            ((i.templateUrl =
+            ((n.templateUrl =
               "views/modals/browseresolutionsettingsmodal.html"),
-              (i.controller = "BrowseResolutionSettingsModalCtrl"));
+              (n.controller = "BrowseResolutionSettingsModalCtrl"));
             break;
           case "browseMobileUpload":
-            ((i.templateUrl = "views/modals/browsemobileuploadmodal.html"),
-              (i.controller = "BrowseMobileUploadModalCtrl"),
-              (i.size = "mlg"));
+            ((n.templateUrl = "views/modals/browsemobileuploadmodal.html"),
+              (n.controller = "BrowseMobileUploadModalCtrl"),
+              (n.size = "mlg"));
             break;
           case "browseMobilePermissionsMissing":
-            ((i.templateUrl =
+            ((n.templateUrl =
               "views/modals/browsemobilepermissionsmissing.html"),
-              (i.controller = "GenericConfirmModalCtrl"));
+              (n.controller = "GenericConfirmModalCtrl"));
             break;
           case "browseAssignUserShortcut":
-            ((i.templateUrl = "views/modals/browseassignusershortcut.html"),
-              (i.controller = "BrowseAssignUserShortcutModalCtrl"));
+            ((n.templateUrl = "views/modals/browseassignusershortcut.html"),
+              (n.controller = "BrowseAssignUserShortcutModalCtrl"));
             break;
           case "genericConfirm":
-            ((i.templateUrl = "views/modals/genericconfirmmodal.html"),
-              (i.controller = "GenericConfirmModalCtrl"));
+            ((n.templateUrl = "views/modals/genericconfirmmodal.html"),
+              (n.controller = "GenericConfirmModalCtrl"));
             break;
           case "ageGate":
-            ((i.templateUrl = "views/modals/agegatemodal.html"),
-              (i.controller = "AgeGateModalCtrl"));
+            ((n.templateUrl = "views/modals/agegatemodal.html"),
+              (n.controller = "AgeGateModalCtrl"));
             break;
           case "dlcPrompt":
-            ((i.templateUrl = "views/modals/dlcpromptmodal.html"),
-              (i.controller = "DLCPromptModalCtrl"));
+            ((n.templateUrl = "views/modals/dlcpromptmodal.html"),
+              (n.controller = "DLCPromptModalCtrl"));
             break;
           case "queryWorkshop":
-            ((i.templateUrl = "views/modals/queryworkshopmodal.html"),
-              (i.controller = "QueryWorkshopModalCtrl"),
-              (i.windowClass = "modal-dialog-flex"));
+            ((n.templateUrl = "views/modals/queryworkshopmodal.html"),
+              (n.controller = "QueryWorkshopModalCtrl"),
+              (n.windowClass = "modal-dialog-flex"));
         }
-        function n() {
+        function a() {
           ((_preventModalClose = !1),
-            r(function () {
-              o.$broadcast("previewtoggle", -1);
+            o(function () {
+              r.$broadcast("previewtoggle", -1);
             }, 350),
-            o.$broadcast("modalVisible", --l));
+            r.$broadcast("modalVisible", --l));
         }
-        a && a.size && (i.size = a.size);
-        t = s.open(i);
+        i && i.size && (n.size = i.size);
+        t = s.open(n);
         return (
           t.opened.then(function () {
-            (o.$broadcast("previewtoggle", 1),
-              o.$broadcast("modalVisible", ++l));
+            (r.$broadcast("previewtoggle", 1),
+              r.$broadcast("modalVisible", ++l));
           }),
-          t.result.then(n).catch(n),
+          t.result.then(a).catch(a),
           t.result
         );
       }),
@@ -3257,10 +3677,10 @@
           _preventModalClose = e;
         }),
         (this.showHighPriorityWarning = function (e, t) {
-          var a = i.when();
-          return (a =
+          var i = n.when();
+          return (i =
             e && !t.hasshownhighprioritywarning
-              ? n
+              ? a
                   .open("genericConfirm", {
                     data: {
                       title: "ui_settings_highpriority_warning_header",
@@ -3272,10 +3692,13 @@
                   .then(function () {
                     t.hasshownhighprioritywarning = !0;
                   })
-              : a);
+              : i);
         }),
         (this.isAnyModalVisible = function () {
           return 0 < l;
+        }),
+        (this.getModalDepth = function () {
+          return l;
         }));
     },
   ];
@@ -14380,7 +14803,7 @@
     // the name included, because bootstrap does provider[method].apply(provider, args).
     var patched = {
       "$compileProvider:directive:titlebar": ["titlebar", titlebar],
-      "$provide:factory:localeLoader": ["localeLoader", localeLoader],
+      "$provide:provider:localeLoader": ["localeLoader", localeLoader],
       "$compileProvider:directive:wallpaperThumbnail": ["wallpaperThumbnail", wallpaperThumbnail],
       "$provide:service:modals": ["modals", modals],
       "$controllerProvider:register:BrowseWallpapersCtrl": ["BrowseWallpapersCtrl", browseWallpapers],
@@ -14417,7 +14840,7 @@
     "$translate",
     "modals",
     "toastr",
-    function (t, a, i, n, o, r) {
+    function (t, i, n, a, r, o) {
       var s,
         l,
         c,
@@ -14425,13 +14848,13 @@
         p,
         u,
         g,
-        f,
-        e,
         m,
-        v = [],
+        e,
+        f,
         h = [],
-        b = [],
+        v = [],
         _ = [],
+        b = [],
         y = [],
         w = [],
         k = 0,
@@ -14452,13 +14875,13 @@
           maxSelectionSize: 3,
         },
         C = angular.copy(S),
-        E = ((C.flat = !0), angular.copy(S));
-      function P(e) {
+        P = ((C.flat = !0), angular.copy(S));
+      function E(e) {
         e = e.toString(16);
         return 1 === e.length ? "0" + e : e;
       }
-      function M(e, t, a) {
-        return "#" + P(e) + P(t) + P(a);
+      function M(e, t, i) {
+        return "#" + E(e) + E(t) + E(i);
       }
       function A(e) {
         e = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(e);
@@ -14470,26 +14893,26 @@
             }
           : { r: 0, g: 0, b: 0 };
       }
-      ((E.showPalette = !1),
-        (E.showInput = !1),
-        (E.containerClassName = "spectrumHueOnly"),
+      ((P.showPalette = !1),
+        (P.showInput = !1),
+        (P.containerClassName = "spectrumHueOnly"),
         (this.formatSize = function (e, t) {
-          var a, i;
+          var i, n;
           return angular.isString(e)
             ? e
-            : ((a = Math.round(e)),
+            : ((i = Math.round(e)),
               (e = Math.round(e / 1024)),
-              0 < (i = Math.round(e / 1024))
-                ? i + " MB"
+              0 < (n = Math.round(e / 1024))
+                ? n + " MB"
                 : 0 < e || !t
                   ? e + " kB"
-                  : a + " bytes");
+                  : i + " bytes");
         }),
         (this.getAvailableTags = function (e) {
-          return angular.copy(e ? h : v);
+          return angular.copy(e ? v : h);
         }),
         (this.getResolutionTags = function () {
-          return angular.copy(b);
+          return angular.copy(_);
         }),
         (this.getWallpaperSourceTags = function () {
           return [
@@ -14512,10 +14935,6 @@
             { value: "Scene", label: "ui_browse_filter_type_scene" },
             { value: "Video", label: "ui_browse_filter_type_video" },
             { value: "Web", label: "ui_browse_filter_type_web" },
-            {
-              value: "Application",
-              label: "ui_browse_filter_type_application",
-            },
           ];
         }),
         (this.getWallpaperRatingTags = function () {
@@ -14528,25 +14947,36 @@
             { value: "Mature", label: "ui_workshop_tags_rating_mature" },
           ];
         }),
-        (this.setAvailableTags = function (e, t, a) {
-          ((v = e),
-            angular.isArray(t) && (h = t),
-            angular.isArray(a) && (b = a));
+        (this.setAvailableTags = function (e, t, i) {
+          ((h = e),
+            angular.isArray(t) && (v = t),
+            angular.isArray(i) && (_ = i));
         }),
         (this.setAvailableAssetTags = function (e, t) {
-          ((_ = e), (y = t));
+          ((b = e), (y = t));
         }),
         (this.getAssetTypeTags = function () {
-          return angular.copy(_);
+          return angular.copy(b);
         }),
         (this.getAssetGenreTags = function () {
           return angular.copy(y);
+        }),
+        (this.normalizeTag = function (e, t) {
+          var i;
+          return (
+            (angular.isString(e) &&
+              ((i = e.toLowerCase()),
+              t.find(function (e) {
+                return e.toLowerCase() === i;
+              }))) ||
+            e
+          );
         }),
         (this.prepareTagForTranslation = function (e) {
           return (e && e.toLowerCase().replace(/[\- ]/g, "_")) || "";
         }),
         (this.translateTag = function (t) {
-          return n("ui_workshop_tags_" + x.prepareTagForTranslation(t))
+          return a("ui_workshop_tags_" + x.prepareTagForTranslation(t))
             .then(function (e) {
               return 0 < e.toString().length ? e.toString() : t;
             })
@@ -14557,7 +14987,7 @@
         (this.translateTagInstant = function (e) {
           var t =
             (e &&
-              n
+              a
                 .instant(
                   "ui_workshop_tags_" + e.toLowerCase().replace(/[\- ]/g, "_"),
                 )
@@ -14566,7 +14996,7 @@
           return 0 < t.length ? t : e;
         }),
         (this.translateRatingTag = function (t) {
-          return n(
+          return a(
             "ui_workshop_tags_rating_" + t.toLowerCase().replace(/[\- ]/g, "_"),
           )
             .then(function (e) {
@@ -14579,7 +15009,7 @@
         (this.translateRatingTagInstant = function (e) {
           var t =
             (e &&
-              n
+              a
                 .instant(
                   "ui_workshop_tags_rating_" +
                     e.toLowerCase().replace(/[\- ]/g, "_"),
@@ -14589,7 +15019,7 @@
           return 0 < t.length ? t : e;
         }),
         (this.translateAssetTypeTag = function (t) {
-          return n(
+          return a(
             "ui_workshop_tags_asset_type_" +
               t.toLowerCase().replace(/[\- ]/g, "_"),
           )
@@ -14603,39 +15033,69 @@
         (this.createTranslatedTagList = function (e) {
           var e = angular.isArray(e) ? e : e.split(","),
             t = ["everyone", "questionable", "mature"],
-            a = [];
+            i = [];
           return (
             angular.forEach(e, function (e) {
               t.includes(e.toLowerCase())
                 ? x.canUseAgeRatingTags() &&
-                  a.push(x.translateRatingTagInstant(e))
-                : v.includes(e) || h.includes(e)
-                  ? a.push(x.translateTagInstant(e))
-                  : a.push(e);
+                  i.push(x.translateRatingTagInstant(e))
+                : h.includes(e) || v.includes(e)
+                  ? i.push(x.translateTagInstant(e))
+                  : i.push(e);
             }),
-            a
+            i
           );
         }),
+        (this.getDisplayTags = function (e) {
+          var t;
+          return angular.isString(e)
+            ? ((t = [
+                "Wallpaper",
+                "Preset",
+                "Web",
+                "Video",
+                "Scene",
+                "Approved",
+                "Multi-monitor optimized",
+                "Workshop",
+                "Official",
+                "Local",
+              ]),
+              (e = e.split(",").filter(function (e) {
+                return t.indexOf(e) < 0 && _.indexOf(e) < 0;
+              })),
+              x.createTranslatedTagList(e))
+            : [];
+        }),
+        (this.getDisplayResolution = function (e) {
+          if (angular.isString(e))
+            return (
+              (e = e.split(",").find(function (e) {
+                return 0 <= _.indexOf(e);
+              })) && x.translateTagInstant(e)
+            );
+        }),
         (this.showError = function (e, t) {
+          // WEP delta: Steam / network chatter is expected while the helper
+          // browses or downloads on its own; do not surface it as a toast.
           if (
             e &&
             (typeof e === "string" || e instanceof String) &&
             (e.indexOf("Steam") !== -1 ||
               e.indexOf("steam") !== -1 ||
-              
               e.indexOf("Invalid parameter") !== -1 ||
               e.indexOf("network error") !== -1)
           )
             return;
-          var a = {};
-          (angular.isNumber(t) && ((a.timeOut = t), (a.extendedTimeOut = t)),
-            r.error(e, "Error", a));
+          var i = {};
+          (angular.isNumber(t) && ((i.timeOut = t), (i.extendedTimeOut = t)),
+            o.error(e, "Error", i));
         }),
         (this.showWarning = function (e) {
-          r.warning(e, "Warning");
+          o.warning(e, "Warning");
         }),
         (this.showSuccess = function (e) {
-          r.success(e, "Success");
+          o.success(e, "Success");
         }),
         (this.showBuildVersionError = function (e, t) {
           ((c = { callerVersion: e, appVersion: t }),
@@ -14647,12 +15107,12 @@
               okText: "ui_ok",
               okVisible: !0,
             }),
-            o.open(
+            r.open(
               "genericConfirm",
               { data: l },
               { backdropClass: "modal-backdrop-warning" },
             ),
-            n((s = "ui_modal_updaterequired_body"), c).then(function (e) {
+            a((s = "ui_modal_updaterequired_body"), c).then(function (e) {
               l.message = e;
             }));
         }),
@@ -14674,10 +15134,10 @@
             t &&
               ((l.title = "ui_modal_updateavailable_body_title"),
               (s = "ui_modal_updateavailable_body_outdated")),
-            o.open("genericConfirm", { data: l }).then(function () {
+            r.open("genericConfirm", { data: l }).then(function () {
               t || window.ui.updatedistro();
             }),
-            n(s, c).then(function (e) {
+            a(s, c).then(function (e) {
               l.message = e;
             }));
         }),
@@ -14700,13 +15160,13 @@
               leftImg: "images/uac_small.png",
               left2Img: "images/uac_small.png",
             }));
-          e = o.open(
+          e = r.open(
             "genericConfirm",
             { data: p },
             { backdropClass: "modal-backdrop-warning" },
           );
           return (
-            n((d = "ui_modal_installationpath_error_body"), u).then(
+            a((d = "ui_modal_installationpath_error_body"), u).then(
               function (e) {
                 p.message = e;
               },
@@ -14719,14 +15179,14 @@
             case "flat":
               return C;
             case "hueonly":
-              return E;
+              return P;
             default:
               return S;
           }
         }));
-      var T = function (e, t, a, i) {
-        i = (i + e / 60) % 6;
-        return a - a * t * Math.max(Math.min(i, 4 - i, 1), 0);
+      var I = function (e, t, i, n) {
+        n = (n + e / 60) % 6;
+        return i - i * t * Math.max(Math.min(n, 4 - n, 1), 0);
       };
       ((this.convertVec3ToHex = function (e) {
         var t;
@@ -14753,12 +15213,12 @@
             : "#000000";
         }),
         (this.convertHueFloatToHex = function (e) {
-          var t, a;
+          var t, i;
           return angular.isNumber(e)
             ? ((e = [
-                T((e = 360 * e), (t = 1), (a = 1), 5),
-                T(e, t, a, 3),
-                T(e, t, a, 1),
+                I((e = 360 * e), (t = 1), (i = 1), 5),
+                I(e, t, i, 3),
+                I(e, t, i, 1),
               ]),
               M(
                 Math.round(255 * e[0]),
@@ -14777,29 +15237,29 @@
         }),
         (this.convertHexToHueFloat = function (e) {
           var t,
-            a,
             i,
             n,
+            a,
             e = A(e);
           return (
             (t = e.r),
-            (a = e.g),
+            (i = e.g),
             (e = e.b),
-            (i = Math.max(t, a, e)),
-            (n = i - Math.min(t, a, e)),
+            (n = Math.max(t, i, e)),
+            (a = n - Math.min(t, i, e)),
             ([
               60 *
                 ((e =
-                  n &&
-                  (i === t
-                    ? (a - e) / n
-                    : i === a
-                      ? 2 + (e - t) / n
-                      : 4 + (t - a) / n)) < 0
+                  a &&
+                  (n === t
+                    ? (i - e) / a
+                    : n === i
+                      ? 2 + (e - t) / a
+                      : 4 + (t - i) / a)) < 0
                   ? e + 6
                   : e),
-              i && n / i,
-              i,
+              n && a / n,
+              n,
             ][0] /
               360) %
               1
@@ -14807,8 +15267,8 @@
         }),
         (this.onProjectNameChanged = function (e) {
           angular.isString(e) && 0 < e.length
-            ? (a.captionPrefix = e + " - ")
-            : (a.captionPrefix = "Untitled - ");
+            ? (i.captionPrefix = e + " - ")
+            : (i.captionPrefix = "Untitled - ");
         }),
         (this.damerauLevenshteinDistance = function (e, t) {
           if (!angular.isString(e) || e.length < 1)
@@ -14816,33 +15276,33 @@
           if (!angular.isString(t) || t.length < 1)
             return angular.isString(e) && 0 < e.length ? e.length : 0;
           for (
-            var a,
-              i,
+            var i,
               n,
-              o,
-              r = e.length,
+              a,
+              r,
+              o = e.length,
               s = t.length,
-              l = new Array(r + 1),
+              l = new Array(o + 1),
               c = 0;
             c < l.length;
             ++c
           )
             l[c] = new Array(s + 1);
-          for (c = 0; c <= r; ++c) l[c][0] = c;
+          for (c = 0; c <= o; ++c) l[c][0] = c;
           for (c = 0; c <= s; ++c) l[0][c] = c;
-          for (c = 1; c <= r; c++)
+          for (c = 1; c <= o; c++)
             for (var d = 1; d <= s; d++)
-              ((a = e[c - 1] === t[d - 1] ? 0 : 1),
-                (i = l[c - 1][d] + 1),
-                (n = l[c][d - 1] + 1),
-                (o = l[c - 1][d - 1] + a),
-                (l[c][d] = Math.min(i, Math.min(n, o))),
+              ((i = e[c - 1] === t[d - 1] ? 0 : 1),
+                (n = l[c - 1][d] + 1),
+                (a = l[c][d - 1] + 1),
+                (r = l[c - 1][d - 1] + i),
+                (l[c][d] = Math.min(n, Math.min(a, r))),
                 1 < c &&
                   1 < d &&
                   e[c - 1] === t[d - 2] &&
                   e[c - 2] === t[d - 1] &&
-                  (l[c][d] = Math.min(l[c][d], l[c - 2][d - 2] + a)));
-          return l[r][s];
+                  (l[c][d] = Math.min(l[c][d], l[c - 2][d - 2] + i)));
+          return l[o][s];
         }),
         (this.getWallpaperTypeIcon = function (e) {
           var t = "fas fa-pencil-ruler";
@@ -14852,9 +15312,6 @@
               break;
             case "Web":
               t = "fas fa-globe-americas";
-              break;
-            case "Application":
-              t = "fas fa-application";
               break;
             case "Image":
               t = "fas fa-image";
@@ -14876,6 +15333,8 @@
                 postprocessing: "disabled",
                 reflection: !1,
                 shadows: "low",
+                pcss: !1,
+                ssao: "disabled",
                 volumetrics: "low",
                 preset: "low",
               };
@@ -14887,6 +15346,8 @@
                 postprocessing: "enabled",
                 reflection: !0,
                 shadows: "medium",
+                pcss: !1,
+                ssao: "disabled",
                 volumetrics: "medium",
                 preset: "medium",
               };
@@ -14898,6 +15359,8 @@
                 postprocessing: "enabled",
                 reflection: !0,
                 shadows: "high",
+                pcss: !1,
+                ssao: "high",
                 volumetrics: "high",
                 preset: "high",
               };
@@ -14909,14 +15372,16 @@
                 postprocessing: "ultra",
                 reflection: !0,
                 shadows: "ultra",
+                pcss: !0,
+                ssao: "ultra",
                 volumetrics: "ultra",
                 preset: "ultra",
               };
           }
         }),
         (this.getFilename = function (e, t) {
-          var a = e.split(/(\\|\/)/g).pop();
-          return (a = t ? a.split(/(\.)/g)[0] || a || e : a);
+          var i = e.split(/(\\|\/)/g).pop();
+          return (i = t ? i.split(/(\.)/g)[0] || i || e : i);
         }),
         (this.isURL = function (e) {
           return (
@@ -14926,9 +15391,9 @@
             e.beginsWith("edge://")
           );
         }),
-        (this.openUrl = function (e, t, a) {
-          t = n.instant(e, t);
-          a
+        (this.openUrl = function (e, t, i) {
+          t = a.instant(e, t);
+          i
             ? window.ui.openplatformbrowser(t.toString() || e)
             : window.ui.shellexecute(t.toString() || e);
         }),
@@ -14941,97 +15406,96 @@
           (x.setLanguage(e), x.setSteamLanguage(t));
         }),
         (this.setProvider = function (e) {
-          f = e;
+          m = e;
         }),
         (this.getProvider = function () {
-          return f;
+          return m;
         }),
         (this.lockAgeRating = function () {
           e = !0;
         }),
         (this.canSendReports = function () {
-          return "steamint" === f;
+          return "steamint" === m;
         }),
         (this.canUseAdminMenu = function () {
-          return "steamint" === f;
+          return "steamint" === m;
         }),
         (this.canUseBackup = function () {
-          return "steamint" === f;
+          return "steamint" === m;
         }),
         (this.canUseFilterSettings = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.canUseApprovedTag = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.canUseAgeRatingTags = function () {
-          return "steamint" === f && !0 !== e;
+          return "steamint" === m && !0 !== e;
         }),
         (this.canOpenWallpaperDetailsOnPlatform = function () {
-          return "steamchina" !== f;
+          return "steamchina" !== m;
         }),
         (this.canDeleteSubmissionsFromPlatform = function () {
-          return "steamchina" === f;
+          return "steamchina" === m;
         }),
         (this.canOpenWallpaperDetailsOnWeb = function () {
-          return "steamint" === f;
+          return "steamint" === m;
         }),
         (this.canSkipReview = function () {
-          return "steamint" === f;
+          return "steamint" === m;
         }),
         (this.canUseDiscover = function () {
+          // WEP delta: no Recommendations/Discover tab, the overlay owns the
+          // Workshop sources.
           return !1;
         }),
         (this.canUseCollectionsInDiscover = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.canUseExactMatch = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.requiresFullAsyncWorkshop = function () {
-          return "wegame" === f;
+          return "wegame" === m;
         }),
         (this.useRatingStars = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.useDynamicWorkshopAuthor = function () {
-          return "steamint" === f;
-        }),
-        (this.canUploadApplications = function () {
-          return "wegame" !== f;
+          return "steamint" === m;
         }),
         (this.showOSProviderConnectionOverlay = function () {
           return !0;
         }),
         (this.canShowSpecializedBrowseLists = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.showFullTagValue = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.usePlatformBrowser = function () {
-          return "wegame" === f;
+          return "wegame" === m;
         }),
         (this.canTakeScreenshots = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.getDefaultWorkshopTab = function () {
-          return "wegame" === f ? "workshop" : "explore";
+          return "wegame" === m ? "workshop" : "explore";
         }),
         (this.canUseSeasonalTheming = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.canShowTrialWarning = function () {
-          return "wegame" === f;
+          return "wegame" === m;
         }),
         (this.canPublishUnlisted = function () {
-          return "steamint" === f;
+          return "steamint" === m;
         }),
         (this.requiresMobileApproval = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.getWorkshopAgreementURL = function () {
-          return "steamint" === f
+          return "steamint" === m
             ? "steam://url/WorkshopEula/431960/"
             : "steamchina://url/WorkshopEula/431960/";
         }),
@@ -15042,26 +15506,26 @@
           return "https://help.wallpaperengine.io/mobile/workshop";
         }),
         (this.getAccountPreferencesUrl = function () {
-          return n.instant("var_url_platform_account_preferences");
+          return a.instant("var_url_platform_account_preferences");
         }),
         (this.getProviderIcon = function (e) {
           return e
-            ? "wegame" === f
+            ? "wegame" === m
               ? "fas fa-globe-asia"
               : "fab fa-steam-square"
-            : "wegame" === f
+            : "wegame" === m
               ? "fas fa-globe-asia"
               : "fab fa-steam";
         }),
         (this.canUseMotd = function () {
-          return "wegame" !== f;
+          return "wegame" !== m;
         }),
         (this.setLanguage = function (e) {
           ("default" === e && angular.isString(g) && (e = g),
-            n.use(e).then(function () {
-              i(n.refresh);
+            a.use(e).then(function () {
+              n(a.refresh);
             }),
-            (a.languageClass = "langCSS" + e));
+            (i.languageClass = "langCSS" + e));
         }),
         (this.setSteamLanguage = function (e) {
           g = e;
@@ -15072,7 +15536,7 @@
           }),
             angular.forEach(w, function (t) {
               "en-us" !== t.value &&
-                n("system_language_" + t.value).then(function (e) {
+                a("system_language_" + t.value).then(function (e) {
                   t.label += " (" + e + ")";
                 });
             }));
@@ -15082,22 +15546,39 @@
             value: "default",
           };
           (w.splice(0, 0, t),
-            n("system_language_" + g).then(function (e) {
+            a("system_language_" + g).then(function (e) {
               t.label += " (" + e + ")";
             }));
         }),
         (this.getAvailableLanguages = function () {
           return w;
         }));
-      var R,
-        I = {},
-        O =
+      var T,
+        O = {},
+        R =
           ((this.setKnownExtensions = function (e) {
-            I = e;
+            O = e;
           }),
           (this.isExtension = function (e, t) {
             e = (e = "." + /(?:\.([^.]+))?$/.exec(e)[1]).toLowerCase();
-            return 0 <= (I[t] || []).indexOf(e);
+            return 0 <= (O[t] || []).indexOf(e);
+          }),
+          (this.validateUserPropertyImagePath = function (e) {
+            if (angular.isString(e)) {
+              var t = (e = e.replace(/\\/g, "/")).split("/");
+              if (
+                !(
+                  t.length < 2 ||
+                  "assets" !== t[0] ||
+                  0 <= e.indexOf(":") ||
+                  !this.isExtension(e, "userpropertyimage") ||
+                  t.some(function (e) {
+                    return !e || "." === e || ".." === e;
+                  })
+                )
+              )
+                return e;
+            }
           }),
           (this.toDegrees = function (e) {
             return e * (180 / Math.PI);
@@ -15113,6 +15594,43 @@
               t
             );
           }),
+          (this.observeCanvasSizes = function (e, r) {
+            let o = new Map();
+            function t(e) {
+              var t,
+                i = [];
+              for (t of e) {
+                var n = t.devicePixelContentBoxSize[0],
+                  n = {
+                    target: t.target,
+                    width: t.contentRect.width,
+                    height: t.contentRect.height,
+                    pixelWidth: n.inlineSize,
+                    pixelHeight: n.blockSize,
+                  },
+                  a = o.get(t.target);
+                (a &&
+                  a.width === n.width &&
+                  a.height === n.height &&
+                  a.pixelWidth === n.pixelWidth &&
+                  a.pixelHeight === n.pixelHeight) ||
+                  (o.set(t.target, n), i.push(n));
+              }
+              i.length && r(i);
+            }
+            let i = new ResizeObserver(t),
+              n = new ResizeObserver(t);
+            for (var a of e)
+              (i.observe(a), n.observe(a, { box: "device-pixel-content-box" }));
+            return function () {
+              (i.disconnect(), n.disconnect());
+            };
+          }),
+          (this.applyCanvasSize = function (e) {
+            (e.target.width !== e.pixelWidth && (e.target.width = e.pixelWidth),
+              e.target.height !== e.pixelHeight &&
+                (e.target.height = e.pixelHeight));
+          }),
           (this.checkBoundsOverlap = function (e, t) {
             return !(
               e.right < t.left ||
@@ -15123,32 +15641,34 @@
           }),
           {});
       ((this.updateTexturePreview = function (e) {
-        O[e.id] = e.data;
+        R[e.id] = e.data;
       }),
         (this.getTexturePreviews = function () {
-          return O;
+          return R;
         }),
         (this.flushTexturePreviews = function () {
-          for (var e in O) O.hasOwnProperty(e) && delete O[e];
+          for (var e in R) R.hasOwnProperty(e) && delete R[e];
         }),
         (this.incrementNameIndex = function (e, t) {
-          for (; 0 <= t.indexOf(e);) {
-            var a = e.split(" "),
-              i = parseInt(a[a.length - 1]);
-            return a.length < 2 || i < 2
-              ? e + " 2"
-              : (a.pop(), a.join(" ") + (i + 1));
-          }
+          for (
+            var i = /^(.*?)([ _]?)(\d+)$/.exec(e),
+              n = i ? i[1] : e,
+              a = i ? i[2] : "_",
+              r = i ? parseInt(i[3], 10) : 1;
+            0 <= t.indexOf(e);
+
+          )
+            e = n + a + (r += 1);
           return e;
         }),
         (this.setWrongProviderFound = function () {
-          m = !0;
+          f = !0;
         }),
         (this.showSteamError = function () {
-          return o.open("genericConfirm", {
+          return r.open("genericConfirm", {
             data: {
               title: "ui_browse_modal_no_steam_title",
-              message: m
+              message: f
                 ? "ui_browse_modal_no_steam_body_wrong_provider"
                 : "ui_browse_modal_no_steam_body",
               okVisible: !0,
@@ -15164,7 +15684,7 @@
               "Portrait 1440 x 2560",
               "Portrait 2160 x 3840",
             ],
-            a =
+            i =
               ((e = (e = x.canUseApprovedTag()
                 ? e.concat([
                     {
@@ -15230,8 +15750,8 @@
               ((e.category = "genre"),
                 e.includetags || (e.includetags = [e.tags[0]]),
                 angular.isArray(e.excludetags)
-                  ? (e.excludetags = e.excludetags.concat(a))
-                  : (e.excludetags = a));
+                  ? (e.excludetags = e.excludetags.concat(i))
+                  : (e.excludetags = i));
             }),
             e
           );
@@ -15302,8 +15822,8 @@
             t
           );
         }),
-        (this.getBestOfYearQueries = function (n) {
-          var o = [];
+        (this.getBestOfYearQueries = function (a) {
+          var r = [];
           return (
             angular.forEach(
               {
@@ -15321,24 +15841,24 @@
               },
               function (e, t) {
                 t = parseInt(t);
-                var a = new Date(t, 0, 1),
-                  i = new Date(t + 1, 0, 1),
+                var i = new Date(t, 0, 1),
+                  n = new Date(t + 1, 0, 1),
                   t = {
                     category: "top_year",
                     querytype: "top_rated",
                     title: "ui_browse_explore_category_top_year",
                     year: t,
-                    excludetags: n
+                    excludetags: a
                       ? ["Anime", "MMD", "Unspecified"]
                       : ["Unspecified"],
                     coversubmission: e,
-                    timestampstart: x.getUnixTimestampFromDate(a),
-                    timestampend: x.getUnixTimestampFromDate(i),
+                    timestampstart: x.getUnixTimestampFromDate(i),
+                    timestampend: x.getUnixTimestampFromDate(n),
                   };
-                o.push(t);
+                r.push(t);
               },
             ),
-            o
+            r
           );
         }),
         (this.updateQueryName = function (e) {
@@ -15357,42 +15877,42 @@
               break;
             default:
               e.name = e.category + e.querytype;
-        }
+          }
           e.custom && (e.name = "custom" + e.name);
         }),
         (this.isInDateRangeInclusive = function (e, t) {
-          var a = new Date(),
-            i = a.getDate(),
-            n = a.getMonth() + 1,
-            a = a.getFullYear(),
-            a =
-              ((e.y && t.y) || ((e.y = a = 0), (t.y = 0)),
-              372 * a + 31 * n + i),
-            n = 372 * e.y + 31 * e.m + e.d,
-            i = 372 * t.y + 31 * t.m + t.d;
-          return (i < n && (a < n && (a += 372), (i += 372)), n <= a && a <= i);
+          var i = new Date(),
+            n = i.getDate(),
+            a = i.getMonth() + 1,
+            i = i.getFullYear(),
+            i =
+              ((e.y && t.y) || ((e.y = i = 0), (t.y = 0)),
+              372 * i + 31 * a + n),
+            a = 372 * e.y + 31 * e.m + e.d,
+            n = 372 * t.y + 31 * t.m + t.d;
+          return (n < a && (i < a && (i += 372), (n += 372)), a <= i && i <= n);
         }),
         (this.getUnixTimestampFromDate = function (e) {
           return parseInt((e.getTime() / 1e3).toFixed(0));
         }),
         (this.getActiveEvent = function () {}),
         (this.startHotkeyListener = function (e) {
-          ((R = e),
+          ((T = e),
             window.ui.startHotkeyListener(),
             t.on("keydown.hotkey", window.cancelEventImmediately),
             t.on("keypress.hotkey", window.cancelEventImmediately),
             t.on("keyup.hotkey", window.cancelEventImmediately));
         }),
         (this.onHotkeyUpdate = function (e) {
-          (angular.isFunction(R) && R(e),
+          (angular.isFunction(T) && T(e),
             (e.cancel || e.finished) &&
-              ((R = void 0),
+              ((T = void 0),
               t.off("keydown.hotkey"),
               t.off("keypress.hotkey"),
               t.off("keyup.hotkey")));
         }),
         (this.stopHotkeyListener = function () {
-          ((R = void 0),
+          ((T = void 0),
             t.off("keydown.hotkey"),
             t.off("keypress.hotkey"),
             t.off("keyup.hotkey"),
@@ -15417,7 +15937,7 @@
           return (e && (t.schemecolor = ""), t);
         }),
         (this.displayGifWarning = function (e) {
-          return o.open(
+          return r.open(
             "genericConfirm",
             {
               data: {
@@ -15431,20 +15951,25 @@
             { backdropClass: "modal-backdrop-danger" },
           );
         }),
-        (this.updatePagination = function (e, t, a) {
+        (this.updatePagination = function (e, t, i) {
           for (
-            var i = [],
-              n = ((a = a || 1), (t = t || 1), Math.max(1, t - 4)),
-              o = Math.min(a, t + 4),
-              r = 1;
-            r <= a;
-            ++r
-          )
-            (((1 !== r && r < n) || (r !== a && o < r)) &&
-              (i.push({ label: "…", class: "normalText" }),
-              (r = r < n ? n : a)),
-              i.push({ label: r }));
-          ((e.current = t), (e.count = a), (e.pages = i));
+            var n = [],
+              a = ((i = i || 1), (t = t || 1), Math.max(1, t - 4)),
+              r = Math.min(i, t + 4),
+              o = Math.max(1, t - 4 + 1),
+              s = Math.min(i, t + 4 - 1),
+              l = 1;
+            l <= i;
+            ++l
+          ) {
+            ((1 !== l && l < a) || (l !== i && r < l)) &&
+              (n.push({ label: "…" }), (l = l < a ? a : i));
+            var c = { label: l };
+            (((1 !== l && l < o) || (l !== i && s < l)) &&
+              (c.responsiveClass = "paginationResponsiveHide"),
+              n.push(c));
+          }
+          ((e.current = t), (e.count = i), (e.pages = n));
         }),
         (this.showPaginationPageNumberPrompt = function () {
           var e = {
@@ -15455,7 +15980,7 @@
             cancelVisible: !0,
             numberinput: void 0,
           };
-          return o.open("genericConfirm", { data: e }).then(function () {
+          return r.open("genericConfirm", { data: e }).then(function () {
             return angular.isNumber(e.numberinput) ? e.numberinput : void 0;
           });
         }),
@@ -15539,7 +16064,7 @@
         (this.dlc = {
           editorExtensions: {
             id: function () {
-              switch (f) {
+              switch (m) {
                 case "steamint":
                 case "steamchina":
                   return 1790230;
@@ -15696,20 +16221,20 @@
         (this.transitionPoolSelectAll = function (e, t) {
           t ? delete e.transitionpool : (e.transitionpool = []);
         }),
-        (this.transitionPoolToggle = function (e, t, a) {
-          var i = e.transitionpool && !e.transitionpool.includes(a),
-            n = x.getTransitionButtons(),
-            o = n.length;
-          i
-            ? (e.transitionpool.push(a),
-              e.transitionpool.length === o && delete e.transitionpool,
-              ((i = angular.copy(e)).transition = a),
-              t(i))
+        (this.transitionPoolToggle = function (e, t, i) {
+          var n = e.transitionpool && !e.transitionpool.includes(i),
+            a = x.getTransitionButtons(),
+            r = a.length;
+          n
+            ? (e.transitionpool.push(i),
+              e.transitionpool.length === r && delete e.transitionpool,
+              ((n = angular.copy(e)).transition = i),
+              t(n))
             : (e.transitionpool ||
-                (e.transitionpool = n.map(function (e) {
+                (e.transitionpool = a.map(function (e) {
                   return e.value;
                 })),
-              e.transitionpool.findAndRemove(a));
+              e.transitionpool.findAndRemove(i));
         }),
         (this.isValueUserShortcut = function (e) {
           return (
@@ -15720,24 +16245,24 @@
               e.startsWith("web:"))
           );
         }),
-        a.$on("$translateChangeEnd", function () {
+        i.$on("$translateChangeEnd", function () {
           (angular.isObject(c) &&
             angular.isObject(l) &&
-            n(s, c).then(function (e) {
+            a(s, c).then(function (e) {
               l.message = e;
             }),
             angular.isObject(u) &&
               angular.isObject(p) &&
-              n(d, u).then(function (e) {
+              a(d, u).then(function (e) {
                 p.message = e;
               }),
-            n(["ui_ok", "ui_cancel"]).then(function (e) {
+            a(["ui_ok", "ui_cancel"]).then(function (e) {
               ((S.chooseText = e.ui_ok.toString()),
                 (S.cancelText = e.ui_cancel.toString()),
                 (C.chooseText = S.chooseText),
                 (C.cancelText = S.cancelText),
-                (E.chooseText = S.chooseText),
-                (E.cancelText = S.cancelText));
+                (P.chooseText = S.chooseText),
+                (P.cancelText = S.cancelText));
             }));
         }));
     },
@@ -15751,131 +16276,182 @@
     "$httpParamSerializer",
     "modals",
     "utils",
-    function (c, s, t, a, l, r, d) {
+    function (p, s, t, i, l, o, u) {
       var e,
-        p,
-        u = this,
-        g = {},
-        f =
-          ((this.setCallErrorSuppressed = function (e, t) {
-            g[e + "Callback"] = t;
+        c,
+        g = this,
+        m = {},
+        d = {};
+      function f(e) {
+        var t = e[1];
+        return (
+          "genericSceneAction" === t && 2 < e.length
+            ? (t += "_" + e[2])
+            : "modelAction" === t && 3 < e.length && (t += "_" + e[3]),
+          t + "Callback"
+        );
+      }
+      function h(e, t) {
+        for (
+          var i = e[0], n = e[1], a = p.defer(), r = [], o = 2;
+          o < e.length && !angular.isUndefined(e[o]);
+          ++o
+        )
+          r.push(e[o]);
+        function s() {
+          ((window[l] = void 0), (window[c] = void 0));
+        }
+        var l = f(e),
+          c = l + "Error",
+          d = window[l];
+        return (
+          angular.isFunction(d) &&
+            d.supersededDeferred &&
+            d.supersededDeferred.reject(g.SUPERSEDED),
+          (window[l] = function () {
+            (s(), a.resolve.apply(null, arguments));
           }),
-          (this.callDeferred = function (e, t) {
-            for (
-              var a = c.defer(), i = [], n = 2;
-              n < arguments.length && !angular.isUndefined(arguments[n]);
-              ++n
-            )
-              i.push(arguments[n]);
-            function o() {
-              ((window[s] = void 0), (window[l] = void 0));
-            }
-            var r = t,
-              s =
-                ("genericSceneAction" === r && 2 < arguments.length
-                  ? (r += "_" + arguments[2])
-                  : "modelAction" === r &&
-                    3 < arguments.length &&
-                    (r += "_" + arguments[3]),
-                r + "Callback"),
-              l = r + "CallbackError";
-            return (
-              (window[s] = function () {
-                (o(), a.resolve.apply(null, arguments));
-              }),
-              (window[l] = function () {
-                (o(),
-                  !g[s] &&
-                    "queryWorkshopCallback" !== s &&
-                    arguments[0] &&
-                    d.showError(arguments[0]),
-                  a.reject.apply(null, [
-                    1 < arguments.length ? arguments[1] : void 0,
-                  ]));
-              }),
-              window[e][t].apply(window[e], i),
-              a.promise
-            );
+          (window[c] = function () {
+            (s(),
+              !m[l] &&
+                "queryWorkshopCallback" !== l &&
+                arguments[0] &&
+                u.showError(arguments[0]),
+              a.reject.apply(null, [
+                1 < arguments.length ? arguments[1] : void 0,
+              ]));
           }),
-          (this.callEditor = function (e) {
-            for (var t = ["editorObject", e], a = 1; a < arguments.length; ++a)
-              t.push(arguments[a]);
-            return this.callDeferred.apply(null, t);
-          }),
-          (this.callUI = function (e) {
-            for (var t = ["ui", e], a = 1; a < arguments.length; ++a)
-              t.push(arguments[a]);
-            return this.callDeferred.apply(null, t);
-          }),
-          (this.logError = function (e) {
-            window.ui && window.ui.logError && window.ui.logError(e);
-          }),
-          (this.getVirtualKeyNames = function () {
-            return (e = angular.isUndefined(e)
-              ? u.callDeferred("ui", "getVirtualKeyNames")
-              : e);
-          }),
-          (this.selectExternalApp = function (e, t, a) {
-            return u.callEditor("selectExternalApp", e).then(function (e) {
-              a[t] = e;
-            });
-          }),
-          (this.promptExternalApp = function (e, t, a, i, n, o) {
-            return u.callEditor("checkExternalApp", e[t]).catch(function () {
-              return r
-                .open("genericConfirm", {
-                  data: {
-                    title: n || "ui_editor_external_app_not_found_title",
-                    message: o || "ui_editor_external_app_not_found_body",
-                    labelValues: { name: a },
-                    okVisible: !0,
+          t && (window[l].supersededDeferred = a),
+          window[i][n].apply(window[i], r),
+          a.promise
+        );
+      }
+      ((this.SUPERSEDED = "superseded"),
+        (this.setCallErrorSuppressed = function (e, t) {
+          m[e + "Callback"] = t;
+        }),
+        (this.callDeferred = function () {
+          return h(arguments, !1);
+        }),
+        (this.callDeferredSuperseding = function () {
+          return h(arguments, !0);
+        }),
+        (this.callDeferredSerialized = function () {
+          for (var e = [], t = 0; t < arguments.length; ++t)
+            e.push(arguments[t]);
+          var i = f(e),
+            n = (n = d[i]) || (d[i] = { active: !1, calls: [] }),
+            a = p.defer();
+          return (
+            n.calls.push({ callArguments: e, deferred: a }),
+            (function e(t) {
+              var i = d[t];
+              if (i && !i.active && 0 !== i.calls.length) {
+                i.active = !0;
+                var n,
+                  a = i.calls[0],
+                  r = function () {
+                    (i.calls.shift(),
+                      (i.active = !1),
+                      0 === i.calls.length ? delete d[t] : e(t));
+                  };
+                try {
+                  n = h(a.callArguments, !1);
+                } catch (e) {
+                  return (a.deferred.reject(e), void r());
+                }
+                n.then(
+                  function () {
+                    (a.deferred.resolve.apply(null, arguments), r());
                   },
-                })
-                .then(function () {
-                  return u.selectExternalApp(i, t, e);
-                })
-                .then(function () {
-                  u.callEditor("saveEditorSettings", angular.toJson(e));
-                });
-            });
-          }),
-          0),
-        i =
-          ((this.sendRequestWithSteamAuth = function (a, i, n) {
-            function o() {
+                  function () {
+                    (a.deferred.reject.apply(null, arguments), r());
+                  },
+                );
+              }
+            })(i),
+            a.promise
+          );
+        }),
+        (this.callEditor = function (e) {
+          for (var t = ["editorObject", e], i = 1; i < arguments.length; ++i)
+            t.push(arguments[i]);
+          return this.callDeferred.apply(null, t);
+        }),
+        (this.callUI = function (e) {
+          for (var t = ["ui", e], i = 1; i < arguments.length; ++i)
+            t.push(arguments[i]);
+          return this.callDeferred.apply(null, t);
+        }),
+        (this.logError = function (e) {
+          window.ui && window.ui.logError && window.ui.logError(e);
+        }),
+        (this.getVirtualKeyNames = function () {
+          return (e = angular.isUndefined(e)
+            ? g.callDeferred("ui", "getVirtualKeyNames")
+            : e);
+        }),
+        (this.selectExternalApp = function (e, t, i) {
+          return g.callEditor("selectExternalApp", e).then(function (e) {
+            i[t] = e;
+          });
+        }),
+        (this.promptExternalApp = function (e, t, i, n, a, r) {
+          return g.callEditor("checkExternalApp", e[t]).catch(function () {
+            return o
+              .open("genericConfirm", {
+                data: {
+                  title: a || "ui_editor_external_app_not_found_title",
+                  message: r || "ui_editor_external_app_not_found_body",
+                  labelValues: { name: i },
+                  okVisible: !0,
+                },
+              })
+              .then(function () {
+                return g.selectExternalApp(n, t, e);
+              })
+              .then(function () {
+                g.callEditor("saveEditorSettings", angular.toJson(e));
+              });
+          });
+        }));
+      var v = 0,
+        n =
+          ((this.sendRequestWithSteamAuth = function (i, n, a) {
+            function r() {
               var e, t;
               return (
-                p
-                  ? ((e = c.defer()),
-                    a.listeners.push(function () {
+                c
+                  ? ((e = p.defer()),
+                    i.listeners.push(function () {
                       e.resolve();
                     }),
                     e)
-                  : ((t = c.defer()),
-                    (a.ticket = ""),
-                    a.listeners.push(function () {
-                      ((p = void 0), t.resolve());
+                  : ((t = p.defer()),
+                    (i.ticket = ""),
+                    i.listeners.push(function () {
+                      ((c = void 0), t.resolve());
                     }),
-                    (p = u.callDeferred("ui", "refreshAuthToken")),
+                    (c = g.callDeferred("ui", "refreshAuthToken")),
                     t)
               ).promise;
             }
-            function r(e) {
-              var t = e || c.defer(),
-                e = l({ steamauthticket: a.ticket });
+            function o(e) {
+              var t = e || p.defer(),
+                e = l({ steamauthticket: i.ticket });
               return (
                 s
-                  .post(i + "?" + e, n)
+                  .post(n + "?" + e, a)
                   .then(function (e) {
                     t.resolve(e);
                   })
                   .catch(function (e) {
-                    if (!(3 < f))
+                    if (!(3 < v))
                       return (
-                        ++f,
+                        ++v,
                         console.error("steam rejected user ticket."),
-                        o().then(function () {
-                          r(t);
+                        r().then(function () {
+                          o(t);
                         })
                       );
                     t.reject(e);
@@ -15883,8 +16459,8 @@
                 t.promise
               );
             }
-            var e = c.when();
-            return (e = a.ticket && 0 !== a.ticket.length ? e : o()).then(r);
+            var e = p.when();
+            return (e = i.ticket && 0 !== i.ticket.length ? e : r()).then(o);
           }),
           (this.getWorkshopUrl = function (e) {
             return e.workshopid
@@ -15893,54 +16469,54 @@
               : void 0;
           }),
           !0),
-        n =
+        a =
           ((this.copyWorkshopUrl = function (e) {
-            e = u.getWorkshopUrl(e);
+            e = g.getWorkshopUrl(e);
             e &&
-              u.callDeferred("ui", "copyToClipboard", e).then(function () {
-                i &&
-                  ((i = !1),
+              g.callDeferred("ui", "copyToClipboard", e).then(function () {
+                n &&
+                  ((n = !1),
                   t(function () {
-                    i = !0;
+                    n = !0;
                   }, 3e3),
-                  a("ui_browse_details_toast_url_copied").then(function (e) {
-                    d.showSuccess(e);
+                  i("ui_browse_details_toast_url_copied").then(function (e) {
+                    u.showSuccess(e);
                   }));
               });
           }),
           (this.wpxAPIBackendUrl = "https://www.wallpaperengineapi.com"),
           !1),
-        o = !1;
+        r = !1;
       ((this.wpxAPISetDev = function () {
-        ((this.wpxAPIBackendUrl = "http://localhost:3000"), (n = !0));
+        ((this.wpxAPIBackendUrl = "http://localhost:3000"), (a = !0));
       }),
         (this.wpxAPIGet = function (e) {
           function t() {
             s.get("http://www.wallpaperengineapi.com" + e, { timeout: 6e3 })
               .then(function (e) {
-                ((o = !0), a.resolve(e));
+                ((r = !0), i.resolve(e));
               })
               .catch(function (e) {
-                a.reject(e);
+                i.reject(e);
               });
           }
-          var a = c.defer();
+          var i = p.defer();
           return (
-            o
+            r
               ? t()
               : s
-                  .get(u.wpxAPIBackendUrl + e, { timeout: 6e3 })
+                  .get(g.wpxAPIBackendUrl + e, { timeout: 6e3 })
                   .then(function (e) {
-                    a.resolve(e);
+                    i.resolve(e);
                   })
                   .catch(function (e) {
-                    n ? a.reject(e) : t();
+                    a ? i.reject(e) : t();
                   }),
-            a.promise
+            i.promise
           );
         }),
         (this.isAPIDNSBlocked = function () {
-          return o;
+          return r;
         }));
     },
   ];
@@ -15954,115 +16530,132 @@
       "utils",
       "host",
       "data",
-      function (s, e, t, a, o, l, i, n) {
-        function r(t, e) {
-          ((e = e || s.groupList),
+      function (r, e, t, i, o, n, a, s) {
+        function l(t, e) {
+          ((e = e || r.groupList),
             angular.forEach(e, function (e) {
               (angular.isArray(e.items) && e.items.findAndRemove(t),
-                angular.isArray(e.nestedGroupList) && r(t, e.nestedGroupList));
+                angular.isArray(e.nestedGroupList) && l(t, e.nestedGroupList));
             }));
         }
         function c() {
-          function i(e) {
+          function n(e) {
             return (
               !t.empty() &&
-              !a.instant(e.name).toString().toLowerCase().includes(t)
+              !i.instant(e.name).toString().toLowerCase().includes(t)
             );
           }
-          var t = s.search.text.trim().toLowerCase();
-          angular.forEach(s.groupList, function (e) {
-            var a = 0;
+          var t = r.search.text.trim().toLowerCase();
+          angular.forEach(r.groupList, function (e) {
+            var i = 0;
             (angular.forEach(e.items, function (e) {
               var t;
               (angular.isArray(e.variants)
-                ? ((t = i(e)),
+                ? ((t = n(e)),
                   angular.forEach(e.variants, function (e) {
-                    t = t && i(e);
+                    t = t && n(e);
                   }),
                   (e.filtered = t))
-                : (e.filtered = i(e)),
-                e.filtered || ++a);
+                : (e.filtered = n(e)),
+                e.filtered || ++i);
             }),
+              (e.galleryItems = e.items.filter(function (e) {
+                return !e.filtered;
+              })),
               angular.forEach(e.nestedGroupList, function (e) {
                 var t = 0;
                 (angular.forEach(e.items, function (e) {
-                  ((e.filtered = i(e)), e.filtered || (++a, ++t));
+                  ((e.filtered = n(e)), e.filtered || (++i, ++t));
                 }),
+                  (e.galleryItems = e.items.filter(function (e) {
+                    return !e.filtered;
+                  })),
                   (e.filtered = 0 === t));
               }),
-              (e.filtered = 0 === a));
+              (e.filtered = 0 === i));
           });
         }
         function d(e) {
           (e.videopreview &&
             (e.videopreviewurl = "videos/previews/" + e.videopreview + ".webm"),
             e.previewimg && (e.previewsmall = e.previewimg),
-            (e.title = a.instant(e.name)),
+            (e.title = i.instant(e.name)),
             (e.status = "downloadable"));
         }
         function p(t) {
-          var a = !1;
-          if (angular.isArray(t.variants)) {
-            var e = t.variants,
-              i = t.options && t.options.droplistOptions;
-            if (angular.isArray(e) && angular.isArray(i))
-              for (var n = 0; n < i.length; ++n) {
-                var o,
-                  r = i[n];
-                angular.isNumber(r.value) &&
-                  r.value < e.length &&
-                  (((o = e[r.value]).name = r.label),
-                  (o.droplistIndex = r.value));
-              }
-            angular.forEach(t.variants, d);
-          } else d(t);
-          (angular.forEach(s.groupList, function (e) {
-            (e.group !== t.group && (t.group || "empty" !== e.group)) ||
-              a ||
-              (t.nestedgroup
-                ? (angular.forEach(e.nestedGroupList, function (e) {
-                    e.nestedgroup === t.nestedgroup &&
-                      (e.items.push(t),
-                      (a = !0),
-                      e.items.sort(function (e, t) {
-                        return e.name.localeCompare(t.name);
-                      }));
+          var i = !1;
+          (angular.isArray(t.variants)
+            ? ((t.variantsOrdered = ((e, t) => {
+                if (!angular.isArray(e) || !angular.isArray(t)) return e;
+                for (var i = [], n = 0; n < t.length; ++n) {
+                  var a,
+                    r = t[n];
+                  angular.isNumber(r.value) &&
+                    r.value < e.length &&
+                    (((a = e[r.value]).name = r.label),
+                    (a.droplistIndex = r.value),
+                    (a.droplistOrder = n),
+                    i.push(a));
+                }
+                return (
+                  angular.forEach(e, function (e) {
+                    -1 === i.indexOf(e) && i.push(e);
                   }),
-                  a ||
-                    (e.nestedGroupList.push({
-                      name: l.translateTagInstant(t.nestedgroup) || "",
-                      items: [t],
-                      nestedgroup: t.nestedgroup,
-                      visible: !0,
-                      open: !0,
+                  i
+                );
+              })(t.variants, t.options && t.options.droplistOptions)),
+              angular.forEach(t.variants, d))
+            : d(t),
+            angular.forEach(r.groupList, function (e) {
+              (e.group !== t.group && (t.group || "empty" !== e.group)) ||
+                i ||
+                (t.nestedgroup
+                  ? (angular.forEach(e.nestedGroupList, function (e) {
+                      e.nestedgroup === t.nestedgroup &&
+                        (e.items.push(t),
+                        (i = !0),
+                        e.items.sort(function (e, t) {
+                          return e.name.localeCompare(t.name);
+                        }));
                     }),
-                    e.nestedGroupList.sort(function (e, t) {
-                      return e.name.localeCompare(t.name);
-                    })))
-                : (e.items.push(t), (a = !0)),
-              (e.visible = !0),
-              a &&
-                ((t.nogallery = e.nogallery),
-                (t.nogalleryvariantexpansion = e.nogalleryvariantexpansion)));
-          }),
+                    i ||
+                      (e.nestedGroupList.push({
+                        name: n.translateTagInstant(t.nestedgroup) || "",
+                        items: [t],
+                        nestedgroup: t.nestedgroup,
+                        visible: !0,
+                        open: !0,
+                      }),
+                      e.nestedGroupList.sort(function (e, t) {
+                        return e.name.localeCompare(t.name);
+                      })))
+                  : (e.items.push(t), (i = !0)),
+                (e.visible = !0),
+                i &&
+                  ((t.nogallery = e.nogallery),
+                  (t.nogalleryvariantexpansion = e.nogalleryvariantexpansion)));
+            }),
             c());
         }
-        (((window.effectListModalCtrl = s).galleryMode = n.disableGallery
+        (((window.effectListModalCtrl = r).galleryMode = s.disableGallery
           ? "list"
           : window.effectListModalGalleryMode),
-          (s.dataUI = n.ui),
-          (s.workshopController = n.workshopController),
-          (s.inputList = n.groupList),
-          (s.showAssetCreation = n.showAssetCreation),
-          (s.fnCreateNew = n.fnCreateNew),
-          (s.fnDelete = n.fnDelete),
-          (s.currentSelection = void 0),
-          (s.disableGallery = n.disableGallery),
-          (s.wallpaperThumbnailConfig = {
+          (r.dataUI = s.ui),
+          (r.workshopController = s.workshopController),
+          (r.inputList = s.groupList),
+          (r.showAssetCreation = s.showAssetCreation),
+          (r.fnCreateNew = s.fnCreateNew),
+          (r.fnDelete = s.fnDelete),
+          (r.currentSelection = void 0),
+          (r.disableGallery = s.disableGallery),
+          (r.wallpaperThumbnailConfig = {
             videosupport: !0,
-            removePseudoElements: !0,
+            tooltipsupport: !1,
+            itemMinWidth: 120,
+            itemMaxWidth: 120,
+            itemGap: 4,
           }),
-          (s.groupList = [
+          (r.groupList = [
             {
               group: "workshop",
               name: "ui_editor_effects_modal_group_workshop",
@@ -16172,63 +16765,68 @@
               items: [],
             },
           ]),
-          (s.search = { text: "" }),
-          (s.selected = {}),
-          n.disableGallery &&
-            angular.forEach(s.groupList, function (e) {
+          (r.search = { text: "" }),
+          (r.selected = {}),
+          s.disableGallery &&
+            angular.forEach(r.groupList, function (e) {
               e.nogallery = !0;
             }),
-          angular.forEach(n.groupList, p),
-          (s.title = n.title),
-          (s.colorPickerOptions = l.getColorPickerDefaults()),
-          0 < s.groupList.length && (s.selected.group = s.groupList[0]),
-          (s.close = function () {
+          angular.forEach(s.groupList, p),
+          (r.title = s.title),
+          (r.colorPickerOptions = n.getColorPickerDefaults()),
+          0 < r.groupList.length && (r.selected.group = r.groupList[0]),
+          (r.close = function () {
             e.dismiss("cancel");
           }),
-          (s.ok = function () {
-            e.close(s.selected.item);
+          (r.ok = function () {
+            e.close(r.selected.item);
           }),
-          (s.browseWorkshop = function () {
-            n.workshopModalFn(n.workshopGroup);
+          (r.importSpriteImage = function () {
+            e.close({ type: "spriteimage" });
           }),
-          (s.registerSteamUser = function (e) {
-            var t = s.steamUserInfos[e.id] || {};
+          (r.browseWorkshop = function () {
+            s.workshopModalFn(s.workshopGroup);
+          }),
+          (r.registerSteamUser = function (e) {
+            var t = r.steamUserInfos[e.id] || {};
             ((t.name = e.name),
               (t.avatar = e.avatar),
-              (s.steamUserInfos[e.id] = t));
+              (r.steamUserInfos[e.id] = t));
           }),
-          (s.providerIcon = l.getProviderIcon()),
-          (s.openSteamUserPage = function (e) {
+          (r.providerIcon = n.getProviderIcon()),
+          (r.openSteamUserPage = function (e) {
+            // WEP delta: authors coming from daemon listings may carry a raw
+            // http(s) profile URL instead of a SteamID.
             if (angular.isString(e) && (e.indexOf("http://") === 0 || e.indexOf("https://") === 0)) {
-              l.openUrl(e, {}, l.usePlatformBrowser && l.usePlatformBrowser());
+              n.openUrl(e, {}, n.usePlatformBrowser && n.usePlatformBrowser());
             } else {
-              l.openUrl("var_url_userpage", { id: e });
+              n.openUrl("var_url_userpage", { id: e });
             }
           }),
-          (s.openSteamWorkshopPage = function (e) {
-            l.openUrl(e.workshopurl);
+          (r.openSteamWorkshopPage = function (e) {
+            n.openUrl(e.workshopurl);
           }),
-          (s.openInfoLinkPage = function () {
-            l.openUrl(s.dataUI.infoLink);
+          (r.openInfoLinkPage = function () {
+            n.openUrl(r.dataUI.infoLink);
           }),
-          (s.unsubscribeWorkshopItem = function (e) {
-            s.workshopController
+          (r.unsubscribeWorkshopItem = function (e) {
+            r.workshopController
               .unsubscribeWorkshopItem(e.name, e.workshopid)
               .then(function () {
-                (r(e), (s.selected.item = void 0));
+                (l(e), c(), (r.selected.item = void 0));
               });
           }),
-          (s.createNew = function (i) {
-            var n = angular.isDefined(i),
-              e = (n && i.name) || "";
-            return a(
-              n
+          (r.createNew = function (n) {
+            var a = angular.isDefined(n),
+              e = (a && n.name) || "";
+            return i(
+              a
                 ? "ui_editor_effect_list_modal_create_duplicate_effect_body"
                 : "ui_editor_effect_list_modal_create_new_effect_body",
-              { effect: a.instant(e).toString() },
+              { effect: i.instant(e).toString() },
             ).then(function (e) {
               var t = {
-                  title: n
+                  title: a
                     ? "ui_editor_effect_list_modal_create_duplicate_effect_header"
                     : "ui_editor_effect_list_modal_create_new_effect_header",
                   message: e,
@@ -16238,20 +16836,20 @@
                   textinput: "",
                   textinputRequired: !0,
                 },
-                a = (n && angular.copy(i)) || {
+                i = (a && angular.copy(n)) || {
                   path: "effects/_empty/effect.json",
                 };
               o.open("genericConfirm", { data: t })
                 .then(function () {
-                  return ((a.name = t.textinput), s.fnCreateNew(a));
+                  return ((i.name = t.textinput), r.fnCreateNew(i));
                 })
                 .then(function (e) {
-                  ((s.selected.item = e), s.ok());
+                  ((r.selected.item = e), r.ok());
                 });
             });
           }),
-          (s.deleteItem = function (e) {
-            return a("ui_editor_effect_list_modal_delete_effect_body", {
+          (r.deleteItem = function (e) {
+            return i("ui_editor_effect_list_modal_delete_effect_body", {
               effect: e.name,
             })
               .then(function (e) {
@@ -16270,84 +16868,85 @@
                 );
               })
               .then(function () {
-                (r(e), s.fnDelete(e), (s.selected.item = void 0));
+                (l(e), c(), r.fnDelete(e), (r.selected.item = void 0));
               });
           }),
-          (s.applyUserVote = function (e, t) {
-            e === s.selected.item.workshopid && (s.selected.item.uservote = t);
+          (r.applyUserVote = function (e, t) {
+            e === r.selected.item.workshopid && (r.selected.item.uservote = t);
           }),
-          (s.rebuildGalleryPreviews = function () {
-            var a = [];
-            (angular.forEach(s.groupList, function (e) {
+          (r.rebuildGalleryPreviews = function () {
+            console.log(r.groupList);
+            var i = [];
+            (angular.forEach(r.groupList, function (e) {
               e &&
                 e.items &&
                 0 !== e.items.length &&
                 angular.forEach(e.items, function (t) {
                   t.preview
-                    ? a.push({ path: t.path, preview: t.preview })
+                    ? i.push({ path: t.path, preview: t.preview })
                     : angular.isArray(t.variants) &&
                       angular.forEach(t.variants, function (e) {
-                        a.push({ path: t.path, preview: e.preview });
+                        i.push({ path: t.path, preview: e.preview });
                       });
                 });
             }),
-              i.callEditor("exportListModalPreviews", a));
+              a.callEditor("exportListModalPreviews", i));
           }),
-          (s.callbackGalleryAllMouse = function (e, t) {
-            var a, i, n;
+          (r.callbackGalleryAllMouse = function (e, t) {
+            var i, n, a;
             (("left" !== e && "dbl" !== e) ||
-              ((s.currentSelection = t),
-              (i = t),
-              angular.forEach(s.groupList, function (e) {
+              ((r.currentSelection = t),
+              (n = t),
+              angular.forEach(r.groupList, function (e) {
                 angular.forEach(e.items, function (t) {
                   angular.forEach(t.variants, function (e) {
-                    e === i && (n = t);
+                    e === n && (a = t);
                   });
                 });
               }),
-              (a = n),
-              console.log("variantParent", a),
-              (s.selected.item = a || t),
-              a && (a.options.droplistSelected = t.droplistIndex)),
-              "dbl" === e && s.ok());
+              (i = a),
+              console.log("variantParent", i),
+              (r.selected.item = i || t),
+              i && (i.options.droplistSelected = t.droplistIndex)),
+              "dbl" === e && r.ok());
           }),
-          s.$watch("selected.item", function (e, t) {
+          r.$watch("selected.item", function (e, t) {
             angular.isObject(e) &&
               e !== t &&
               (e.preview && !e.isworkshopasset
-                ? i.callEditor("startEffectPreview", e.path || "", e.preview)
+                ? a.callEditor("startEffectPreview", e.path || "", e.preview)
                 : e.options &&
                   e.options.droplistOptions &&
-                  (("gallery" === s.galleryMode && !e.isworkshopasset) ||
+                  (("gallery" === r.galleryMode && !e.isworkshopasset) ||
                     (e.options.droplistSelected =
                       e.options.droplistOptions[0].value),
                   e.variants) &&
                   !e.isworkshopasset &&
-                  i.callEditor(
+                  a.callEditor(
                     "startEffectPreview",
                     e.path,
                     e.variants[e.options.droplistSelected].preview,
                   ),
-              s.workshopController) &&
+              r.workshopController) &&
               (e.authorsteamid &&
-                s.workshopController.requestSteamUserInfo(e.authorsteamid),
+                r.workshopController.requestSteamUserInfo(e.authorsteamid),
               e.workshopid) &&
-              s.workshopController.getUserVote(e.workshopid);
+              r.workshopController.getUserVote(e.workshopid);
           }),
-          s.$watch("selected.item.options.droplistSelected", function (e, t) {
-            angular.isObject(s.selected.item) &&
-              angular.isArray(s.selected.item.variants) &&
-              angular.isObject(s.selected.item.variants[e]) &&
-              angular.isString(s.selected.item.variants[e].preview) &&
+          r.$watch("selected.item.options.droplistSelected", function (e, t) {
+            angular.isObject(r.selected.item) &&
+              angular.isArray(r.selected.item.variants) &&
+              angular.isObject(r.selected.item.variants[e]) &&
+              angular.isString(r.selected.item.variants[e].preview) &&
               e !== t &&
               !e.isworkshopasset &&
-              i.callEditor(
+              a.callEditor(
                 "startEffectPreview",
-                s.selected.item.path,
-                s.selected.item.variants[e].preview,
+                r.selected.item.path,
+                r.selected.item.variants[e].preview,
               );
           }),
-          s.$watch(
+          r.$watch(
             "inputList",
             function (e) {
               angular.isArray(e) &&
@@ -16360,26 +16959,27 @@
                       angular.isArray(e.nestedGroupList) &&
                         t(e.nestedGroupList));
                   });
-                })(s.groupList),
+                })(r.groupList),
                 angular.forEach(
                   e.filter(function (e) {
                     return angular.isString(e.workshopid);
                   }),
                   p,
-                ));
+                ),
+                c());
             },
             !0,
           ),
-          s.workshopController && s.workshopController.callbacks.push(s),
-          s.$on("$destroy", function () {
+          r.workshopController && r.workshopController.callbacks.push(r),
+          r.$on("$destroy", function () {
             ((window.effectListModalCtrl = null),
-              n.disableGallery ||
-                (window.effectListModalGalleryMode = s.galleryMode),
-              i.callEditor("stopEffectPreview"),
-              s.workshopController &&
-                s.workshopController.callbacks.findAndRemove(s));
+              s.disableGallery ||
+                (window.effectListModalGalleryMode = r.galleryMode),
+              a.callEditor("stopEffectPreview"),
+              r.workshopController &&
+                r.workshopController.callbacks.findAndRemove(r));
           }),
-          s.$watch("search.text", c));
+          r.$watch("search.text", c));
       },
     ];
 
@@ -16390,100 +16990,104 @@
     // the hide animation, so guard the watcher against missing/non-finite
     // values. Everything else is the upstream registration.
     var radialProgress = [
-      "$translate",
-      "utils",
-      function (u, g) {
-        return {
-          restrict: "E",
-          scope: { rpPercent: "=", rpLabel: "=" },
-          link: function (e, t) {
-            t.addClass("radialProgressContainer");
+    "$translate",
+    "utils",
+    function (u, g) {
+      return {
+        restrict: "E",
+        scope: { rpPercent: "=", rpLabel: "=" },
+        link: function (e, t) {
+          (t.addClass("radialProgressContainer"),
             angular.isFunction(openSteamDownloads) ||
               (openSteamDownloads = function () {
                 g.openUrl("var_url_faqdownloads");
-              });
-            var a = angular.element(document.createElement("div")),
-              i = angular.element(document.createElement("div")),
-              n = angular.element(document.createElement("div")),
-              o = angular.element(document.createElement("div")),
-              r = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
-              s = document.createElementNS("http://www.w3.org/2000/svg", "circle"),
-              l = document.createElementNS("http://www.w3.org/2000/svg", "circle"),
-              c =
-                (a.addClass("steamHeader"),
-                i.addClass("percent"),
-                n.addClass("bytes"),
-                o.addClass("bytes"),
-                r.classList.add("circleBase"),
-                s.classList.add("circleBg"),
-                l.classList.add("circleFg"),
-                a.click(openSteamDownloads),
-                angular.element(document.createElement("div"))),
-              d =
-                (c.addClass("steamDownloadLink"),
-                angular.element(document.createElement("a"))),
-              p =
-                (d.addClass("fas fa-question-circle steamDownloadLinkInner"),
-                d.click(openSteamDownloads),
-                c.append(d),
-                r.setAttribute("viewBox", "-50 -50 100 100"),
-                r.setAttribute("width", "100%"),
-                r.setAttribute("height", "100%"),
-                s.setAttribute("r", 45),
-                l.setAttribute("r", 45),
-                s.setAttribute("cx", 0),
-                s.setAttribute("cy", 0),
-                -1);
-            (l.style["stroke-dasharray"] = 2 * Math.PI * 45),
-              (l.style["stroke-dashoffset"] = 2 * Math.PI * 45 * (1 - Math.min(1, p / 100))),
-              t.append(
-                angular
-                  .element(document.createElement("div"))
-                  .addClass("padTop"),
-              ),
-              t.append(a),
-              t.append(i),
-              t.append(n),
-              t.append(o),
-              t.append(c),
-              t.append(r),
-              r.append(s),
-              r.append(l),
-              o.hide(),
-              u("ui_browse_download_header").then(function (e) {
-                a.text(e);
-              }),
-              u("ui_browse_download_waiting").then(function (e) {
-                o.text(e);
-              }),
-              e.$watch("rpPercent", function (e) {
-                // WEP delta: ignore undefined/NaN/Infinity percentages.
-                if (typeof e !== "number" || !isFinite(e)) {
-                  p = void 0;
-                  i.hide();
-                  a.show();
-                  n.show();
-                  o.hide();
-                  l.style["stroke-dashoffset"] = 2 * Math.PI * 45;
-                  return;
-                }
-                p !== (e = e) &&
-                  (100 <= (p = e)
-                    ? (a.hide(), n.hide(), o.show())
-                    : (a.show(), n.show(), o.hide()),
-                  e <= 0
-                    ? i.hide()
-                    : (i.show(), i.text(Math.floor(e) + "%")),
-                  (l.style["stroke-dashoffset"] =
-                    2 * Math.PI * 45 * (1 - Math.min(1, e / 100))));
-              }),
-              e.$watch("rpLabel", function (e) {
-                n.text(e);
-              });
-          },
-        };
-      },
-    ];
+              }));
+          var i = angular.element(document.createElement("div")),
+            n = angular.element(document.createElement("div")),
+            a = angular.element(document.createElement("div")),
+            r = angular.element(document.createElement("div")),
+            o = document.createElementNS("http://www.w3.org/2000/svg", "svg"),
+            s = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "circle",
+            ),
+            l = document.createElementNS(
+              "http://www.w3.org/2000/svg",
+              "circle",
+            ),
+            c =
+              (i.addClass("steamHeader"),
+              n.addClass("percent"),
+              a.addClass("bytes"),
+              r.addClass("bytes"),
+              o.classList.add("circleBase"),
+              s.classList.add("circleBg"),
+              l.classList.add("circleFg"),
+              i.click(openSteamDownloads),
+              angular.element(document.createElement("div"))),
+            d =
+              (c.addClass("steamDownloadLink"),
+              angular.element(document.createElement("a"))),
+            p =
+              (d.addClass("fas fa-question-circle steamDownloadLinkInner"),
+              d.click(openSteamDownloads),
+              c.append(d),
+              o.setAttribute("viewBox", "-50 -50 100 100"),
+              o.setAttribute("width", "100%"),
+              o.setAttribute("height", "100%"),
+              s.setAttribute("r", 45),
+              l.setAttribute("r", 45),
+              s.setAttribute("cx", 0),
+              s.setAttribute("cy", 0),
+              -1);
+          ((l.style["stroke-dasharray"] = 2 * Math.PI * 45),
+            (l.style["stroke-dashoffset"] =
+              2 * Math.PI * 45 * (1 - Math.min(1, p / 100))),
+            t.append(
+              angular.element(document.createElement("div")).addClass("padTop"),
+            ),
+            t.append(i),
+            t.append(n),
+            t.append(a),
+            t.append(r),
+            t.append(c),
+            t.append(o),
+            o.append(s),
+            o.append(l),
+            r.hide(),
+            u("ui_browse_download_header").then(function (e) {
+              i.text(e);
+            }),
+            u("ui_browse_download_waiting").then(function (e) {
+              r.text(e);
+            }),
+            e.$watch("rpPercent", function (e) {
+              // WEP delta: ignore undefined/NaN/Infinity percentages while the
+              // overlay clears a finished download.
+              if (typeof e !== "number" || !isFinite(e)) {
+                p = void 0;
+                n.hide();
+                i.show();
+                a.show();
+                r.hide();
+                l.style["stroke-dashoffset"] = 2 * Math.PI * 45;
+                return;
+              }
+              p !== (e = e) &&
+                (100 <= (p = e)
+                  ? (i.hide(), a.hide(), r.show())
+                  : (i.show(), a.show(), r.hide()),
+                e <= 0 ? n.hide() : (n.show(), n.text(Math.floor(e) + "%")),
+                (l.style["stroke-dashoffset"] =
+                  2 * Math.PI * 45 * (1 - Math.min(1, e / 100))));
+            }),
+            e.$watch("rpLabel", function (e) {
+              a.text(e);
+            }));
+        },
+      };
+    },
+  ];
 
     // The queue payload is the whole arguments list of the registration call:
     // ["<name>", <DI array with the factory function>]. Both elements are needed,
@@ -16522,7 +17126,7 @@
       // through and the panel is never covered.
       (e.put(
           "views/templates/titlebar.html",
-          '<div class="titlebar" ng-hide="hideTitle"> <button class="titlebarBtn closeButton" ng-click="closeWindow()"> <div class="fal fa-times closeButtonIcon"> </div> </button> <button ng-if="!isDialog" class="titlebarBtn windowButton" tooltip="ui_title_maximize" ng-disabled="!maximizeEnabled || isMiniMode" onclick="window.ui.maximize()"> <div class="far" ng-class="{\'fa-square\':!isMaximized,\'fa-window-restore\':isMaximized}"> </div> </button> <button ng-if="!isDialog" class="titlebarBtn windowButton" onclick="window.ui.minimize()"> <div class="fal fa-minus"> </div> </button> <button ng-if="showMiniMode && !isMaximized" tooltip="ui_title_mini_mode" class="titlebarBtn miniModeBtn" ng-click="sendToggleMiniMode()"> <div class="fas" ng-class="{\'fa-chevron-double-right\':!isMiniMode, \'fa-chevron-double-left\':isMiniMode}"> </div> </button> <div class="title"> <span ng-bind="captionPrefix"></span><span translate="{{caption}}" translate-values="captionValues"></span> </div> <div class="browseWallpaperVersionContainer center" ng-if="appUpdate && (!caption || caption === \'ui_caption_browse\') && !isMiniMode" style="position:absolute;top:24px;left:0;right:0;margin:0 auto;width:max-content;display:flex;align-items:center;justify-content:center;gap:4px;user-select:none;pointer-events:auto;-webkit-app-region:no-drag;z-index:4;"> <button type="button" class="wepSettingsGear" ng-click="openWepSettings($event)" tooltip="ui_wep_settings_tooltip" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;background:transparent;color:inherit;opacity:0.65;cursor:pointer;border-radius:3px;margin-right:-5px;"><span class="fas fa-cog" style="font-size:11px;"></span></button> <span style="display:inline-flex;align-items:center;height:18px;font-size:10.5px;opacity:0.65;font-family:sans-serif;cursor:pointer;white-space:nowrap;padding:0 4px 0 1px;border-radius:3px;" ng-click="initUpdateCheck(true, $event)" tooltip="ui_wep_update_check_tooltip">WEngine+ {{appUpdate.current_version || \'0.9.0\'}}</span> <span ng-if="appUpdate.checking" style="display:inline-flex;align-items:center;height:18px;font-size:10.5px;opacity:0.6;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_checking"></span></span> <span ng-if="appUpdate.upToDateNotice" class="label label-default" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;"><span translate="ui_wep_update_latest"></span></span> <span ng-if="appUpdate.has_update && appUpdate.status !== \'downloading\' && appUpdate.status !== \'installing\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-success" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;"><span translate="ui_wep_update_available" translate-values="{version: appUpdate.latest_version}"></span></span> <button type="button" class="btn btn-xs btn-success" ng-click="startAppUpdate()" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;border-radius:3px;margin:0;gap:3px;"><span class="fas fa-arrow-alt-circle-up"></span> <span translate="ui_wep_update_btn"></span></button></span> <span ng-if="appUpdate.status === \'downloading\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-info" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_downloading" translate-values="{progress: (appUpdate.progress | number:0)}"></span></span></span> <span ng-if="appUpdate.status === \'installing\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-warning" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_installing"></span></span></span> <span ng-if="appUpdate.error" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-danger" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;" tooltip="{{appUpdate.error}}"><span class="fas fa-exclamation-triangle"></span> <span translate="ui_wep_update_failed"></span></span> <button type="button" class="btn btn-xs btn-warning" ng-click="startAppUpdate()" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;border-radius:3px;margin:0;"><span translate="ui_retry"></span></button></span> </div> </div> ',
+          '<div class="titlebar" ng-hide="hideTitle"> <div class="titlebarDragRegion"> <div ng-if="showSteamStatus" class="titlebarSteamStatusDivider"></div> <div class="browseWallpaperVersionContainer center" ng-if="appUpdate && (!caption || caption === \'ui_caption_browse\') && !isMiniMode" style="display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;height:22px;box-sizing:border-box;margin:4px 10px 0 0;padding:0 10px;border:1px solid rgba(138,150,164,.17);border-radius:11px;background-color:rgba(138,150,164,.08);color:#a8b2be;font-family:inherit;user-select:none;pointer-events:auto;-webkit-app-region:no-drag;white-space:nowrap;overflow:hidden;"> <button type="button" class="wepSettingsGear" ng-click="openWepSettings($event)" tooltip="ui_wep_settings_tooltip" style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;padding:0;border:0;background:transparent;color:inherit;opacity:0.65;cursor:pointer;border-radius:3px;margin-right:-5px;"><span class="fas fa-cog" style="font-size:11px;"></span></button> <span style="display:inline-flex;align-items:center;height:18px;font-size:10.5px;opacity:0.65;font-family:sans-serif;cursor:pointer;white-space:nowrap;padding:0 4px 0 1px;border-radius:3px;" ng-click="initUpdateCheck(true, $event)" tooltip="ui_wep_update_check_tooltip">WEngine+ {{appUpdate.current_version || \'0.9.0\'}}</span> <span ng-if="appUpdate.checking" style="display:inline-flex;align-items:center;height:18px;font-size:10.5px;opacity:0.6;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_checking"></span></span> <span ng-if="appUpdate.upToDateNotice" class="label label-default" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;"><span translate="ui_wep_update_latest"></span></span> <span ng-if="appUpdate.has_update && appUpdate.status !== \'downloading\' && appUpdate.status !== \'installing\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-success" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;"><span translate="ui_wep_update_available" translate-values="{version: appUpdate.latest_version}"></span></span> <button type="button" class="btn btn-xs btn-success" ng-click="startAppUpdate()" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;border-radius:3px;margin:0;gap:3px;"><span class="fas fa-arrow-alt-circle-up"></span> <span translate="ui_wep_update_btn"></span></button></span> <span ng-if="appUpdate.status === \'downloading\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-info" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_downloading" translate-values="{progress: (appUpdate.progress | number:0)}"></span></span></span> <span ng-if="appUpdate.status === \'installing\'" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-warning" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;"><span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_update_installing"></span></span></span> <span ng-if="appUpdate.error" style="display:inline-flex;align-items:center;gap:5px;"><span class="label label-danger" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 6px;font-size:10px;font-weight:500;border-radius:3px;margin:0;gap:4px;" tooltip="{{appUpdate.error}}"><span class="fas fa-exclamation-triangle"></span> <span translate="ui_wep_update_failed"></span></span> <button type="button" class="btn btn-xs btn-warning" ng-click="startAppUpdate()" style="display:inline-flex;align-items:center;justify-content:center;height:18px;line-height:18px;box-sizing:border-box;padding:0 8px;font-size:10px;border-radius:3px;margin:0;"><span translate="ui_retry"></span></button></span> </div> </div> <div class="titlebarControls"> <button class="titlebarBtn closeButton" ng-click="closeWindow()"> <div class="fal fa-times closeButtonIcon"> </div> </button> <button ng-if="!isDialog" class="titlebarBtn windowButton" tooltip="ui_title_maximize" ng-disabled="!maximizeEnabled || isMiniMode" onclick="window.ui.maximize()"> <div class="far" ng-class="{\'fa-square\':!isMaximized,\'fa-window-restore\':isMaximized}"> </div> </button> <button ng-if="!isDialog" class="titlebarBtn windowButton" onclick="window.ui.minimize()"> <div class="fal fa-minus"> </div> </button> <button ng-if="showMiniMode && !isMaximized" tooltip="ui_title_mini_mode" class="titlebarBtn windowButton miniModeBtn" ng-click="sendToggleMiniMode()"> <svg class="miniModeIcon" viewBox="0 0 16 16" aria-hidden="true"> <rect x="1.5" y="2.5" width="13" height="11" rx="2"></rect> <path d="M9.5 2.5h3a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-3z"></path> </svg> </button> </div> <div ng-if="!isDialog" class="title titlebarIdentity" ng-class="{\'titlebarIdentityBrowse\':caption == \'ui_caption_browse\', \'titlebarIdentityEditor\':caption == \'ui_caption_editor\'}"> <span class="titlebarLogo" aria-hidden="true"></span> <span class="titlebarAppName"><span ng-bind="captionPrefix"></span><span ng-if="caption == \'ui_caption_browse\'">Wallpaper Engine</span><span ng-if="caption == \'ui_caption_settings\'" translate="ui_title_settings"></span><span ng-if="caption != \'ui_caption_browse\' && caption != \'ui_caption_settings\'" translate="{{caption}}" translate-values="captionValues"></span></span> <span ng-if="titlebarVersion" class="titlebarVersion" ng-bind="titlebarVersion"></span> <span ng-if="titlebarBranch" class="titlebarBranch" ng-bind="titlebarBranch"></span> </div> <div ng-if="isDialog" class="title"> <span ng-bind="captionPrefix"></span><span translate="{{caption}}" translate-values="captionValues"></span> </div> </div> ',
         ),
         e.put(
           "views/modals/steamloginmodal.html",
@@ -16535,10 +17139,6 @@
         e.put(
           "views/views/browsewallpapers.html",
 '<style> .browseWallpaperSearchContainerSort { min-width: 280px !important; width: auto !important; max-width: 420px !important; display: inline-flex !important; align-items: center !important; } .browseWallpaperSearchContainerSort > droplist { min-width: 250px !important; width: auto !important; flex: 1 1 auto !important; } .browseWallpaperSearchContainerSort .dropDownComboBox { width: 100% !important; min-width: 250px !important; } .browseWallpaperSearchContainerSort .dropDownComboBox button { width: 100% !important; min-width: 250px !important; white-space: nowrap !important; } .tag-chip { margin: 2px !important; border-radius: 4px !important; font-size: 11px !important; user-select: none !important; } .browseFilterActiveClass { display: none !important; } .tag-chip-excluded { text-decoration: none !important; opacity: 0.9 !important; } .filterHelperGroup { margin-bottom: 12px; } .filterHelperLabel { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.8; margin-bottom: 4px; display: block; } .browseWallpaperDetailsWorkshopRateRow { min-height: 24px !important; display: flex !important; align-items: center !important; justify-content: center !important; margin: 4px 0 !important; } .browseWallpaperDetailsWorkshopRateRowRating { position: static !important; min-height: 20px !important; display: flex !important; align-items: center !important; justify-content: center !important; min-width: 0 !important; } .browseWallpaperDetailsWorkshopRateRowRatingStars { position: static !important; display: inline-flex !important; align-items: center !important; top: auto !important; left: auto !important; } .browseWallpaperDetailsWorkshopRateRowRatingScore { position: static !important; display: inline-block !important; top: auto !important; } .browseWallpaperDetailsWorkshopRateRowRating:hover .browseWallpaperDetailsWorkshopRateRowRatingStars { display: inline-flex !important; } .browseWallpaperDetailsWorkshopRateRowRating:hover .browseWallpaperDetailsWorkshopRateRowRatingScore { display: inline-block !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtons { display: none !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtonsLeft { display: none !important; } .browseWallpaperDetailsWorkshopRateRowRatingButtonsRight { display: none !important; } .collectionCardBadge { position: absolute; top: 6px; right: 6px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; border-radius: 4px; background: rgba(0,0,0,0.66); color: #fff; font-size: 11px; font-weight: 600; line-height: 1.4; pointer-events: none; } .browseWallpaperImage .collectionCardBadge .fas { font-size: 10px; color: #66c0f4; } .collectionLinkRow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; margin-bottom: 4px; border-radius: 5px; background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.08); cursor: pointer; text-decoration: none; color: #ddd; transition: background 0.15s, border-color 0.15s; } .collectionLinkRow:hover { background: rgba(102,192,244,0.12); border-color: rgba(102,192,244,0.35); color: #fff; text-decoration: none; } .collectionLinkThumb { width: 44px; height: 28px; object-fit: cover; border-radius: 3px; flex: none; background: #222; } .collectionLinkTitle { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-weight: 600; } .collectionLinkCount { flex: none; font-size: 10px; color: #999; display: inline-flex; align-items: center; gap: 3px; } .collectionLinkCount .fas { font-size: 9px; opacity: 0.7; } .collectionLinkMore { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: #66c0f4; cursor: pointer; padding: 4px 2px 0 2px; text-decoration: none; } .collectionLinkMore:hover { color: #9ad4f7; text-decoration: none; } .collectionLinkMore .fas { font-size: 9px; } </style> <div ng-if="extractStatusNotice" style="position:fixed;bottom:24px;right:24px;z-index:99999;background:rgba(18,24,38,0.96);border:1px solid rgba(255,255,255,0.15);border-left:4px solid;border-radius:6px;padding:9px 16px;box-shadow:0 8px 24px rgba(0,0,0,0.6);display:flex;align-items:center;gap:10px;color:#fff;font-size:12px;font-family:sans-serif;pointer-events:none;transition:all .2s ease-in-out;" ng-style="{\'border-left-color\': extractStatusNotice.phase===\'success\' ? \'#5cb85c\' : (extractStatusNotice.phase===\'error\' ? \'#d9534f\' : \'#66c0f4\')}"> <span class="fas" ng-class="{\'fa-spinner fa-spin\': extractStatusNotice.phase===\'running\', \'fa-check-circle\': extractStatusNotice.phase===\'success\', \'fa-exclamation-triangle\': extractStatusNotice.phase===\'error\'}" ng-style="{\'color\': extractStatusNotice.phase===\'success\' ? \'#5cb85c\' : (extractStatusNotice.phase===\'error\' ? \'#d9534f\' : \'#66c0f4\')}"></span> <span>{{extractStatusNotice.text}}</span> </div><div class="clientArea responsive"> \x3c!--     <div class="browseAlert browsePiracyAlert ng-hide" ng-show="showPirateWarning">\r\n        <uib-alert type="danger">\r\n            <div translate="ui_alert_connect_steam"></div>\r\n        </uib-alert>\r\n    </div> --\x3e <div class="browseWallpaperBrowseContainer"> <div class="browseWallpaperBrowseContainerLeft"> <div class="browseWallpaperBrowseContainerLeftTop"> <div class="browseWallpaperMonitorHeader" ng-if="showMonitorRow"> <div class="browseWallpaperMonitorChangeButton"> <a ng-click="toggleMonitorSelection()" class="browseWallpaperConfigHeaderLink"> <h1 class="browseWallpaperConfigHeader">{{(wallpaperConfigGroup==\'screensaver\' ? \'ui_browse_screensaver\' : \'ui_browse_monitor\' | translate) + \' \' + (showMonitorIndex ? selectedMonitor.index + 1 : \'\') + \' \' + (selectedMonitor.isSplit ? (\'ui_browse_split\' | translate) + \' \' + selectedMonitor.splitIndex : \'\')}}</h1> <button ng-if="wallpaperConfigGroup==\'wallpaper\'" class="btn btn-default btnPill" translate="ui_browse_choose_monitor"></button> <div ng-if="wallpaperConfigGroup==\'screensaver\'" ng-click="$event.stopPropagation()" style="padding: 3px 9px 3px 0;cursor:default;"> <button ng-click="openSystemWallpaperDialog();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-windows"></span> <span class="btnPillLabel" translate="ui_browse_windows_screensaver_settings"></span></button> <button ng-click="changeConfigGroup(\'wallpaper\');stopEvt($event)" class="btn btn-danger btnPill"><span class="fas fa-times"></span> <span class="btnPillLabel" translate="ui_browse_close_screensaver"></span></button> </div> </a> </div> </div> <div class="browseAlert ng-hide" ng-show="showMotdMessage"> <uib-alert close="showMotdMessage=false"> <div style="display:flex;align-items:center;"> <div>{{motdMessage|translate}}</div> </div> </uib-alert> </div> <div class="browseWallpaperSourceContainer"> <div class="controls"> <span class="controlHeaderBtn"><a class="btn controlBtn" ng-class="{\'btn-default\':mobileManagerState.connectedDevices.length==0,\'btn-success\':mobileManagerState.connectedDevices.length>0}" ng-click="toggleManageMobileDevices()" tooltip="ui_browse_header_option_mobile_devices"><span class="far fa-mobile-android"></span> <span class="controlText" translate="ui_browse_header_option_mobile_devices"></span></a> </span> <span class="controlHeaderBtn"><a class="btn btn-default controlBtn" ng-click="toggleMonitorSelection();" tooltip="ui_browse_header_option_monitors"><span class="far fa-desktop"></span> <span class="controlText" translate="ui_browse_header_option_monitors"></span></a> </span> <span class="controlHeaderBtn"><a class="btn btn-default controlBtn" ng-click="callbackShowSettings()" tooltip="ui_browse_header_option_settings"><span class="fas fa-cog"></span> <span class="controlText" translate="ui_browse_header_option_settings"></span></a> </span> </div> <div class="sourceBox" style="position: relative"> <script type="text/ng-template" id="exploreAdvertiseTemplate.html"> <div ng-click="setListSourceRecorded(\'explore\')" translate="ui_browse_advertise_explore"></div> <\/script> <script type="text/ng-template" id="workshopAdvertiseTemplate.html"> <div ng-click="setListSourceRecorded(\'workshop\')" translate="ui_browse_advertise_workshop"></div> <\/script> <div class="btn-group browserSourceGroupButton" id="configGroupSelector" uib-dropdown is-open="status.isopengroup"> <a ng-click="setListSourceInstalled()" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'installed\'}" ng-mouseenter="openConfigGroup()"><span class="fas fa-save"></span> <span translate="ui_browse_list_source_installed"></span> <span class="fas fa-caret-down"></span></a> <ul class="dropdown-menu" uib-dropdown-menu role="menu" style="border-top-left-radius: 0px;border-top-right-radius: 0px;z-index: 10001;"> <li role="menuitem"><a ng-click="changeConfigGroup(\'wallpaper\');setListSourceRecorded(\'installed\')"><span class="fas fa-image"></span> <span translate="ui_browse_monitors_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="changeConfigGroup(\'screensaver\');setListSourceRecorded(\'installed\')"><span class="fas fa-moon-stars"></span> <span translate="ui_browse_monitors_screensaver"></span></a></li> </ul> </div>  <a ng-click="setListSourceRecorded(\'workshop\')" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'workshop\', \'advertiseWorkshop\':browserSettings.advertiseworkshop&&!steamWorkshopStatus.error}" uib-popover-template="\'workshopAdvertiseTemplate.html\'" popover-placement="right" popover-is-open="browserSettings.advertiseworkshop && canAdvertiseAny && canAdvertiseWorkshop" popover-trigger="none" popover-class="popoverAdvertiseWorkshop" popover-append-to-body="true"><span ng-class="providerIcon"></span> <span translate="ui_browse_list_source_workshop"></span></a> <a ng-click="setListSourceRecorded(\'collections\')" class="btn-primary browserSourceButton" ng-class="{\'sourceOverrideActive\':source==\'collections\'}"><span class="fas fa-layer-group"></span> <span translate="ui_wep_tab_collections"></span></a>  </div> </div>  <div class="browseAlert ng-hide" ng-show="showTrialAdvertiseAlert"> <uib-alert> <div style="display:flex;align-items:center"> <div translate="ui_browse_alert_trial_reminder"></div> <a class="btn btn-primary" translate="ui_browse_alert_trial_reminder_button" style="margin-left:10px" ng-click="callOpenStorePage()"></a> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="browserOptions.activeloadrule"> <uib-alert type="info"> <div translate="ui_browse_alert_active_application_rule" translate-values="{executable:browserOptions.activeloadrule}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="browserOptions.activevramtrigger"> <uib-alert type="info"> <div translate="ui_browse_alert_vram_exhausted"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showScreensaverWindowsSettingsWarning"> <uib-alert type="info"> <div style="display:flex;align-items:center"> <div translate="ui_browse_monitors_configure_in_windows_hint" style="flex:1"></div> <button ng-click="openSystemWallpaperDialog();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-windows"></span> <span class="btnPillLabel" translate="ui_browse_windows_screensaver_settings"></span></button> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showScreensaverApplicationWallpaperWarning"> <uib-alert> <div translate="ui_browse_alert_screensaver_app"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="showWorkshopAgreementUpdate"> <uib-alert> <div style="display:flex;align-items:center"> <div translate="ui_browse_mobile_modal_author_permission_missing_alert" style="margin-right: 10px;flex:1"></div> <button ng-click="openWorkshopAgreementURL();stopEvt($event)" class="btn btn-default btnPill"><span class="fab fa-steam"></span> <span class="btnPillLabel" translate="ui_browse_mobile_modal_author_permission_missing_open_agreement"></span></button> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="sourceIsWorkshop && filterPreset.workshopid"> <uib-alert close="callbackClearPresetFilter()"> <div translate="ui_browse_preset_filter_notice" translate-values="{title:filterPreset.title}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="(sourceIsWorkshop && filterAuthor.authorSteamId) || (sourceIsInstalled && filterAuthor.installedAuthor)"> <uib-alert close="callbackClearAuthorFilter()"> <div translate="ui_browse_author_filter_notice" translate-values="{author: getAuthorFilterName()}"></div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="sourceIsCollections && activeCollection"> <uib-alert close="backToCollections()"> <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"> <span class="fas fa-layer-group"></span> <span><b>{{activeCollection.title}}</b></span> <span ng-if="activeCollection.author" style="opacity:0.8;">{{activeCollection.author}}</span> <span ng-if="activeCollection.item_count" style="opacity:0.8;">(<span translate="ui_wep_collection_items" translate-values="{count: activeCollection.item_count}"></span>)</span> </div> <div ng-if="activeCollection.description" style="margin-top:4px;font-size:90%;line-height:1.35;white-space:pre-wrap;word-break:break-word;max-height:72px;overflow-y:auto;">{{activeCollection.description}}</div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="sourceIsCollections && !activeCollection && !collectionDetailLoading && collectionChildFilter"> <uib-alert close="clearCollectionChildFilter()"> <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"> <span class="fas fa-layer-group"></span> <span translate="ui_wep_collections_for_item"></span> <span><b>{{collectionChildFilter.title}}</b></span> <span ng-if="!collectionLoading && !collectionError && collectionTotal > 0" style="opacity:0.8;">({{collectionTotal}})</span> </div> </uib-alert> </div> <div class="browseAlert ng-hide" ng-show="false"> <uib-alert type="info"> <div translate="ui_browse_steam_offline_notice" translate-values="{date:(backupDate|date)}"></div> </uib-alert> </div> <div ng-if="wallpaperConfigGroup==\'screensaver\'"> <div class="browseWallpaperScreensaverModeRow scalable"> <div class="browseWallpaperScreensaverModeRowInner"> <span class="lbl" translate="ui_browse_monitors_screensaver_mode_label"></span> <div class="btn-group"> <a class="btn scrnBtn" ng-class="{\'btn-default\':!wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_same_as_wallpaper" ng-click="wallpaperConfigScreensaver.sameaswallpaper=true"></a> <a class="btn scrnBtn" ng-class="{\'btn-default\':wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':!wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_configured_separately" ng-click="wallpaperConfigScreensaver.sameaswallpaper=false"></a> </div> </div> </div> <hr style="margin:0 0 11px 0;border-width: 3px"> </div> <div class="browseWallpaperSearchContainer" ng-if="!sourceIsExplore && !sourceIsPluginSettings && !hideWallpaperSelection"> <div class="form-group has-feedback browseWallpaperSearchContainerSearchField" ng-class="{\'showOptions\':searchHasSpaces()}"> <div ng-class="{\'input-group\':filter.text}"> <div class="textOptionsParent"> <input id="browseSearchFilterText" type="text" class="form-control" placeholder="{{\'ui_browse_search_placeholder\' | translate}}" ng-model="filter.text" ng-model-options="{debounce:100}" maxlength="40"> <span class="glyphicon glyphicon-search form-control-feedback" aria-hidden="true"></span> <div class="browseWallpaperSearchTextOptions" tabindex="0" ng-if="(sourceIsWorkshop || sourceIsCollections)&&showExactMath"> <div class="content"> <checkbox cb-title="\'ui_browse_search_exact_match\'" cb-checked="filter.exactMatch"></checkbox> </div> </div> </div> <div class="input-group-btn"> <button ng-if="filter.text" class="btn btn-danger" ng-click="resetSearchFilter()"> <i class="glyphicon glyphicon-remove"></i> </button> </div> </div> </div> <div> <a ng-if="!sourceIsCollections || activeCollection" ng-click="showFilter.visible=!showFilter.visible" class="btn btn-primary filterBtn"> <span class="fas fa-tasks filterIcon"></span> <span class="filterLabel" translate="ui_browse_filter_results"></span> <span ng-if="showFilter.counts && !sourceIsWorkshop && (steamWorkshopStatus.complete || steamWorkshopStatus.error)" class="browseFilterActiveClass" translate="ui_browse_filter_results_count" translate-values="{filtered:filteredCount, unfiltered:unfilteredCount}"></span> <span ng-if="showFilter.counts && sourceIsWorkshop && (steamWorkshopStatus.complete || steamWorkshopStatus.error)" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </a> </div> <div class="browseWallpaperSearchContainerFill"> </div> <div class="browseWallpaperSearchContainerSort"> <span style="cursor: pointer" class="glyphicon sortDirection" ng-class="{\'glyphicon-triangle-bottom\': filter.descending, \'glyphicon-triangle-top\': !filter.descending}" ng-click="skipNextFilterDebounce();filter.descending=!filter.descending;" ng-if="!sourceIsWorkshop && !sourceIsCollections"></span> <droplist style="min-width: 250px; width: 100%;" ng-if="(!sourceIsWorkshop || !filterAuthor.authorSteamId) && !(sourceIsCollections && activeCollection)" dp-options="sortOptions" dp-selected="filter.sort"></droplist> <droplist style="min-width: 250px; width: 100%;" ng-if="sourceIsWorkshop && filterAuthor.authorSteamId" dp-options="filterAuthor.sortOptions" dp-selected="filterAuthor.sort"></droplist> <droplist style="min-width: 250px; width: 100%;" ng-if="sourceIsCollections && activeCollection" dp-options="collectionDetailSortOptions" dp-selected="collectionDetailFilter.sort"></droplist> </div> </div> <div class="browseWallpaperSearchContainer" ng-if="sourceIsExplore"> <div class="browseExploreRow"> <a ng-visible="exploreNavigation.length>1" ng-click="popExplorePage()"><span class="fas fa-arrow-circle-left browseExploreIcon browseExploreBackIcon"></span></a> <span ng-show="!exploreNavigation[0].key" class="exploreQueryTitle"> <explorequerytitle eqt-query="exploreNavigation[0]" eqt-user-info="steamUserInfos"></explorequerytitle> <explorequeryactions eqt-query="exploreNavigation[0]" eqt-settings="browserSettings.explore" eqt-callbacks="{like:exploreLikedCallback,remove:exploreCustomRemoveCallback}"></explorequeryactions> </span> <span ng-show="exploreNavigation[0].key && exploreNavigation[0].title" class="browseExploreTitle">{{exploreNavigation[0].title | translate}}</span>  <span ng-show="exploreNavigation[0].key==\'favorites\'"> <a class="btn btn-default browseExploreIcon" ng-click="addExploreCustomFavoriteQuery()"><span class="fas fa-plus fa-fw"></span></a> </span> </div> </div> <div class="browseAlert" ng-if="serviceStartupStatus && serviceStartupStatus.visible"> <uib-alert type="{{serviceStartupStatus.type || \'info\'}}" close="serviceStartupStatus.visible=false"> <div style="display:flex;align-items:center;justify-content:space-between;"> <div style="display:flex;align-items:center;"> <span class="fas" ng-class="serviceStartupStatus.icon || \'fa-spinner fa-spin\'" style="margin-right:8px;"></span> <span translate="{{serviceStartupStatus.text}}" translate-values="serviceStartupStatus.values"></span> </div> </div> </uib-alert> </div> <div class="browseAlert" ng-if="(sourceIsWorkshop || sourceIsInstalled) && pluginStatus && (pluginStatus.is_downloading || !pluginsReady || pluginStatus.error)"> <uib-alert type="{{pluginStatus.error ? \'danger\' : \'info\'}}"> <div style="display:flex;align-items:center;justify-content:space-between;width:100%;"> <div style="display:flex;align-items:center;"> <span class="fas" ng-class="pluginStatus.error ? \'fa-exclamation-triangle\' : \'fa-spinner fa-spin\'" style="margin-right:8px;"></span> <span ng-if="pluginStatus.error" translate="ui_wep_plugins_init_failed" translate-values="{error: pluginStatus.error}"></span> <span ng-if="!pluginStatus.error && pluginStatus.is_downloading"> <span ng-if="pluginStatus.current_plugin === \'.NET Runtime\'"><span translate="ui_wep_downloading_runtime"></span> <b>.NET Runtime</b> ({{pluginStatus.progress | number:0}}%)...</span> <span ng-if="pluginStatus.current_plugin !== \'.NET Runtime\'"><span translate="ui_wep_downloading_plugins"></span> <b>{{pluginStatus.current_plugin}}</b> ({{pluginStatus.progress | number:0}}%)...</span> </span> <span ng-if="!pluginStatus.error && !pluginStatus.is_downloading && !pluginsReady"><span translate="ui_wep_initializing_plugins"></span></span> </div> <div style="display:flex;align-items:center;gap:10px;"> <div style="font-size:11px;color:#eee;" ng-if="pluginStatus.message && !pluginStatus.error">{{pluginStatus.message}}</div> <button ng-if="pluginStatus.error" class="btn btn-xs btn-warning" ng-click="startPluginsIfNeeded(true)"><span translate="ui_retry"></span></button> </div> </div> </uib-alert> </div> <div class="browseWallpaperGridParent" ng-hide="sourceIsPluginSettings"> <div class="browseWallpaperGridContainerParent"> <div class="browseWallpaperFilter ng-hide" ng-show="showFilter.visible && sourceIsCollections && activeCollection"> <div> <div class="browseFilterTopBar"> <span><a ng-click="showFilter.visible=false" class="btn btn-primary iconInfo"><span class="fas fa-check"></span></a></span> </div> <div class="helperFilterContainer" style="padding: 10px 10px 20px 4px;"> <div class="filterHelperGroup" ng-if="collectionItemTypeOptions.length > 1"> <label class="filterHelperLabel" translate="ui_wep_filter_collection_type"></label> <div class="filterItem" ng-repeat="opt in collectionItemTypeOptions"> <checkbox cb-checked="collectionDetailFilter.types[opt.value]" cb-title="opt.label" cb-changed="applyCollectionItemFilters()"></checkbox> </div> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_wep_filter_collection_rating"></label> <div class="filterItem"> <droplist dp-options="collectionRatingFilterOptions" dp-selected="collectionDetailFilter.minRating" dp-change="applyCollectionItemFilters()"></droplist> </div> </div> <div class="filterHelperGroup"> <div class="filterItem" style="display:flex;align-items:center;"> <checkbox cb-checked="collectionDetailFilter.installedOnly" cb-changed="applyCollectionItemFilters()" cb-title="\'ui_wep_filter_installed_only\'"></checkbox> </div> </div> </div> </div> </div> <div class="browseWallpaperFilter ng-hide" ng-show="showFilter.visible && !sourceIsExplore && !sourceIsCollections && (wallpaperConfigGroup!=\'screensaver\'||!wallpaperConfigScreensaver.sameaswallpaper||!sourceIsInstalled)"> <div> <div class="browseFilterTopBar"> <span> <a ng-click="callbackResetFilter()" class="btn btn-primary iconInfo"> <span class="fas fa-sync-alt"></span> <span translate="ui_browse_filter_reset"></span> </a> </span>  </div> <div ng-if="sourceIsWorkshop || sourceIsInstalled" class="helperFilterContainer" style="padding: 10px 10px 20px 4px;"> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_wep_filter_category"></label> <droplist dp-options="categoryOptions" dp-selected="filterHelper.category" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_browse_filter_type"></label> <droplist dp-options="typeOptions" dp-selected="filterHelper.type_tag" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_browse_filter_resolution"></label> <droplist dp-options="resolutionOptions" dp-selected="filterHelper.resolution" dp-change="onFilterChange()"></droplist> </div> <div class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_workshop_workshop_tags_rating"></label> <droplist dp-options="ageRatingOptions" dp-selected="filterHelper.age_rating" dp-change="onFilterChange()"></droplist> </div> <div ng-if="sourceIsWorkshop" class="filterHelperGroup" style="border: 1px solid rgba(255,255,255,0.12); border-radius: 6px; padding: 8px 10px; background: rgba(0,0,0,0.15);"> <div ng-click="filterHideAssets = !filterHideAssets" style="cursor: pointer; display: flex; align-items: center; justify-content: space-between;"> <div style="display: flex; align-items: center; gap: 6px;"> <span class="fas fa-layer-group" style="font-size: 11px; opacity: 0.8;"></span> <span style="font-size: 12px; font-weight: 600;" translate="ui_wep_filter_assets_scripts"></span> <span ng-if="filterHelper.asset_type || filterHelper.asset_genre || filterHelper.script_type" class="badge badge-info" style="font-size: 9px; padding: 2px 5px;"><span translate="ui_wep_filter_active"></span></span> </div> <span class="fas fa-fw" ng-class="{\'fa-caret-down\': !filterHideAssets, \'fa-caret-right\': filterHideAssets}"></span> </div> <div ng-hide="filterHideAssets" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;"> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_asset_type"></label> <droplist dp-options="assetTypeOptions" dp-selected="filterHelper.asset_type" dp-change="onFilterChange()"></droplist> </div> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_asset_genre"></label> <droplist dp-options="assetGenreOptions" dp-selected="filterHelper.asset_genre" dp-change="onFilterChange()"></droplist> </div> <div> <label class="filterHelperLabel" style="font-size: 10px;" translate="ui_wep_filter_script_type"></label> <droplist dp-options="scriptTypeOptions" dp-selected="filterHelper.script_type" dp-change="onFilterChange()"></droplist> </div> </div> </div> <div ng-if="sourceIsWorkshop" class="filterHelperGroup"> <label class="filterHelperLabel" translate="ui_wep_filter_special"></label> <div class="filterItem" style="display:flex;align-items:center;" tooltip="ui_wep_filter_incompatible_tooltip"> <checkbox cb-checked="filterHelper.incompatible" cb-changed="onFilterChange()" cb-title="\'ui_wep_filter_incompatible\'"></checkbox> </div> </div> <div class="filterHelperGroup"> <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;"> <label class="filterHelperLabel" style="margin-bottom: 0;" translate="ui_wep_filter_misc"></label> </div> <div style="display: flex; flex-wrap: wrap; gap: 4px;"> <button type="button" ng-repeat="tag in miscTagsList" class="btn btn-xs tag-chip" ng-class="{\'btn-default\': getTagState(\'misc\', tag) === \'off\', \'btn-success\': getTagState(\'misc\', tag) === \'included\', \'btn-danger tag-chip-excluded\': getTagState(\'misc\', tag) === \'excluded\'}" ng-click="toggleMiscTag(tag)"> <span ng-if="getTagState(\'misc\', tag) === \'included\'" class="fas fa-plus" style="font-size: 9px; margin-right: 3px;"></span> <span ng-if="getTagState(\'misc\', tag) === \'excluded\'" class="fas fa-minus" style="font-size: 9px; margin-right: 3px;"></span> {{getTagLabel(tag)}} </button> </div> </div> <div class="filterHelperGroup"> <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;"> <label class="filterHelperLabel" style="margin-bottom: 0;" translate="ui_wep_filter_genres"></label> </div> <div style="display: flex; flex-wrap: wrap; gap: 4px;"> <button type="button" ng-repeat="tag in genreTagsList" class="btn btn-xs tag-chip" ng-class="{\'btn-default\': getTagState(\'genre\', tag) === \'off\', \'btn-success\': getTagState(\'genre\', tag) === \'included\', \'btn-danger tag-chip-excluded\': getTagState(\'genre\', tag) === \'excluded\'}" ng-click="toggleGenreTag(tag)"> <span ng-if="getTagState(\'genre\', tag) === \'included\'" class="fas fa-plus" style="font-size: 9px; margin-right: 3px;"></span> <span ng-if="getTagState(\'genre\', tag) === \'excluded\'" class="fas fa-minus" style="font-size: 9px; margin-right: 3px;"></span> {{getTagLabel(tag)}} </button> </div> </div> </div> <div ng-if="false"> \x3c!-- SPECIAL TAGS --\x3e <div style="margin: 0 10px 0 0" ng-if="false"> <div class="groupBox" style="padding: 15px 10px 10px 0px"> <div class="heading" translate="ui_browse_filter_show_only"></div>\x3c!-- <span class="fas fa-play headerIcon"></span> --\x3e <div class="filterItem" ng-if="showApprovedTag"> <checkbox cb-type="tag" cb-checked="filter.utilitytags.Approved"></checkbox><span ng-click="filter.utilitytags.Approved=filter.utilitytags.Approved?0:1"><span class="fas fa-trophy fa-fw browseWallpaperApproved"></span><span class="filterItemLabel" translate="ui_workshop_tags_approved" ng-class="{successText:filter.utilitytags.Approved}"></span></span> </div> <div class="filterItem" ng-if="sourceIsInstalled"> <checkbox cb-type="tag" cb-checked="filterTemp.filterFavoritesOnly" cb-changed="tempFilterChanged()"></checkbox><span ng-click="filterTemp.filterFavoritesOnly=filterTemp.filterFavoritesOnly?0:1;tempFilterChanged()"><span class="fas fa-heart fa-fw browseWallpaperFavorite"></span><span class="filterItemLabel" translate="ui_browse_query_sort_my_favorites" ng-class="{successText:filterTemp.filterFavoritesOnly}"></span></span> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filterTemp.filterMobileCompatibleOnly" cb-changed="tempFilterChanged()"></checkbox><span ng-click="filterTemp.filterMobileCompatibleOnly=filterTemp.filterMobileCompatibleOnly?0:1;tempFilterChanged()"><span class="fas fa-mobile-android fa-fw browseWallpaperPortrait"></span><span class="filterItemLabel" translate="ui_workshop_filter_mobile_compatible" ng-class="{successText:filterTemp.filterMobileCompatibleOnly}"></span></span> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filter.utilitytags[filterUtilityTags[0].value]" cb-title="filterUtilityTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-type="tag" cb-checked="filter.utilitytags[filterUtilityTags[1].value]" cb-title="filterUtilityTags[1].label"></checkbox> </div> </div> \x3c!--                                     <div class="filterItem" ng-repeat="tag in filterUtilityTags" ng-class="{\'approved\':tag.value==\'Approved\'}">\r\n                                        <checkbox cb-type="tag" cb-checked="filter.utilitytags[tag.value]" cb-title="tag.label"></checkbox> <span class="fas fa-trophy browseWallpaperApproved"></span>\r\n                                    </div> --\x3e <div class="browseFilterBottomPadding"></div> </div> \x3c!-- TYPES --\x3e <div ng-if="!sourceIsWorkshop || !filterPreset.workshopid"> <div class="filterHeader browseFilterToggle" ng-click="filterHideTypes=!filterHideTypes"> <span ng-if="filterHideTypes" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideTypes" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_type"></span> <span ng-if="filterStatus.type" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideTypes"> \x3c!--                                         <div class="filterItem" ng-repeat="tag in filterTypeTags">\r\n                                            <checkbox cb-checked="filter.typetags[tag.value]" cb-title="tag.label"></checkbox>\r\n                                        </div> --\x3e <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[0].value]" cb-title="filterTypeTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[1].value]" cb-title="filterTypeTags[1].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.typetags[filterTypeTags[2].value]" cb-title="filterTypeTags[2].label"></checkbox> </div> <div class="filterItem" ng-if="wallpaperConfigGroup!=\'screensaver\' && !sourceIsWorkshop"> <checkbox cb-checked="filter.typetags[filterTypeTags[3].value]" cb-title="filterTypeTags[3].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem"> <checkbox cb-checked="filter.categorytags[filterCategoryTags[0].value]" cb-title="filterCategoryTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.categorytags[filterCategoryTags[1].value]" cb-title="filterCategoryTags[1].label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- RATING --\x3e <div ng-if="canUseAgeRatingTags()"> <div class="filterHeader browseFilterToggle" ng-click="filterHideRating=!filterHideRating"> <span ng-if="filterHideRating" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideRating" class="fas fa-fw fa-caret-right"></span> <span translate="ui_workshop_workshop_tags_rating"></span> <span ng-if="filterStatus.rating" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideRating"> <div class="filterItem" ng-repeat="tag in filterRatingTags"> <checkbox cb-checked="filterProxy.ratingtags[tag.value]" cb-title="tag.label"></checkbox> </div>  <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- RESOLUTION --\x3e <div ng-if="!sourceIsWorkshop || !filterPreset.workshopid"> <div class="filterHeader browseFilterToggle" ng-click="filterHideResolution=!filterHideResolution"> <span ng-if="filterHideResolution" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideResolution" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_resolution"></span> <span ng-if="filterStatus.resolution" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-show="filterHideResolution"> <span ng-if="sourceIsWorkshop" style="display:flex;"> <a ng-click="showResolutionSettingsModal()" class="btn btn-info iconInfo" style="flex:1;margin:0 5px 0 15px;"> <span class="fas fa-cog"></span> <span translate="ui_browse_resolution_settings"></span> </a> </span> \x3c!--                                         <div class="filterItem" ng-repeat="tag in filterResolutionTags">\r\n                                            <checkbox cb-checked="filter.resolutiontags[tag.value]" cb-title="tag.label"></checkbox>\r\n                                        </div> --\x3e \x3c!-- var asd = \'\'; for(var x = 0; x < 24; ++x)asd += \'<div class="filterItem"><checkbox cb-checked="filter.resolutiontags[filterResolutionTags[%V].value]" cb-title="filterResolutionTags[%V].label"></checkbox></div>\\n\'.replaceAll(\'%V\', x);console.log(asd) --\x3e <div class="filterItem filterResolutionTitle" translate="ui_resolution_widescreen"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[0].value]" cb-title="filterResolutionTags[0].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[1].value]" cb-title="filterResolutionTags[1].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[2].value]" cb-title="filterResolutionTags[2].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[3].value]" cb-title="filterResolutionTags[3].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[4].value]" cb-title="filterResolutionTags[4].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[5].value]" cb-title="filterResolutionTags[5].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_ultrawide"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[6].value]" cb-title="filterResolutionTags[6].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[7].value]" cb-title="filterResolutionTags[7].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[8].value]" cb-title="filterResolutionTags[8].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_dual"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[9].value]" cb-title="filterResolutionTags[9].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[10].value]" cb-title="filterResolutionTags[10].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[11].value]" cb-title="filterResolutionTags[11].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[12].value]" cb-title="filterResolutionTags[12].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_triple"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[13].value]" cb-title="filterResolutionTags[13].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[14].value]" cb-title="filterResolutionTags[14].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[15].value]" cb-title="filterResolutionTags[15].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[16].value]" cb-title="filterResolutionTags[16].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[17].value]" cb-title="filterResolutionTags[17].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem filterResolutionTitle" translate="ui_resolution_portrait"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[18].value]" cb-title="filterResolutionTags[18].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[19].value]" cb-title="filterResolutionTags[19].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[20].value]" cb-title="filterResolutionTags[20].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[21].value]" cb-title="filterResolutionTags[21].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[22].value]" cb-title="filterResolutionTags[22].label"></checkbox> </div> <div class="filterDivider"></div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[23].value]" cb-title="filterResolutionTags[23].label"></checkbox> </div> <div class="filterItem"> <checkbox cb-checked="filter.resolutiontags[filterResolutionTags[24].value]" cb-title="filterResolutionTags[24].label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- SOURCE --\x3e <div ng-if="!sourceIsWorkshop"> <div class="filterHeader browseFilterToggle" ng-click="filterHideSource=!filterHideSource"> <span ng-if="!filterHideSource" class="fas fa-fw fa-caret-down"></span> <span ng-if="filterHideSource" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_source"></span> <span ng-if="filterStatus.source" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-hide="filterHideSource"> <div class="filterItem" ng-repeat="tag in filterSourceTags"> <checkbox cb-checked="filter.sourcetags[tag.value]" cb-title="tag.label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- GENRES --\x3e <div class="filterHeader browseFilterToggle" ng-click="filterHideGenres=!filterHideGenres"> <span ng-if="!filterHideGenres" class="fas fa-fw fa-caret-down"></span> <span ng-if="filterHideGenres" class="fas fa-fw fa-caret-right"></span> <span class="filterHeader" translate="ui_browse_filter_tags"></span> <span ng-if="filterStatus.tags" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </div> <div class="browseFilterHide" ng-hide="filterHideGenres"> <div class="filterItem" ng-repeat="tag in filterAllTags"> <checkbox cb-checked="filter.tags[tag.value]" cb-title="tag.label"></checkbox> </div> </div> </div> </div> </div> <div class="browseWallpaperScreensaverMirrorView ng-hide" ng-show="hideWallpaperSelection"> <div class="hint" translate="ui_browse_monitors_same_as_wallpaper_hint"></div> <div> <a class="btn btn-primary btn-lg"><span class="fas fa-fw fa-question" ng-click="openScreensaverFaq()"></span></a> </div> </div> <div class="browseWallpaperGridAndNavigationView" ng-show="(!sourceIsExplore || !exploreNavigation[0].key) && !hideWallpaperSelection"> <div class="browseFolderNavigation" ng-class="{visible:sourceIsInstalled && currentFolder}"> <a class="item itemUpArrow fas fa-arrow-circle-up" ng-click="navigateFolderUp()"></a> <a class="item" ng-click="navigateFolder()" translate="ui_browse_navigation_top"></a> <span ng-repeat="folder in folderNavigation"><span class="item">&gt;</span><a class="item" ng-click="navigateFolder(folder)">{{folder.title}}</a></span> </div>  <div class="browseWallpaperGridView"> <div ng-if="sourceIsCollections && !activeCollection && !collectionDetailLoading && collectionLoading && sortedWallpapers.length == 0" class="emptyGrid"> <span ng-bind-html="\'ui_browse_grid_no_results_refreshing\' | translate"></span> <wp-anim class="wpAnimQuery" wpa-file="anims/logo_white.json"></wp-anim> </div> <div ng-if="sourceIsCollections && !activeCollection && !collectionDetailLoading && !collectionLoading && collectionError" class="emptyGrid"> <span class="emptyGridDanger" ng-if="!collectionRateLimited" translate="ui_wep_collections_error"></span> <span class="emptyGridDanger" ng-if="collectionRateLimited" translate="ui_wep_collections_rate_limited" translate-values="{seconds: collectionRetryAfterSecs}"></span> <div style="margin-top:20px;"> <a class="btn btn-default btn-lg" ng-click="reloadCollections()"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> </div> <div ng-if="sourceIsCollections && !activeCollection && !collectionDetailLoading && !collectionLoading && !collectionError && sortedWallpapers.length == 0" class="emptyGrid"> <span translate="ui_wep_collections_empty"></span> </div> <div ng-if="sourceIsCollections && activeCollection && collectionError" class="emptyGrid"> <span class="emptyGridDanger" ng-if="!collectionRateLimited" translate="ui_wep_collections_error"></span> <span class="emptyGridDanger" ng-if="collectionRateLimited" translate="ui_wep_collections_rate_limited" translate-values="{seconds: collectionRetryAfterSecs}"></span> <div style="margin-top:20px;"> <a class="btn btn-default btn-lg" ng-click="reloadCollections()"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> </div> <div ng-if="sourceIsCollections && collectionDetailLoading && !collectionError && sortedWallpapers.length == 0" class="emptyGrid"> <span ng-bind-html="\'ui_browse_grid_no_results_refreshing\' | translate"></span> <wp-anim class="wpAnimQuery" wpa-file="anims/logo_white.json"></wp-anim> </div> <div ng-if="sortedWallpapers.length == 0 && sortedFolders.length == 0 && !(sourceIsCollections && (!activeCollection || collectionError || collectionDetailLoading || collectionLoading))" class="emptyGrid"> <span ng-class="{\'emptyGridDanger\':showErrorInBackground}" ng-bind-html="queryActive ? \'ui_browse_grid_no_results_refreshing\' : showErrorInBackground ? \'ui_browse_no_service_body\' : \'ui_browse_grid_no_results\' | translate"></span> <div ng-if="!queryActive && showErrorInBackground" style="margin-top:20px;"> <a class="btn btn-default btn-lg" ng-click="callbackChangePage(currentPage, false, true)"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> <wp-anim ng-if="queryActive" class="wpAnimQuery" wpa-file="anims/logo_white.json"></wp-anim> </div> <wallpaper-thumbnail id="WallpaperBrowseInner1" class="wallpaperBrowseInner" wt-wallpapers="sortedWallpapers" wt-folders="sortedFolders" wt-wallpaper-flags="selectedMonitor.playlistFlags" wt-selection="currentSelection" wt-multiselection="multiSelection" wt-flagcallback="callbackToggleAllWallpapersInCurrentMonitorPlaylist(wallpaper)" wt-mousecallback="callbackWallpaperAllMouse(btn, context, $event)" wt-selectioncallback="callbackWallpaperSelectionRectangle(items, $event)" wt-enabledragdrop="!sourceIsWorkshop && !sourceIsCollections" ng-class="\'browseViewSize\' + browserSettings.viewiconsize" wt-blacklist="sourceIsWorkshop && browserSettingsExtensions.authorblocklist" wt-steam-user-infos="steamUserInfos" wt-tag="source!=\'explore\'?source:exploreNavigation[0].wtTag||\'explore\'"></wallpaper-thumbnail> </div> </div> <div class="browseWallpaperGridAndNavigationView" ng-show="sourceIsExplore && exploreNavigation[0].key" intersectionhandler ish-sentinel="#ExploreViewSentinel" ish-callback="exploreScrollSentinelChanged(visible)"> <div class="browseWallpaperGridView"> <div id="WallpaperBrowseInner2" class="wallpaperBrowseInner exploreList" ng-show="exploreNavigation[0].key"> <div ng-repeat="query in sortedExploreQueries" class="browseExploreQueryRow" ng-class="query.class"> <div class="browseExploreQueryControls"> <explorequerytitle eqt-query="query" eqt-user-info="steamUserInfos"></explorequerytitle> </div> <div ng-if="query.loading"> <wp-anim class="wpAnimQueryExplore" wpa-file="anims/logo_white.json"></wp-anim> \x3c!--                                             <div class="wpAnim">\r\n                                                <img class="spin" src="images/wp_logo_blue_inner_rect.png">\r\n                                            </div> --\x3e <div class="exploreQueryLoadingLabel" translate="ui_browse_grid_no_results_refreshing"></div> </div> <div ng-if="query.showError"> <span class="emptyGridDanger" ng-bind-html="\'ui_browse_no_service_body\' | translate"></span> <a class="btn btn-default btn-lg" ng-click="performExploreQuery(query)"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> <div class="browseExploreQueryWallpaperBox" ng-class="{disliked:browserSettings.explore.disliked.includes(query.name)}"> <div class="browseExploreQueryWallpapers" ng-if="query.wallpapers.length > 0" explorescroll> <div class="exploreArrow exploreArrowLeft"> <span class="fas fa-chevron-left chevronIcon"></span> </div> <div class="exploreArrow exploreArrowRight"> <span class="fas fa-chevron-right chevronIcon"></span> </div> <div class="browseExploreQueryScroll"> <wallpaper-thumbnail class="wallpaperQueryList" wt-wallpapers="query.wallpapers" wt-wallpaper-flags="selectedMonitor.playlistFlags" wt-selection="currentSelection" wt-multiselection="multiSelection" wt-flagcallback="callbackToggleAllWallpapersInCurrentMonitorPlaylist(wallpaper)" wt-mousecallback="callbackWallpaperAllMouse(btn, context, $event)" wt-selectioncallback="callbackWallpaperSelectionRectangle(items, $event)" wt-enabledragdrop="false" ng-class="\'browseViewSize\' + browserSettings.viewiconsize" wt-steam-user-infos="steamUserInfos" wt-tag="query.category!==\'highlight\' ? \'explore\' : \'exploreHighlights\'"></wallpaper-thumbnail> </div> </div> </div>  </div> <div id="ExploreViewSentinel" class="exploreViewSentinel"></div> </div> </div> </div> </div> <div class="browseWallpaperPagination" ng-show="pagination.visible && !hideWallpaperSelection && !sourceIsPluginSettings"> <span><a class="fas fa-angle-double-left paginationIcon" ng-click="callbackChangePage(\'prev\', true)"></a></span> <span ng-repeat="page in pagination.pages"><a class="paginationIcon pageItem" ng-click="callbackChangePage(page.label, true)" ng-class="{\'{{page.class}}\':true, \'linkOverrideActive\':page.label==pagination.current}">{{page.label}}</a></span> <span><a class="fas fa-angle-double-right paginationIcon" ng-click="callbackChangePage(\'next\', true)"></a></span> </div> <div class="browseWallpaperGridPlaylistParent" ng-class="{playlistShow:selectedMonitor.playlist.items.length>0 || isDragDropActive,playlistDaytime:selectedMonitor.playlist.settings.mode === \'daytime\'||selectedMonitor.playlist.settings.mode === \'dayofweek\'}" ng-show="!hideWallpaperSelection && !sourceIsPluginSettings"> <div class="browseWallpaperGridPlaylistParentChild"> <div class="browseWallpaperGridPlaylistHeader"> <h3 translate="{{(selectedMonitor.playlist.items.length) ? \'ui_browse_playlist_header_count\' : \'ui_browse_playlist_header\'}}" translate-values="{count:selectedMonitor.playlist.items.length}"></h3> <a ng-click="callbackShowPlaylists()" class="btn btn-default"> <span class="fas fa-folder-open"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_load"></span> </a> <a ng-click="callbackShowPlaylists(true)" ng-class="{\'disabled\': selectedMonitor.playlist.items.length<2}" class="btn btn-default"> <span class="fas fa-save"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_save"></span> </a> <a ng-click="callbackShowPlaylistSettings()" ng-class="{\'disabled\': !selectedMonitor.playlist.items.length}" class="btn btn-default"> <span class="fas fa-cogs"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_configure"></span> </a> <a ng-if="!selectedMonitor.playlistFlags[currentSelection.file]" ng-click="callbackToggleAllWallpapersInCurrentMonitorPlaylist(currentSelection)" ng-class="{\'disabled\': !currentSelection.file}" class="btn btn-primary"> <span class="fas fa-plus"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_add"></span> </a> <a ng-if="selectedMonitor.playlistFlags[currentSelection.file]" ng-click="callbackToggleAllWallpapersInCurrentMonitorPlaylist(currentSelection)" class="btn btn-primary"> <span class="fas fa-minus"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_remove"></span> </a> <a ng-if="selectedMonitor.playlist.items.length" style="margin-left: auto;" ng-click="callbackClearPlaylist()" class="btn btn-danger"> <span class="fas fa-trash"></span> <span class="playlistLabel" translate="ui_browse_playlist_button_clear"></span> </a> </div> <div class="browseWallpaperPlaylist" id="PlaylistContainer" scroll-horizontal> <div class="browseWallpaperPlaylistRow" ng-attr-style="min-width:{{52 * selectedMonitor.playlist.items.length * (selectedMonitor.playlist.items.length<1001)}}px"> <div ng-if="selectedMonitor.playlist.settings.mode === \'daytime\'" class="playlistTimeline" id="PlaylistContainerTimeline"> <div class="playlistTimelineFixed"> <div class="timelineParent"><span class="timelineChild">{{1 | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*6) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*12) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*18) | date : getTimelineFormat() : \'+0000\'}}</span></div> <div class="timelineParent"><span class="timelineChild">{{(1000*60*60*24-1000*60) | date : getTimelineFormat() : \'+0000\'}}</span></div> </div> </div> <div ng-if="selectedMonitor.playlist.settings.mode === \'dayofweek\'" class="playlistTimeline"> <div class="playlistTimelineFixed"> <div class="timelineParentDayOfWeek" ng-repeat="entry in selectedMonitor.playlist.items track by $index"> <span class="timelineChild"> {{getDayOfWeekLabel(selectedMonitor.playlist, $index)}} </span> </div> </div> </div> <div class="playlistWallpaperContainer" id="PlaylistContainerRow"> <div ng-if="selectedMonitor.playlist.items.length > 1000"> <span class="playlistWallpaperContainerLimitHint" translate="ui_browse_playlist_too_many_items"></span> </div> <div ng-if="selectedMonitor.playlist.items.length < 1001" class="playlistWallpaperRow"> <div ng-repeat="entry in selectedMonitor.playlist.items track by $index" class="browseWallpaperPlaylistImage" ng-attr-style="flex-grow:{{entry.flex || 1}}" ng-class="{selected:entry.wallpaper===currentSelection}" ng-click="callbackWallpaperSelected(entry.wallpaper)" attach-scope> <div class="browseWallpaperPlaylistImageChild" ng-attr-style="background: {{getPreviewUrl(entry.wallpaper)}}, rgba(127,127,127,0.1)"> <a class="trashIcon" ng-click="callbackToggleEntryInCurrentMonitorPlaylist(entry, true);callbackCancelEvent($event);"><span class="fas fa-times"></span></a> <div class="presetName" ng-if="entry.preset">{{entry.preset}}</div> <div class="selectBorder"></div> <div class="daytimeDragBorder"></div> <div class="playlistTimelineMarker" ng-if="entry.daytimeend > 0"></div> </div> </div> </div> </div> </div> </div> </div> </div> </div> <div class="browsePluginSettingsView autoScrollY" ng-if="sourceIsPluginSettings" style="flex:1 1 auto;overflow-y:auto;padding:15px 30px;margin-top:10px;">  <div ng-if="pluginStatus && !pluginsReady" class="alert alert-info" style="margin-bottom:15px;display:flex;align-items:center;gap:10px;"> <span class="fas fa-spinner fa-spin"></span> <span translate="ui_wep_plugins_loading_notice"></span> </div> <div class="row"> <div class="col-xs-6"> <div class="groupBox" style="padding:16px;min-height:280px;margin-bottom:20px;"> <div class="heading" style="font-size:15px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;"> <div><span class="fab fa-steam headerIcon" style="color:#66c0f4;"></span> <span translate="ui_wep_steam_web_session"></span></div> <button class="btn btn-primary btn-sm" style="margin-left: 18px;" ng-click="openSteamLoginModal()"><span class="fab fa-steam"></span> <span translate="ui_wep_btn_login"></span></button> </div> <div ng-if="steamAuthUser.logged_in" style="display:flex;align-items:center;background:rgba(0,0,0,0.25);padding:12px;border-radius:6px;margin-bottom:14px;"> <img ng-if="steamAuthUser.avatar_url" ng-src="{{steamAuthUser.avatar_url}}" style="width:52px;height:52px;border-radius:50%;margin-right:14px;border:2px solid #5cb85c;"> <div ng-if="!steamAuthUser.avatar_url" style="width:52px;height:52px;border-radius:50%;margin-right:14px;background:#333;display:flex;align-items:center;justify-content:center;font-size:24px;color:#5cb85c;"><span class="fas fa-user"></span></div> <div style="flex:1;"> <div style="font-size:15px;font-weight:bold;color:#fff;">{{steamAuthUser.persona_name || (\'ui_wep_steam_user\' | translate)}}</div> <div style="font-size:11px;color:#aaa;margin-top:2px;">SteamID: {{steamAuthUser.steamid || (\'ui_wep_unknown\' | translate)}}</div> <div style="font-size:11px;color:#5cb85c;margin-top:3px;"><span class="fas fa-check-circle"></span> <span translate="ui_wep_status_authorized"></span></div> </div> </div> <div ng-if="!steamAuthUser.logged_in" style="background:rgba(0,0,0,0.25);padding:12px;border-radius:6px;margin-bottom:14px;display:flex;align-items:center;"> <div style="width:52px;height:52px;border-radius:50%;margin-right:14px;background:#2a2f3a;display:flex;align-items:center;justify-content:center;font-size:24px;color:#888;"><span class="fas fa-user-slash"></span></div> <div> <div style="font-size:14px;font-weight:bold;color:#fff;"><span translate="ui_wep_status_not_logged_in"></span></div> <div style="font-size:11px;color:#aaa;margin-top:2px;"><span translate="ui_wep_login_for_adult"></span></div> </div> </div>  </div> </div> <div class="col-xs-6"> <div class="groupBox" style="padding:16px;min-height:280px;margin-bottom:20px;"> <div class="heading" style="font-size:15px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;"> <div><span class="fas fa-users-cog headerIcon"></span> <span translate="ui_wep_download_accounts"></span></div> <button class="btn btn-primary btn-sm" style="margin-left: 18px;" ng-click="openAddAccountModal()"><span class="fas fa-plus"></span> <span translate="ui_wep_btn_add_account"></span></button> </div> <p class="text-muted" style="font-size:11px;margin-bottom:10px;"><span translate="ui_wep_accounts_hint"></span></p> <div style="max-height:150px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:6px;padding:6px;"> <div ng-repeat="acc in downloadAccounts.accounts track by $index" ng-click="selectDownloadAccount($index)" style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;margin-bottom:4px;border-radius:4px;cursor:pointer;" ng-class="{\'bg-primary\':downloadAccounts.selected_index===$index,\'bg-dark\':downloadAccounts.selected_index!==$index}"> <div style="display:flex;align-items:center;"> <span class="fas fa-check-circle" style="margin-right:8px;" ng-style="{opacity:downloadAccounts.selected_index===$index?1:0.2}"></span> <span style="font-size:13px;font-weight:bold;">{{acc.username}}</span> <span ng-if="acc.is_auto || acc.username===\'Auto\'" class="label label-info" style="margin-left:8px;font-size:10px;"><span translate="ui_wep_account_default"></span></span> <span ng-if="!acc.is_auto && acc.username!==\'Auto\' && acc.has_password" class="label label-success" style="margin-left:8px;font-size:10px;"><span translate="ui_wep_account_protected"></span></span> </div> <div ng-if="!acc.is_auto && acc.username!==\'Auto\' && acc.is_custom"> <button class="btn btn-danger btn-xs" ng-click="removeDownloadAccount(acc, $event)"><span class="fas fa-trash"></span></button> </div> </div> </div> </div> </div> </div> </div> </div> <div class="browseWallpaperDetailView" ng-class="{\'showScrollY\':isMiniMode}" ng-hide="sourceIsPluginSettings"> <div ng-if="sourceIsInstalled && multiSelection && multiSelection.length > 0" class="details" style="display:flex;flex-direction:column;gap:10px;padding:15px;background:rgba(0,0,0,0.35);border-radius:6px;border:1px solid rgba(255,255,255,0.1);margin:10px;"> <div style="font-size:14px;font-weight:bold;color:#66c0f4;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:8px;"> <span><i class="fas fa-check-square"></i> <span translate="ui_wep_selected_count" translate-values="{count: multiSelection.length}"></span></span> </div> <div style="display:flex;flex-direction:column;gap:8px;"> <button ng-class="getMultiExtractBtnClass()" ng-click="extractMultipleWallpapers(multiSelection)" ng-disabled="!workerRunning || !pluginsReady || (extractStatusNotice && extractStatusNotice.phase===\'running\')"> <span class="fas" ng-class="multiExtractSuccess ? \'fa-check\' : ((extractStatusNotice && extractStatusNotice.phase===\'running\') ? \'fa-spinner fa-spin\' : \'fa-box-open\')"></span> <span ng-if="multiExtractSuccess" translate="ui_wep_btn_extracted"></span> <span ng-if="!multiExtractSuccess && (!extractStatusNotice || extractStatusNotice.phase!==\'running\')"><span translate="ui_wep_extract_selected"></span></span> <span ng-if="!multiExtractSuccess && (extractStatusNotice && extractStatusNotice.phase===\'running\')"><span translate="ui_wep_extracting"></span></span> </button> <button class="btn btn-danger btn-block" ng-click="deleteMultipleWallpapers(multiSelection)" ng-disabled="!workerRunning"> <span class="fas fa-trash"></span> <span translate="ui_wep_delete_selected_disk"></span> </button> </div> </div> <div ng-if="!currentSelection && (!sourceIsInstalled || !multiSelection || multiSelection.length === 0)" class="details placeholder"> <div translate="ui_browse_select_prompt"></div> </div> <div ng-if="currentSelection && (!sourceIsInstalled || !multiSelection || multiSelection.length === 0)" class="details"> <div class="previewContainer"> <div ng-if="currentSelection.youtube && preview.play" class="browseWallpaperDetailsViewInner browseWallpaperYoutubeEmbed"> <iframe ng-src="{{currentSelection.youtube}}" onload="youtubeLoaded(this)"> </iframe> </div> <div ng-if="!currentSelection.youtube || !preview.play" class="browseWallpaperDetailsViewInner"> \x3c!-- {{currentSelection.preview}} --\x3e <img ng-src="{{currentSelection.preview}}" class="previewImage"> <div class="browseWallpaperDetailViewYoutubePlayOverlay" ng-show="currentSelection.youtube"> <a ng-click="preview.play = true"> <div> <span class="centerButton"> <span class="fas fa-play playButton"></span> </span> </div> </a> </div> </div> </div> <div class="info"> <div class="browseWallpaperDetailViewTopPadding" ng-if="isMiniMode || currentSelection.youtube"> <div class="browseWallpaperPagination" ng-if="isMiniMode"> <span><a class="fas fa-angle-double-left paginationIcon" ng-click="navigateWallpapers(\'left\')"></a></span> <span><a class="fas fa-angle-double-right paginationIcon" ng-click="navigateWallpapers(\'right\')"></a></span> </div> </div> <div class="content-title"> {{currentSelection.title}} </div> <div ng-if="detailsRateLimited" style="margin:8px 0 10px;padding:6px 10px;background:rgba(217,83,79,0.10);border:1px solid rgba(217,83,79,0.30);border-radius:5px;font-size:11px;line-height:1.35;color:#e6b8b8;text-align:center;"><span class="fas fa-hourglass-half" style="margin-right:5px;opacity:0.9;"></span><span translate="ui_wep_details_rate_limited"></span></div> <div class="infoRow center" ng-if="!sourceIsInstalled && !currentSelection.local"> <workshop-author wa-item="currentSelection" wa-infos="steamUserInfos" wa-browse-author="callbackBrowseAuthor" wa-open-user-page="openSteamUserPage"></workshop-author> </div> <div ng-if="!sourceIsInstalled && currentSelection.hasrating" class="infoRow browseWallpaperDetailsWorkshopRateRow"> <workshop-rating wr-item="currentSelection" set-user-vote="setUserVote" set-favorited="setFavorited"></workshop-rating> </div> <div class="infoRow center infoRowFaint" ng-if="!sourceIsInstalled"> <span>{{getDisplayType(currentSelection.typelabel || currentSelection.type)}}</span> <span style="margin-left:6px" ng-if="currentSelection.filesizelabel">{{currentSelection.filesizelabel}}</span> </div> <div class="infoRow center wrap" ng-if="!sourceIsInstalled && currentSelection.tags"> \x3c!-- <span class="fas fa-tags infoRowIcon"></span> --\x3e \x3c!-- {{getDisplayTags(currentSelection.tags)}} --\x3e <span ng-repeat="tag in getDisplayTags(currentSelection.tags)" class="infoTagPill">{{getTagLabel(tag)}}</span> </div> <div class="infoRow" ng-if="currentSelection.description" style="display:block;margin:10px 0 5px 0;max-height:160px;overflow-y:auto;background:rgba(0,0,0,0.25);border-radius:4px;padding:8px;font-size:11px;line-height:1.4;white-space:pre-wrap;word-break:break-word;color:#ccc;text-align:left;">{{currentSelection.description}}</div> </div> <div class="detailButtons"> <div ng-if="isOnlineWorkshopSource() && currentSelection.workshopid && !currentSelection.is_collection"> <div class="browseWallpaperDetailsWorkshopControls" style="display:flex;flex-direction:column;gap:8px;"> <div ng-if="activeDownloads[currentSelection.workshopid] && (activeDownloads[currentSelection.workshopid].phase === \'starting\' || activeDownloads[currentSelection.workshopid].phase === \'running\')"> <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;font-size:12px;"> <span class="text-info"><i class="fas fa-spinner fa-spin"></i> {{activeDownloads[currentSelection.workshopid].status}}</span> <span style="font-weight:bold;">{{(activeDownloads[currentSelection.workshopid].progress | number:0) || 0}}%</span> </div> <div class="progress" style="height:14px;margin-bottom:8px;background:rgba(255,255,255,0.1);"> <div class="progress-bar progress-bar-striped active" role="progressbar" ng-style="{width: (activeDownloads[currentSelection.workshopid].progress || 5) + \'%\'}"></div> </div> <button class="btn btn-danger btn-sm fullWidth" ng-click="cancelWorkshopDownload(currentSelection.workshopid)"> <span class="fas fa-times"></span> <span translate="ui_cancel"></span> </button> </div> <div ng-if="!activeDownloads[currentSelection.workshopid] || (activeDownloads[currentSelection.workshopid].phase !== \'starting\' && activeDownloads[currentSelection.workshopid].phase !== \'running\')"> <button class="btn btn-success fullWidth" ng-click="startWorkshopDownload(currentSelection.workshopid)" ng-disabled="!workerRunning || !pluginsReady || isWallpaperInstalled(currentSelection.workshopid)"> <span class="fas fa-download"></span> <span ng-if="!pluginsReady && !isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_loading_plugins"></span></span> <span ng-if="pluginsReady && isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_btn_downloaded"></span></span> <span ng-if="pluginsReady && !isWallpaperInstalled(currentSelection.workshopid)"><span translate="ui_wep_btn_download"></span></span> </button> </div> </div> </div> <div ng-if="sourceIsInstalled && currentSelection" style="display:flex;gap:6px;margin-bottom:8px;"> <button ng-class="getExtractBtnClass(currentSelection)" style="flex:1;" ng-click="extractInstalledWallpaper(currentSelection)" ng-disabled="!workerRunning || !pluginsReady || isExtractRunning(currentSelection)"> <span class="fas" ng-class="isExtractSuccess(currentSelection) ? \'fa-check\' : (isExtractRunning(currentSelection) ? \'fa-spinner fa-spin\' : \'fa-box-open\')"></span> <span ng-if="isExtractSuccess(currentSelection)"><span translate="ui_wep_btn_extracted"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && !pluginsReady"><span translate="ui_wep_loading_plugins"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && pluginsReady && isExtractRunning(currentSelection)"><span translate="ui_wep_extracting"></span></span> <span ng-if="!isExtractSuccess(currentSelection) && pluginsReady && !isExtractRunning(currentSelection)"><span translate="ui_wep_btn_extract"></span></span> </button> <button class="btn btn-danger" style="flex:1;" ng-click="deleteInstalledWallpaper(currentSelection)" ng-disabled="!workerRunning"> <span class="fas fa-trash"></span> <span translate="ui_wep_btn_delete"></span> </button> </div> <div ng-if="sourceIsInstalled && currentSelection && activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'] && activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'].status" style="font-size:11px;color:#aaa;margin-bottom:8px;">{{activeExtracts[currentSelection.workshopid || currentSelection.file || \'extract\'].status}}</div> <div ng-if="currentSelection.localAndExternal || currentSelection.official"> <a ng-click="callbackUnsubscribeOrRemove(currentSelection)" class="btn btn-danger fullWidth"> <span class="fas fa-times" aria-hidden="true"></span> {{\'ui_browse_details_btn_remove_from_history\' | translate}} </a> </div> <div ng-if="!(currentSelection.localAndExternal || currentSelection.official || currentSelection.workshopid)"> <a ng-click="callbackOpenInEditor(currentSelection)" class="btn btn-primary fullWidth"> <span class="fas fa-folder-open" aria-hidden="true"></span> {{\'ui_browse_details_btn_open_in_editor\' | translate}} </a>  </div> </div> <div class="browseWallpaperDetailsProperties" ng-if="sourceIsInstalled && getInstalledMetadata(currentSelection)" style="margin-bottom:12px;"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem"><span class="fab fa-steam" style="margin-right:6px;color:#66c0f4;"></span><span translate="ui_wep_details_metadata"></span></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:10px;font-size:12px;color:#ccc;"> <div ng-if="getInstalledMetadata(currentSelection).author" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_browse_details_author"></span> <a style="cursor:pointer;color:#66c0f4;font-weight:bold;" ng-click="filterByAuthor(getInstalledMetadata(currentSelection).author)">{{getInstalledMetadata(currentSelection).author}}</a> </div> <div ng-if="getInstalledMetadata(currentSelection).file_size" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_size"></span> <span>{{getInstalledMetadata(currentSelection).file_size}}</span> </div> <div ng-if="getInstalledRating(currentSelection).stars > 0 || getInstalledMetadata(currentSelection).num_ratings" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"> <span class="text-muted" translate="ui_browse_details_rating"></span> <span> <span style="color:#ffc107;">{{getInstalledRating(currentSelection).filledStars}}</span><span style="color:rgba(255,193,7,0.3);">{{getInstalledRating(currentSelection).emptyStars}}</span> <span ng-if="getInstalledMetadata(currentSelection).num_ratings" class="text-muted" style="margin-left:4px;font-size:11px;">({{getInstalledMetadata(currentSelection).num_ratings}})</span> </span> </div> <div ng-if="getInstalledMetadata(currentSelection).posted_date" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_posted"></span> <span>{{formatSteamDate(getInstalledMetadata(currentSelection).posted_date)}}</span> </div> <div ng-if="getInstalledMetadata(currentSelection).updated_date" style="display:flex;justify-content:space-between;margin-bottom:6px;"> <span class="text-muted" translate="ui_wep_details_updated"></span> <span>{{formatSteamDate(getInstalledMetadata(currentSelection).updated_date)}}</span> </div> <div ng-if="getInstalledMetadataTags(currentSelection).length > 0" style="margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.08);"> <div class="text-muted" style="margin-bottom:6px;font-size:11px;" translate="ui_browse_filter_tags"></div> <div style="display:flex;flex-wrap:wrap;gap:3px 2px;"> <span ng-repeat="tag in getInstalledMetadataTags(currentSelection)" class="infoTagPill" style="display:inline-block;background:rgba(255,255,255,0.12);color:#e0e0e0;font-size:11px;font-weight:500;padding:2px 6px;border-radius:10px;border:1px solid rgba(255,255,255,0.12);line-height:1.2;">{{getTagLabel(tag)}}</span> </div> </div> </div> </div> <div class="browseWallpaperDetailsProperties" ng-if="currentSelection && !currentSelection.is_collection && itemCollections.itemId === getWallpaperWorkshopId(currentSelection) && (itemCollections.loading || itemCollections.collections.length > 0 || itemCollections.total > 0 || itemCollections.error)" style="margin-bottom:12px;"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem"><span class="fas fa-layer-group" style="margin-right:6px;color:#66c0f4;"></span><span translate="ui_wep_collections_for_item"></span><span ng-if="itemCollections.total > 0" style="margin-left:5px;opacity:0.65;font-weight:normal;">({{itemCollections.total}})</span></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div ng-if="itemCollections.loading" style="font-size:11px;color:#aaa;padding:3px 0;"><i class="fas fa-spinner fa-spin"></i> <span translate="ui_wep_collections_loading"></span></div> <div ng-if="!itemCollections.loading && itemCollections.error" style="font-size:11px;padding:3px 0;"> <span class="emptyGridDanger" style="color:#d9534f;" ng-if="!itemCollections.rateLimited" translate="ui_wep_collections_error"></span> <span class="emptyGridDanger" ng-if="itemCollections.rateLimited" translate="ui_wep_collections_rate_limited" style="color:#d9534f;" translate-values="{seconds: itemCollections.retryAfterSecs}"></span> <a ng-click="retryItemCollections()" style="margin-left:6px;cursor:pointer;"><span class="fas fa-sync-alt" style="margin-right:3px;"></span><span translate="ui_browse_reload"></span></a> </div> <div ng-if="!itemCollections.loading && itemCollections.collections.length > 0"> <a class="collectionLinkRow" ng-repeat="c in itemCollections.collections track by c.id" ng-click="openItemCollection(c)" title="{{c.title}}"> <img ng-if="c.preview" class="collectionLinkThumb" ng-src="{{c.preview}}" alt=""> <span class="collectionLinkTitle">{{c.title}}</span> <span ng-if="c.item_count" class="collectionLinkCount"><span class="fas fa-layer-group"></span> {{c.item_count}}</span> </a> <a ng-if="itemCollections.total > itemCollections.collections.length" class="collectionLinkMore" ng-click="showItemCollections()"><span translate="ui_wep_collections_see_all" translate-values="{count: itemCollections.total}"></span> <span class="fas fa-arrow-right"></span></a> </div> </div> <div ng-if="mobileManagerState.connectedDevices.length > 0 && canUploadWallpaperToMobileDevice(currentSelection)" class="browseWallpaperDetailsProperties"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_mobile_devices"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <script type="text/ng-template" id="sendToAdvertiseTemplate.html"> <div ng-click="sendToMobileDevice(currentSelection, mobileManagerState.connectedDevices[0])" translate="ui_browse_advertise_send_to_mobile"></div> <\/script> <div class="browseWallpaperDetailSendToDeviceList" style="margin-top:4px" uib-popover-template="\'sendToAdvertiseTemplate.html\'" popover-placement="left" popover-is-open="browserSettings.advertisesendtomobile" popover-trigger="none" popover-class="popoverAdvertiseWorkshop" popover-append-to-body="true"> <a ng-repeat="device in mobileManagerState.connectedDevices" ng-click="sendToMobileDevice(currentSelection, device)" class="btn btn-default fullWidth sendBtn"> <span class="far fa-mobile-android" aria-hidden="true"></span> <span translate="ui_browse_details_btn_send_to_mobile_device" translate-values="{device:device.name}"></span> </a> </div> </div>  <div ng-if="sourceIsInstalled && currentSelection.status == \'installed\'" class="browseWallpaperDetailsProperties"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_properties"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div id="BrowserUserPropertiesParent"></div> <div ng-if="showPresetPublishOptions(currentSelection)"> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_header_workshop"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div class="browseWallpaperDetailsActions"> <div class="browseWallpaperDetailsActionsRow"> <button class="btn btn-default browseWallpaperDetailsActionsRowItem browseWallpaperDetailsActionsRowItemSmall" ng-click="callbackShowPresetHint()"><span class="fas fa-fw fa-question"></span></button> </div> <div class="browseWallpaperDetailsActionsRow"> <button class="btn btn-primary browseWallpaperDetailsActionsRowItem" ng-click="callbackPublishPreset()"><span class="fas fa-fw fa-share"></span> {{\'ui_browse_details_properties_preset_publish_to_workshop\'|translate}}</button> </div> </div> </div> <div class="browseWallpaperDetailsHeader"> <h5 class="browseWallpaperDetailsHeaderItem" translate="ui_browse_details_header_presets"></h5> <hr class="browseWallpaperDetailsHeaderDivider"> </div> <div class="browseWallpaperDetailsActions"> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- load / save --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackLoadWallpaperProperties()" tooltip="ui_browse_details_properties_load" t-align-right="true"><span class="fas fa-fw fa-folder-open"></span> <span class="browseWallpaperDetailsActionsRowItemLabel">{{\'ui_browse_details_properties_load\'|translate}}</span></a> <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackSaveWallpaperProperties()" tooltip="ui_browse_details_properties_save" t-align-right="true"><span class="fas fa-fw fa-save"></span> <span class="browseWallpaperDetailsActionsRowItemLabel">{{\'ui_browse_details_properties_save\'|translate}}</span></a> </div> <div class="browseWallpaperDetailsActionsRow" ng-if="currentSelection.type===\'Scene\'||currentSelection.type===\'Video\'||currentSelection.type===\'Image\'"> \x3c!-- set as default --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackSavePropertiesAsDefaults(currentSelection.properties[selectedMonitor.location])"><span class="fas fa-fw fa-list-alt"></span> <span translate="ui_browse_details_properties_apply_to_all_wallpapers" class="browseWallpaperDetailsActionsRowItemLabel"></span><span translate="ui_browse_details_properties_apply_to_all" class="browseWallpaperDetailsActionsRowItemLabelShow"></span></a> </div> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- share json --\x3e <a class="btn btn-default browseWallpaperDetailsActionsRowItem" ng-click="callbackShareWallpaperProperties()"><span class="fas fa-fw fa-retweet"></span> {{\'ui_browse_details_properties_share_json\'|translate}}</a> </div> <div class="browseWallpaperDetailsActionsRow"> \x3c!-- reset --\x3e <a class="btn btn-danger browseWallpaperDetailsActionsRowItem" ng-click="callbackResetCurrentWallpaperProperties()"><span class="fas fa-fw fa-sync-alt"></span> {{\'ui_browse_details_properties_reset\'|translate}}</a> </div> </div> </div> </div> </div> </div> <div class="browseWallpaperFooter"> <div class="browseWallpaperFooterControls"> <div class="navigationControls controlFlex"> <div> <a class="btn btn-primary" tooltip="ui_browse_footer_btn_wallpaper_editor" ng-click="callbackShowEditor()" style="margin-right: 5px;"> <span class="fas fa-pencil-ruler" aria-hidden="true"></span> <span class="footerLeftText" translate="ui_browse_footer_btn_wallpaper_editor"></span> </a> <div class="btn-group dropup" tooltip="ui_browse_footer_btn_open_wallpaper" uib-dropdown is-open="status.isopen"> <a id="open-file-button-button" type="button" class="btn btn-default" uib-dropdown-toggle> <span class="glyphicon glyphicon-open" aria-hidden="true"></span> <span class="footerLeftText" translate="ui_browse_footer_btn_open_wallpaper"></span> </a> <ul class="dropdown-menu" uib-dropdown-menu role="menu"> <li role="menuitem"><a ng-click="callbackShowEditor()"><span class="fas fa-pencil-ruler"></span> <span translate="ui_browse_footer_btn_create_new_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromFile()"><span class="fas fa-film"></span> <span translate="ui_browse_footer_btn_open_animated_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromFile(\'static\')"><span class="fas fa-image"></span> <span translate="ui_browse_footer_btn_open_static_wallpaper"></span></a></li> <li role="menuitem"><a ng-click="openFromUrl()"><span class="fas fa-globe"></span> <span translate="ui_browse_footer_btn_open_from_url"></span></a></li> </ul> </div> </div> </div> <div> <div class="controls footerButtons"> <a class="btn btn-primary" ng-click="callbackOk()" translate="ui_ok"></a> <a class="btn btn-default" ng-click="callbackClose()" translate="ui_cancel"></a> </div> </div> </div> </div> <div class="browseWallpaperDropOverlay"> <div native-drop-target="dropFileEditor(droppedFiles)" style="margin-bottom:20px" ndt-config="dropConfigEditor"></div> <div native-drop-target="dropFile(droppedFiles)" ndt-config="dropConfigBrowser"></div> </div> </div> <div class="browseMonitorSelectionContainer" ng-hide="!changeMonitorActive"> <div class="backdrop" ng-click="toggleMonitorSelectionBackground($event)"></div> <div class="monitorModalOuter"> <div class="inner"> <div class="row" ng-click="toggleMonitorSelection()" style="cursor:pointer"> <a class="closeSelection"> <h3 style="margin:0"><span class="glyphicon glyphicon-chevron-up"></span></h3> </a> </div> <div class="row" ng-click="toggleMonitorSelection()" style="cursor:pointer;margin-bottom:15px;"> <div class="col-xs-12"> <h1 class="monitorHeader" translate="ui_browse_monitors_choose_monitor"></h1> </div> </div> <div ng-if="wallpaperConfigGroup==\'screensaver\'"> <div> <div class="row" style="margin-top: 10px;"> <div class="col-xs-12 monitorLayoutRow"> <div class="browseWallpaperScreensaverModeRow" style="margin:0"> <div class="browseWallpaperScreensaverModeRowInner"> <span class="lbl" translate="ui_browse_monitors_screensaver_mode_label"></span> <button class="btn" style="flex:1" ng-class="{\'btn-default\':!wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_same_as_wallpaper" ng-click="wallpaperConfigScreensaver.sameaswallpaper=true"></button> <button class="btn" style="flex:1" ng-class="{\'btn-default\':wallpaperConfigScreensaver.sameaswallpaper,\'btn-primary\':!wallpaperConfigScreensaver.sameaswallpaper}" translate="ui_browse_monitors_configured_separately" ng-click="wallpaperConfigScreensaver.sameaswallpaper=false"></button> </div> </div> </div> </div> <div class="row" style="margin-top:20px;" ng-if="wallpaperConfigScreensaver.sameaswallpaper"> <div class="col-xs-12 monitorLayoutRow"> <div class="browseAlert"> <uib-alert> <div style="display:flex;align-items:center;"> <div translate="ui_browse_monitors_same_as_wallpaper_hint"></div> </div> </uib-alert> </div> </div> </div> </div> <hr ng-if="!wallpaperConfigScreensaver.sameaswallpaper"> </div> <div ng-show="wallpaperConfigGroup==\'wallpaper\'||!wallpaperConfigScreensaver.sameaswallpaper"> <div class="row browseMonitorSelectionButtonRow"> <div class="col-xs-12 monitorLayoutRow"> <droplist class="monitorLayoutRowItem" dp-options="wallpaperConfigGroup==\'screensaver\'?layoutsScreensaver:layouts" dp-selected="wallpaperConfig.layout"></droplist> </div> </div> <div class="row" style="margin-top: 5px;" ng-show="wallpaperConfig.layout === 2"> <div class="col-xs-12 centerText" translate="ui_browse_monitors_clone_hdr_hint"> </div> </div> <div class="row browseMonitorSelectionButtonRow" ng-show="wallpaperConfig.layout === 0"> <div class="col-xs-12 monitorLayoutRow"> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_split" ng-if="!selectedMonitor.isGroup && !selectedMonitor.isInGroup" ng-click="callbackSplitSelectedMonitor(selectedMonitor)"><span class="fas fa-fw fa-cut"></span> {{\'ui_browse_monitors_split\'|translate}}</a> \x3c!-- Remove group button --\x3e <a class="btn btn-danger monitorLayoutRowItem" ng-if="selectedMonitor.isGroup || selectedMonitor.isInGroup" ng-click="callbackRemoveGroup(selectedMonitor)" tooltip="ui_browse_monitors_ungroup"><span class="fas fa-fw fa-object-ungroup"></span> {{\'ui_browse_monitors_ungroup\'|translate}}</a> \x3c!-- Group extend button, no drop down --\x3e <button class="btn btn-default dropdown-toggle monitorLayoutRowItem" ng-if="!selectedMonitor.isSplit && selectedMonitor.isGroup" ng-class="{\'active\':monitorSelectionState.createGroup}" ng-disabled="monitors.length < 2" tooltip="ui_browse_monitors_group" data-toggle="dropdown" ng-click="monitorSelectionState.createGroup=selectedMonitor.layout"><span class="fas fa-fw fa-object-group"></span> {{\'ui_browse_monitors_group\'|translate}}</button> \x3c!-- Group create button with drop down --\x3e <div class="monitorLayoutRowItem" ng-if="!selectedMonitor.isSplit && !selectedMonitor.isGroup" style="position:relative"> <button class="btn btn-default dropdown-toggle" ng-class="{\'active\':monitorSelectionState.createGroup}" ng-disabled="monitors.length < 2" tooltip="ui_browse_monitors_group" data-toggle="dropdown" ng-click="callbackCancelMonitorGrouping($event)" style="width: 100%;"><span class="fas fa-fw fa-object-group"></span> {{\'ui_browse_monitors_group\'|translate}}</button> <ul class="dropdown-menu" style="width:100%"> <li ng-click="monitorSelectionState.createGroup=1"> <a><span class="fas fa-fw fa-object-group"></span> <div class="dropdown-san-item" translate="ui_browse_monitors_stretch"></div> </a> </li> <li ng-click="monitorSelectionState.createGroup=2"> <a><span class="fas fa-fw fa-clone"></span> <div class="dropdown-san-item" translate="ui_browse_monitors_clone"></div> </a> </li> </ul> </div> <a class="btn btn-danger monitorLayoutRowItem" ng-if="selectedMonitor.isSplit" ng-click="callbackRemoveSplit(selectedMonitor)" tooltip="ui_browse_monitors_remove_split"><span class="fas fa-fw fa-times"></span> {{\'ui_browse_monitors_remove_split\'|translate}}</a> </div> </div> <div class="row browseMonitorSelectionButtonRow" style="margin-bottom: 20px"> <div class="col-xs-12 monitorLayoutRow"> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_load_profile" ng-click="callbackShowProfiles()"><span class="fas fa-fw fa-folder-open"></span> {{\'ui_browse_monitors_load_profile\'|translate}}</a> <a class="btn btn-default monitorLayoutRowItem" tooltip="ui_browse_monitors_save_profile" ng-click="callbackShowProfiles(true)"><span class="fas fa-fw fa-save"></span> {{\'ui_browse_monitors_save_profile\'|translate}}</a> </div> </div> <div> <div class="monitorSelectionInnerLayout"> \x3c!-- <div > --\x3e <div class="monitorSelectionBox" id="MonitorSelectionBox"> <div class="monitorSelectionFlex"> <div ng-attr-style="{{monitorSelectionBoxStyle}}" ng-class="{\'monitorSelectionGroupActive\':monitorSelectionState.createGroup}"> <monitor-selection ms-controller="monitorController" ms-monitors="monitors" ms-scale="monitorScale" ms-splits="monitorSplits" ms-selected-monitor="selectedMonitor" ms-make-selection="callbackSelectMonitor(monitor, toggleMonitorSelection === true)" ms-on-split-moved="callbackSplitMoved(location, position)" ms-split-dbl-click="callbackSplitDblClick(location)" ms-selection-state="monitorSelectionState" ms-create-group="callbackCreateGroup(monitors)" ms-groups="monitorGroups" ms-layout="wallpaperConfig.layout" ms-monitor-context-menu="callbackMonitorRightClick($event, monitor, baseMonitor)" ms-split-context-menu="callbackSplitRightClick($event, location)" ms-user-monitor-settings="userMonitorSettings"></monitor-selection> </div> </div> </div> \x3c!-- </div> --\x3e </div> </div> <div class="buttonRow"> <a class="btn btn-primary" ng-click="toggleMonitorSelection()">{{wallpaperConfigGroup==\'screensaver\'?\'ui_browse_monitors_change_screensaver\':\'ui_browse_monitors_change_wallpaper\'|translate}}</a> <a class="btn btn-default" ng-click="callbackRemoveWallpaperAndPlaylistFromMonitor(selectedMonitor.location)">{{wallpaperConfigGroup==\'screensaver\'?\'ui_browse_monitors_remove_screensaver\':\'ui_browse_monitors_remove_wallpaper\'|translate}}</a> </div> </div> <div class="checkboxRow" ng-if="showMonitorAutoShowToggle"> <checkbox cb-checked="browserSettings.showmonitorselectiononstart" cb-title="\'ui_browse_monitors_show_on_start\'"></checkbox> </div> </div> </div> </div> <div class="browseMonitorSelectionContainer" ng-hide="!mobileDeviceManagementActive"> <div class="backdrop" ng-click="toggleManageMobileDevicesBackground($event)"></div> <div class="monitorModalOuter"> <div class="inner"> <div class="row" ng-click="toggleManageMobileDevices()" style="cursor:pointer;"> <a class="closeSelection"> <h3><span class="glyphicon glyphicon-chevron-up"></span></h3> </a> </div> <div class="row" ng-click="toggleManageMobileDevices()" style="cursor:pointer;"> <div class="col-xs-12"> <h1 class="monitorHeader" translate="ui_browse_mobile_devices_header"></h1> </div> </div> <div> <mobile-manager mm-state="mobileManagerState" mm-devices="browserSettings.paireddevices"></mobile-manager> </div> </div> </div> </div> <div class="browseWallpaperTopBar"> <div ng-if="steamWorkshopStatus" ng-click="callbackClickSteamStatus()" class="browseWallpapersWorkshopStatus" ng-class="{\'workshopError\' : steamWorkshopStatus.error, \'invis\':steamWorkshopStatus.hidden}"> <div> <span ng-class="providerIcon"></span></div> <div translate="{{steamWorkshopStatus.text}}" translate-values="{{steamWorkshopStatus}}"></div> </div> </div> <div class="browseMobileToastParent ng-hide" ng-show="mobileUploadState.visible"> <div class="toast"> <div> <wp-anim class="wpAnimMobile" wpa-file="anims/logo_white.json" wpa-playing="mobileUploadState.visible"></wp-anim> </div> <div class="status"> <div class="message" translate="{{mobileUploadState.token}}" translate-values="mobileUploadState"></div> <div class="info">{{mobileUploadState.status|translate}}</div> </div> <div class="controls"> <a ng-click="cancelMobileUploads()" class="cancelButton"> <span class="fas fa-times"></span> </a> </div> <div class="mmProgress" ng-attr-style="width:{{mobileUploadState.progress * 100}}%"> </div> </div> </div> </div> ',
-        ),
-        e.put(
-          "views/modals/queryworkshopmodal.html",
-          '<div class="modalContainer editorQueryAssetModal"> <div class="modal-header"> <h4 class="modal-title" translate="ui_query_workshop_modal_header_assets" translate-values="settings"></h4> </div> <div class="modal-body editorQueryAssetModalLayout"> <div class="left"> <div class="browseWallpaperSearchContainer"> <div class="form-group has-feedback browseWallpaperSearchContainerSearchField"> <div ng-class="{\'input-group\':filter.text}"> <input id="browseSearchFilterText" type="text" class="form-control" placeholder="{{\'ui_browse_search_placeholder\' | translate}}" ng-model="filter.text" ng-model-options="{debounce:100}"> <span class="glyphicon glyphicon-search form-control-feedback" aria-hidden="true"></span> <div class="input-group-btn"> <button ng-if="filter.text" class="btn btn-danger" ng-click="resetSearchFilter()"> <i class="glyphicon glyphicon-remove"></i> </button> </div> </div> </div> <div> <a ng-click="showFilter.visible=!showFilter.visible" class="btn btn-primary filterBtn"> <span class="fas fa-tasks filterIcon"></span> <span class="filterLabel" translate="ui_browse_filter_results"></span> <span ng-if="showFilter.counts && sourceIsWorkshop && (steamWorkshopStatus.complete || steamWorkshopStatus.error)" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> </a> </div> <div class="browseWallpaperSearchContainerFill"> </div> <div class="browseWallpaperSearchContainerSort" style="min-width: 280px; width: auto; max-width: 420px; display: inline-flex; align-items: center;"> <droplist ng-class="sortOptionsClass" dp-options="sortOptions" dp-selected="filter.sort"></droplist> </div> </div> <div class="browseWallpaperGridParent" ng-hide="sourceIsPluginSettings"> <div class="browseWallpaperGridContainerParent"> <div class="browseWallpaperFilter ng-hide" ng-show="showFilter.visible && !sourceIsExplore"> <div> <div class="browseFilterTopBar"> <span> <a ng-click="callbackResetFilter()" class="btn btn-primary iconInfo"> <span class="fas fa-sync-alt"></span> <span translate="ui_browse_filter_reset"></span> </a> </span> </div> \x3c!-- TYPES --\x3e <div ng-if="!filterPreset.workshopid"> <div class="filterHeader browseFilterToggle" ng-click="filterHideTypes=!filterHideTypes"> <span ng-if="filterHideTypes" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideTypes" class="fas fa-fw fa-caret-right"></span> <span translate="ui_browse_filter_type"></span> \x3c!-- <span ng-if="filterStatus.type" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> --\x3e </div> <div class="browseFilterHide" ng-show="filterHideTypes"> <div class="filterItem" ng-repeat="tag in filterTypeTags"> <checkbox cb-checked="filter.typetags[tag.value]" cb-title="tag.label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- RATING --\x3e <div ng-if="canUseAgeRatingTags()"> <div class="filterHeader browseFilterToggle" ng-click="filterHideRating=!filterHideRating"> <span ng-if="filterHideRating" class="fas fa-fw fa-caret-down"></span> <span ng-if="!filterHideRating" class="fas fa-fw fa-caret-right"></span> <span translate="ui_workshop_workshop_tags_rating"></span> \x3c!-- <span ng-if="filterStatus.rating" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> --\x3e </div> <div class="browseFilterHide" ng-show="filterHideRating"> <div class="filterItem" ng-repeat="tag in filterRatingTags"> <checkbox cb-checked="filter.ratingtags[tag.value]" cb-title="tag.label"></checkbox> </div> <div class="browseFilterBottomPadding"></div> </div> </div> \x3c!-- GENRES --\x3e <div class="filterHeader browseFilterToggle" ng-click="filterHideGenres=!filterHideGenres"> <span ng-if="!filterHideGenres" class="fas fa-fw fa-caret-down"></span> <span ng-if="filterHideGenres" class="fas fa-fw fa-caret-right"></span> <span class="filterHeader" translate="ui_browse_filter_tags"></span> \x3c!-- <span ng-if="filterStatus.tags" class="browseFilterActiveClass" translate="ui_browse_filter_results_filtered"></span> --\x3e </div> <div class="browseFilterHide" ng-hide="filterHideGenres"> <div class="filterItem" ng-repeat="tag in filterUtilityTags"> <checkbox cb-type="tag" cb-checked="filter.utilitytags[tag.value]" cb-title="tag.label"></checkbox> <span ng-if="tag.value==\'Approved\'" class="fas fa-trophy browseWallpaperApproved"></span> </div> <div class="filterDivider"></div> <div class="filterItem" ng-repeat="tag in filterAssetGenreTags"> <checkbox cb-checked="filter.assetgenretags[tag.value]" cb-title="tag.label"></checkbox> </div> </div> </div> </div> <div class="browseWallpaperGridAndNavigationView"> <div class="browseWallpaperGridView"> <div ng-if="queryWallpapers.length == 0" class="emptyGrid"> <span ng-class="{\'emptyGridDanger\':showErrorInBackground}" ng-bind-html="queryActive ? \'ui_browse_grid_no_results_refreshing\' : showErrorInBackground ? \'ui_browse_no_service_body\' : \'ui_browse_grid_no_results_generic\' | translate"></span> <div ng-if="!queryActive && showErrorInBackground" style="margin-top:20px;"> <a class="btn btn-default btn-lg" ng-click="callbackChangePage(currentPage, true)"><span class="fas fa-sync-alt"></span> <span translate="ui_browse_reload"></span></a> </div> <wp-anim class="wpAnimQuery" wpa-file="anims/logo_white.json"></wp-anim> </div> <wallpaper-thumbnail class="wallpaperBrowseInner" wt-wallpapers="queryWallpapers" wt-selection="currentSelection" wt-mousecallback="callbackWallpaperAllMouse(btn, context, $event)" ng-class="\'browseViewSizemedium\'" id="BrowseAssetGrid" wt-tag="\'assetworkshop\'"></wallpaper-thumbnail> </div> </div> </div> <div class="browseWallpaperPagination" ng-show="pagination.visible"> <div> <span><a class="fas fa-angle-double-left paginationIcon" ng-click="callbackChangePage(\'prev\')"></a></span> <span ng-repeat="page in pagination.pages"><a class="paginationIcon pageItem" ng-click="callbackChangePage(page.label)" ng-class="{\'{{page.class}}\':true, \'linkOverrideActive\':page.label==pagination.current}">{{page.label}}</a></span> <span><a class="fas fa-angle-double-right paginationIcon" ng-click="callbackChangePage(\'next\')"></a></span> </div> </div> </div> </div> <div class="browseWallpaperDetailView right"> <div ng-if="!currentSelection" class="placeholder details"> <div translate="ui_browse_select_prompt_asset"></div> </div> <div ng-if="currentSelection" class="details"> <div class="previewContainer"> <div> <img ng-src="{{currentSelection.preview}}" class="previewImage" style="object-fit: contain;width:100%;"> </div> </div> <div class="info"> <div class="content-title"> {{currentSelection.title}} </div> <div class="infoRow center" ng-if="!currentSelection.local"> <workshop-author wa-item="currentSelection" wa-infos="workshopController.steamUserInfos" wa-open-user-page="openSteamUserPage"></workshop-author> </div> <div class="infoRow center" ng-if="currentSelection.assettypeslabel"> <div>{{currentSelection.assettypeslabel}}</div> </div> <div class="infoRow center" ng-if="currentSelection.filesizelabel"> <div>{{\'ui_browse_details_filesize\'|translate}} {{currentSelection.filesizelabel}}</div> </div> <div ng-if="currentSelection.hasrating" class="infoRow browseWallpaperDetailsWorkshopRateRow" style="min-height:24px;display:flex;align-items:center;justify-content:center;margin:4px 0;"> <workshop-rating wr-item="currentSelection" set-user-vote="workshopController.setUserVote" set-favorited="workshopController.setFavorited"></workshop-rating> </div> </div> <div class="detailButtons" ng-if="currentSelection.workshopid"> <div class="browseWallpaperDetailsWorkshopControls"> <a ng-if="currentSelection.status !== \'downloadable\'" ng-click="unsubscribeWorkshopItem(currentSelection)" class="btn btn-danger"> <span class="fas fa-times" aria-hidden="true"></span> {{\'ui_browse_details_btn_unsubscribe\' | translate}} </a> <a ng-if="currentSelection.status === \'downloadable\'" ng-click="workshopController.subscribeWorkshopItem(currentSelection.workshopid)" class="btn btn-success"> <span class="fas fa-download" aria-hidden="true"></span> {{\'ui_browse_details_btn_download\' | translate}} </a> <a ng-click="workshopController.openSteamWorkshopPage(currentSelection)" class="btn btn-default" tooltip="ui_browse_details_btn_workshop" t-align-right="true"> <span ng-class="providerIcon" aria-hidden="true"></span> {{\'ui_browse_details_btn_comment\' | translate}} </a> </div> </div> <div class="info" ng-if="currentSelection.description"> <pre class="resetPre" style="margin-top:10px">{{currentSelection.description}}</pre> </div> </div> </div> </div> <div class="modal-footer"> <div> \x3c!-- <button class="btn btn-primary" ng-click="ok()" translate="ui_ok"></button> --\x3e <button class="btn btn-default" ng-click="close()" translate="ui_close"></button> </div> </div> </div> ',
         ),
         e.put(
           "views/templates/workshopauthordynamic.html",
@@ -16555,10 +17155,6 @@
         e.put(
           "views/templates/workshopratingstars.html",
           '<div class="browseWallpaperDetailsWorkshopRateRowRating" style="position:static !important;display:flex !important;align-items:center !important;justify-content:center !important;min-height:24px !important;margin:4px 0 !important;"> <div style="display:inline-flex;align-items:center;"> <span class="browseWallpaperDetailsWorkshopRateRowRatingStars" style="position:static !important;display:inline-flex !important;align-items:center;" ng-class="{\'disabled\':wrItem.ratingrounded < 1}"> <span class="glyphicon" ng-class="{\'glyphicon-star-empty\':wrItem.ratingrounded < 1,\'glyphicon-star\':wrItem.ratingrounded >= 1}"></span> <span class="glyphicon" ng-class="{\'glyphicon-star-empty\':wrItem.ratingrounded < 2,\'glyphicon-star\':wrItem.ratingrounded >= 2}"></span> <span class="glyphicon" ng-class="{\'glyphicon-star-empty\':wrItem.ratingrounded < 3,\'glyphicon-star\':wrItem.ratingrounded >= 3}"></span> <span class="glyphicon" ng-class="{\'glyphicon-star-empty\':wrItem.ratingrounded < 4,\'glyphicon-star\':wrItem.ratingrounded >= 4}"></span> <span class="glyphicon" ng-class="{\'glyphicon-star-empty\':wrItem.ratingrounded < 5,\'glyphicon-star\':wrItem.ratingrounded >= 5}"></span> </span> </div> </div> ',
-        ),
-        e.put(
-          "views/views/welcome.html",
-          '<div class="welcomeDialogRoot"> <div class="welcomeTitle"> <h3 translate="ui_welcome_header"></h3> \x3c!-- <img src="images/wp_logo.png"> --\x3e </div> <div class="welcomeBody container-fluid"> <div class="page container-fluid" ng-class="{\'past\': page > 0}" ng-show="page===0||lastPage===0"> <div class="row" style="margin-top: 10px;"> <div class="col-xs-2"></div> <div class="col-xs-2"><span style="position:relative;top:-7px;font-size:280%" class="far fa-language"></span></div> <div class="col-xs-6"> <droplist class="welcomeLanguageDropList" dp-options="availableLanguages" dp-selected="generalSettings.language"></droplist> </div> <div class="col-xs-2"></div> </div> <div class="row" style="margin-top: 10px;"> <div class="col-xs-12" translate="ui_welcome_intro"></div> </div> <div class="row"> <div class="col-xs-12 text-center" style="pointer-events: none;"> <div class="wpAnim"> <wp-anim class="wpAnimWelcome" ng-if="!useDarkSkin"></wp-anim> <wp-anim class="wpAnimWelcome" ng-if="useDarkSkin" wpa-file="anims/logo_blue_white.json"></wp-anim> \x3c!--                         <img class="offset" src="images/wp_logo_blue_outer_rect.png">\r\n                        <img class="spin" src="images/wp_logo_blue_inner_rect.png"> --\x3e </div> </div> </div> </div> <div class="page welcomeDialogOptions" ng-class="{\'past\': page > 1, \'future\': page < 1}" ng-show="page===1||lastPage===1"> <div class="col-xs-12"> \x3c!-- <span class="wdLabel" translate="ui_welcome_quality_body"></span> --\x3e \x3c!-- <br /> --\x3e \x3c!-- <br /> --\x3e <div class="row wdRow"> <div class="col-xs-12" translate="ui_welcome_quality_column_header"></div> </div> <br> <div class="row"> <div class="col-xs-12"> <div class="btn-group wdQualityRow"> <a class="btn btn-primary wdQualityButton" uib-btn-radio="\'low\'" ng-model="qualityPreset"><span translate="ui_settings_gfx_preset_low"></span></a> <a class="btn btn-primary wdQualityButton" uib-btn-radio="\'medium\'" ng-model="qualityPreset"><span translate="ui_settings_gfx_preset_medium"></span></a> <a class="btn btn-primary wdQualityButton" uib-btn-radio="\'high\'" ng-model="qualityPreset"><span translate="ui_settings_gfx_preset_high"></span></a> <a class="btn btn-primary wdQualityButton" uib-btn-radio="\'ultra\'" ng-model="qualityPreset"><span translate="ui_settings_gfx_preset_ultra"></span></a> </div> </div> </div> <br> <div class="row"> \x3c!-- <div class="col-xs-5" translate="ui_welcome_quality_description_header"></div> --\x3e <div class="col-xs-12"> <div class="row"> <div class="col-xs-6" translate="ui_welcome_quality_fps_limit"></div> <div class="col-xs-6 wdLabel">{{generalSettings.fps}}</div> </div> <div class="row"> <div class="col-xs-6" translate="ui_welcome_quality_anti_aliasing"></div> <div class="col-xs-6 wdLabel">MSAA {{generalSettings.msaa}}</div> </div> <div class="row"> <div class="col-xs-6" translate="ui_welcome_quality_bloom"></div> <div class="col-xs-6 wdLabel">{{generalSettings.postprocessing == \'ultra\' ? \'ui_settings_gfx_ultra\' : generalSettings.postprocessing == \'enabled\' ? \'ui_settings_gfx_enabled\' : \'ui_settings_gfx_disabled\' | translate}}</div> </div> <div class="row"> <div class="col-xs-6" translate="ui_welcome_quality_lighting"></div> <div class="col-xs-6 wdLabel">{{(\'ui_settings_gfx_preset_\' + generalSettings.shadows) | translate}}</div> </div> <div class="row"> <div class="col-xs-6" translate="ui_welcome_quality_reflections"></div> <div class="col-xs-6 wdLabel">{{generalSettings.reflection ? \'ui_settings_gfx_enabled\' : \'ui_settings_gfx_disabled\' | translate}}</div> </div> </div> </div> <div ng-if="led.visible"> <hr> <span class="wdLabel" translate="ui_welcome_use_led_effects_description"></span> <div class="row wdRow"> <div class="col-xs-5" translate="ui_welcome_use_led_effects" ng-click="led.enabled=!led.enabled"></div> <div class="col-xs-7"> <checkbox cb-checked="led.enabled"></checkbox> </div> </div> </div> </div> </div> <div class="page welcomeDialogOptions" ng-class="{\'past\': page > 2, \'future\': page < 2}" ng-show="page===2||lastPage===2"> <div class="col-xs-12"> <div class="wdAutoBorder"> <span class="wdLabel" translate="ui_welcome_autostart_description"></span> <br> <div class="row wdRow"> <div class="col-xs-5" translate="ui_welcome_autostart_label"></div> <div class="col-xs-7"> <div class="wdAutoStart"> <checkbox cb-checked="generalSettings.autostart" cb-changed="toggleAutoStartRegistry(generalSettings.autostart)" cb-title="\'\'" cb-disabled="generalSettings.autostartscheduler" ng-show="!generalSettings.autostartscheduler"></checkbox> <a class="btn btn-primary" ng-class="{\'btn-success\':generalSettings.autostartscheduler}" ng-click="generalSettings.autostart&&toggleAutoStartScheduler(!generalSettings.autostartscheduler)" ng-disabled="!generalSettings.autostart"><img src="images/uac_small.png"> {{generalSettings.autostartscheduler ? \'ui_settings_remove_service\' : \'ui_settings_register_service\' | translate}}</a> </div> </div> </div> </div> <br> <br> <span class="wdLabel" translate="ui_welcome_windows_color_description"></span> <br> <div class="row wdRow"> <div class="col-xs-5" translate="ui_welcome_windows_color_header"></div> <div class="col-xs-7"> <checkbox ng-if="!isWindows10OrGreater" cb-title="\'\'" cb-checked="dwmColorSettings.adjustdwmcolor"></checkbox> <droplist ng-if="isWindows10OrGreater" dp-options="adjustDWMColorModes" dp-selected="dwmColorSettings.adjustdwmcolormode"></droplist> </div> </div> <br> <br> <span class="wdLabel" translate="ui_welcome_use_dark_theme_description"></span> <br> <div class="row wdRow"> <div class="col-xs-5" translate="ui_welcome_use_dark_theme" ng-click="useDarkSkin=!useDarkSkin"></div> <div class="col-xs-7"> <checkbox cb-checked="useDarkSkin"></checkbox> </div> </div> </div> </div> <div class="page welcomeDialogOptions" ng-class="{\'past\': page > 3, \'future\': page < 3}" ng-show="page===3||lastPage===3"> <div class="col-xs-12"> <span translate="ui_welcome_finish_body"></span> <div style="margin-top:20px" class="text-center"> <img src="images/tray_example.png"> </div> </div> </div> </div> <div class="welcomeFooter container-fluid"> <div class="row"> <div class="col-xs-12 text-center"> <a class="navigationDot" ng-class="{\'active\':page===0}" ng-click="page=0"></a> <a class="navigationDot" ng-class="{\'active\':page===1}" ng-click="page=1"></a> <a class="navigationDot" ng-class="{\'active\':page===2}" ng-click="page=2"></a> <a class="navigationDot" ng-class="{\'active\':page===3}" ng-click="page=3"></a> </div> </div> <div style="display: flex;"> <div style="flex-grow: 1"> <div style="padding-top: 4px" ng-show="page===3"> <checkbox cb-checked="showBrowseWallpapers" cb-title="\'ui_welcome_browse_wallpapers_now\'"></checkbox> </div> </div> <div> <a class="btn btn-primary buttonParent btn-lg pull-right" ng-click="advancePage()"> <div class="buttonFade" ng-show="page===0"><span translate="ui_welcome_button_first_page"></span> <span class="glyphicon pull-right glyphicon-chevron-right"></span></div> <div class="buttonFade" ng-show="page!==0&&page!==3"><span translate="ui_welcome_button_next_page"></span> <span class="glyphicon pull-right glyphicon-chevron-right"></span></div> <div class="buttonFade" ng-show="page===3"> <span translate="ui_welcome_button_last_page"></span> <span class="fas pull-right fa-check" style="position:relative;top:2px;"></span></div> </a> </div> </div> </div>   </div> ',
         ));
     },
   ]);

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/app.svg" alt="WEngine-Plus 图标" width="120" height="120">
+  <img src="assets/logo.svg" alt="WEngine-Plus 图标" width="120" height="120">
 </p>
 
 <h1 align="center">WEngine-Plus</h1>
@@ -12,6 +12,7 @@
   <a href="https://github.com/psyattack/WEngine-Plus/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/psyattack/WEngine-Plus/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="许可证：MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://github.com/psyattack/WEngine-Plus/releases/latest"><img alt="平台" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6"></a>
+  <a href="#系统要求"><img alt="支持的 Wallpaper Engine 版本" src="https://img.shields.io/badge/Wallpaper%20Engine-2.9.23-0078D6"></a>
 </p>
 
 <p align="center">
@@ -82,7 +83,7 @@ flowchart LR
 ## 系统要求
 
 - **Windows 10 / 11 (x64)**
-- 通过 Steam 安装的 **Wallpaper Engine 2.8.42** —— WEngine-Plus 只在该版本上开发和测试。其他版本
+- 通过 Steam 安装的 **Wallpaper Engine 2.9.23** —— WEngine-Plus 只在该版本上开发和测试。其他版本
   很可能也能正常工作，但不作保证。
 - **.NET Runtime 8 或更高版本** —— 可选：系统没有兼容的运行时，辅助服务会下载便携版 .NET 运行时。
 - 访问 Steam 及下载辅助工具所需的网络连接。
@@ -129,7 +130,7 @@ cargo run                                    # 交互式安装程序
 模块地图、约定与评审流程见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 > [!WARNING]
-> 补丁与特定的 Wallpaper Engine 界面版本绑定。当检测到的 `version.json` 版本与 `2.8.42` 不同时，
+> 补丁与特定的 Wallpaper Engine 界面版本绑定。当检测到的 `version.json` 版本与 `2.9.23` 不同时，
 > 安装程序会给出警告。若 Wallpaper Engine 更新后代码层不再出现，请重新运行最新版 WEngine-Plus
 > 安装程序。
 
@@ -175,7 +176,7 @@ Wallpaper Engine 标题栏中的版本组件会检查 GitHub Releases。更新�
 
 ## 许可证
 
-本项目基于 [MIT 许可证](LICENSE) 发布。第三方组件见 [NOTICES.md](NOTICES.md)。
+本项目基于 [MIT 许可证](LICENSE) 发布。第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ## 致谢
 

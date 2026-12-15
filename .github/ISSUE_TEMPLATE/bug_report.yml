@@ -20,7 +20,7 @@ body:
     attributes:
       label: Wallpaper Engine version
       description: Read `version.json` in the Wallpaper Engine folder, or the version shown in the UI.
-      placeholder: "2.8.42"
+      placeholder: "2.9.23"
     validations:
       required: true
   - type: input

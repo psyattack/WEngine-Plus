@@ -41,11 +41,12 @@ compare the archive with `SHA256SUMS.txt` from the same release.
 
 ### What does the Wallpaper Engine version warning mean?
 
-The overlay contains copies of Wallpaper Engine UI registrations from `2.8.42`. The installer reads
-`version.json` and warns when the detected version differs; the patch usually still applies. If the
-overlay does not appear or the browse view breaks after a Wallpaper Engine update, check for a newer
-WEngine-Plus release and, if the latest one still fails, open an issue with your `version.json` and the
-relevant log lines.
+The overlay targets the Wallpaper Engine `2.9.23` UI: its patched registrations and titlebar are
+ported to that build, while the heavily customized WEngine-Plus browse fork runs on the 2.9 services.
+The installer reads `version.json` and warns when the detected version differs. If the overlay does
+not appear or the layout breaks after a Wallpaper Engine update, check for a newer WEngine-Plus
+release and, if the latest one still fails, open an issue with your `version.json` and the relevant
+log lines.
 
 ### Windows SmartScreen or antivirus warns about the download
 
