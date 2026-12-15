@@ -17,7 +17,7 @@ changes on the same commit.
 they are first-frame fallbacks only, but a release that leaves one behind shows a stale chip until the
 first status poll.
 
-The release tag must be `v<version>` (for example `v1.4.0`).
+The release tag must be `v<version>` (for example `v0.9.0`).
 
 ## Changelog entry
 
@@ -49,10 +49,15 @@ is pushed:
 - The workflow extracts everything between the first `## [` heading and the next one as the GitHub
   release body, so the section must be self-contained and `<previous-tag>` must match the tag of the
   release before this one.
+- Without a previous tag - the first release of a sequence - the header carries no compare link:
+  `## [X.Y.Z] - YYYY-MM-DD`. `bump.py` writes that shape when `git describe` finds no tag.
 
 ## Steps
 
-1. Pick the SemVer bump: breaking change — major, new feature — minor, fixes only — patch.
+1. Pick the SemVer bump: breaking change — major, new feature — minor, fixes only — patch. While the
+   major version is 0 the project is pre-1.0: the overlay, the local API and stored metadata may still
+   change in a minor release, so a breaking change is a **minor** bump there. 1.0.0 is a statement
+   that those surfaces are stable, not a reaction to one release.
 2. Update `Cargo.toml`; `Cargo.lock` follows after the next Cargo command.
 3. Update the three overlay version fallbacks in `frontend/wengine-plus.js` (see
    [Version source](#version-source)).
@@ -67,7 +72,7 @@ is pushed:
    ```
 
 6. Commit with the release message used in this repository, for example
-   `chore(release): bump version to 1.5.0`, including `CHANGELOG.md`, `Cargo.toml`, `Cargo.lock` and
+   `chore(release): bump version to 0.9.0`, including `CHANGELOG.md`, `Cargo.toml`, `Cargo.lock` and
    the overlay.
 7. Tag the commit `vX.Y.Z` and push the tag. Pushing `v*` starts the release workflow; the tag name
    must equal `v<Cargo.toml version>` or the workflow aborts.

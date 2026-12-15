@@ -169,7 +169,7 @@ feat(filters): isolate Installed and Workshop state
 feat(update): add automatic GitHub update system and silent patcher
 fix(wallpaper-deletion): protect active wallpapers and handle preview file locks
 docs(readme): add the Simplified Chinese README
-chore(release): bump version to 1.5.0
+chore(release): bump version to 0.9.0
 ```
 
 Keep a pull request focused on one concern. Fill in `.github/PULL_REQUEST_TEMPLATE.md`, list the

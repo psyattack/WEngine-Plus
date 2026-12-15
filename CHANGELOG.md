@@ -1,6 +1,35 @@
 # Changelog
 
-## [2.2.0](https://github.com/psyattack/WEngine-Plus/compare/v2.1.0...v2.2.0) - 2026-11-29
+## [0.9.0] - 2026-12-15
+
+**Upgrading from the old numbering:** download `WEngine-Plus-v0.9.0-Windows-x64.zip`, extract it and run `wengine-helper.exe` once. Versions 1.x and 2.x see 0.9.0 as an older version and cannot update to it automatically.
+
+Steam collections return to the Workshop browser in a dedicated Collections tab. You can browse and open collections, download their wallpapers, and see which collections a wallpaper belongs to. Author pages and download progress also received fixes.
+
+### Added
+- A new Collections tab browses Steam's Wallpaper Engine collections with search, sorting and pagination. Opening a collection shows its full wallpaper list with search, sort, and filters for wallpaper type, minimum rating and installed status; wallpapers can be downloaded, extracted and inspected as in the Workshop tab.
+- The Collections list and an opened collection each keep their current page when you switch to another tab and return.
+- Wallpaper details now include an "In collections" section listing the collections that contain the wallpaper, with a link to all of them. Selecting a collection opens it in the Collections tab.
+- If Steam rate-limits a collections or "In collections" request, the view shows how many seconds to wait and offers a reload or retry action instead of a generic error.
+
+### Changed
+- Version Numbering (breaking): WEngine-Plus is pre-1.0, so releases carry 0.x numbers from now on. A 0.x number means the app, its local API and stored metadata may still change in a minor release; 1.0.0 will mark the point where they are stable. The releases published under the old scheme (1.x and 2.x through 2.2.0) were withdrawn from GitHub, and every earlier version in this file was renumbered into the new sequence, so the release that was 2.2.0 is now 0.8.0.
+- Author pages now search the author's catalog and sort it by Recently added or Name, while tag filters still apply.
+- WEngine-Plus settings (Steam session, download accounts and plugin setup) now open from the gear directly to the left of the WEngine+ version in the title bar instead of a separate source tab.
+
+### Fixed
+- Leaving an author page now returns to the Workshop page you were on before instead of resetting the list to the first page.
+- Cancelled or failed downloads clear their progress overlay immediately instead of letting it linger or reappear from an older task update, and completed downloads no longer flash "NaN%" as the overlay closes.
+
+<details><summary>Detailed Changelog</summary>
+
+### Added
+- **workshop:** add collections browsing and refine browse UI (by @psyattack in 91208f0)
+
+</details>
+
+
+## [0.8.0](https://github.com/psyattack/WEngine-Plus/compare/fc1900afb20fe1d66ff41d2bb880cdb96d3d9876...8cdbe150f9d5871c757cf0a79e99c2ee2c5f6a60) - 2026-11-29
 
 Workshop items are now described by the listing Steam already returns, so browsing costs fewer requests
 and rate limits surface as a short notice instead of a half-filled panel. Extraction and deletion got
@@ -35,9 +64,9 @@ clearer answers, and collection browsing was dropped.
 </details>
 
 
-## [2.1.0](https://github.com/psyattack/WEngine-Plus/compare/v2.0.0...v2.1.0) - 2026-11-26
+## [0.7.0](https://github.com/psyattack/WEngine-Plus/compare/c369341f4840383972a13f4774d7ccedff88b40e...fc1900afb20fe1d66ff41d2bb880cdb96d3d9876) - 2026-11-26
 
-**Upgrading from 2.0.0 or older:** download `WEngine-Plus-v2.1.0-Windows-x64.zip`, extract it and run `wengine-helper.exe` once. Those versions look for a standalone executable in the release and can no longer update themselves automatically; from this version on the in-app update works again.
+**Upgrading from 0.6.0 or older:** download `WEngine-Plus-v0.7.0-Windows-x64.zip`, extract it and run `wengine-helper.exe` once. Those versions look for a standalone executable in the release and can no longer update themselves automatically; from this version on the in-app update works again.
 
 ### Changed
 - Releases are distributed as a single `WEngine-Plus-v<version>-Windows-x64.zip` archive: extract it and run `wengine-helper.exe`.
@@ -61,7 +90,7 @@ clearer answers, and collection browsing was dropped.
 </details>
 
 
-## [2.0.0](https://github.com/psyattack/WEngine-Plus/compare/v1.4.0...v2.0.0) - 2026-11-25
+## [0.6.0](https://github.com/psyattack/WEngine-Plus/compare/90b3b51168513265a167c9e9ce10425b7608d776...c369341f4840383972a13f4774d7ccedff88b40e) - 2026-11-25
 
 ### Added
 - Russian and Simplified Chinese translations for the WEngine-Plus interface, following Wallpaper Engine's language setting; English remains the fallback.
@@ -88,7 +117,7 @@ clearer answers, and collection browsing was dropped.
 </details>
 
 
-## [1.4.0](https://github.com/psyattack/WEngine-Plus/compare/v1.3.0...v1.4.0) - 2026-10-15
+## [0.5.0](https://github.com/psyattack/WEngine-Plus/compare/ee349bd1fa57c5a0881c0fea7c7f5b4bc551294a...90b3b51168513265a167c9e9ce10425b7608d776) - 2026-10-15
 
 ### Added
 - Live download progress: DepotDownloaderMod output is streamed into the task status, so the overlay shows the current line, a percentage and a per-task phase instead of a single "starting" state.
@@ -105,7 +134,7 @@ clearer answers, and collection browsing was dropped.
 
 </details>
 
-## [1.3.0](https://github.com/psyattack/WEngine-Plus/compare/v1.2.0...v1.3.0) - 2026-10-13
+## [0.4.0](https://github.com/psyattack/WEngine-Plus/compare/c07e36c634aaa75781729a1cb3189e0d19bb706f...ee349bd1fa57c5a0881c0fea7c7f5b4bc551294a) - 2026-10-13
 
 ### Added
 - Automatic updates: the version chip in the title bar checks GitHub Releases, downloads the new executable, validates it and can replace the helper and reinstall the frontend patch without a manual download.
@@ -118,7 +147,7 @@ clearer answers, and collection browsing was dropped.
 
 </details>
 
-## [1.2.0](https://github.com/psyattack/WEngine-Plus/compare/v1.1.0...v1.2.0) - 2026-10-13
+## [0.3.0](https://github.com/psyattack/WEngine-Plus/compare/fc1697201aac56ce9c22de228e874f454bf0a5ad...c07e36c634aaa75781729a1cb3189e0d19bb706f) - 2026-10-13
 
 ### Changed
 - The Installed and Workshop sources keep their own filter and pagination state, so switching between them no longer resets the filters.
@@ -130,7 +159,7 @@ clearer answers, and collection browsing was dropped.
 
 </details>
 
-## [1.1.0](https://github.com/psyattack/WEngine-Plus/compare/v1.0.1...v1.1.0) - 2026-10-12
+## [0.2.0](https://github.com/psyattack/WEngine-Plus/compare/8db7a8479a9d4c226ed775ac3aca619da54dd348...fc1697201aac56ce9c22de228e874f454bf0a5ad) - 2026-10-12
 
 ### Added
 - One-click installer: it locates Wallpaper Engine automatically, backs up `scripts.js`, copies itself into the scripts directory, applies the overlay patch and starts the helper.
@@ -149,7 +178,7 @@ clearer answers, and collection browsing was dropped.
 
 </details>
 
-## [1.0.1](https://github.com/psyattack/WEngine-Plus/compare/v1.0.0...v1.0.1) - 2026-10-12
+## [0.1.1](https://github.com/psyattack/WEngine-Plus/compare/5364cf6f6717eb874640b985b5fc47b0c1dfb6a1...8db7a8479a9d4c226ed775ac3aca619da54dd348) - 2026-10-12
 
 ### Fixed
 - A syntax error in the patched `scripts.js` prevented the Wallpaper Engine UI from loading.
@@ -161,7 +190,7 @@ clearer answers, and collection browsing was dropped.
 
 </details>
 
-## [1.0.0](https://github.com/psyattack/WEngine-Plus/releases/tag/v1.0.0) - 2026-10-12
+## [0.1.0] - 2026-10-12
 
 ### Added
 - Initial release: a Steam Workshop browser inside Wallpaper Engine, powered by the local helper daemon, with multi-threaded downloads, RePKG extraction, Steam sign-in, download accounts, three-state filters, offline metadata and the one-line frontend patch.

@@ -379,12 +379,12 @@ hiding it.
 
 ```json
 {
-  "current_version": "1.4.0",
-  "latest_version": "v1.5.0",
+  "current_version": "0.9.0",
+  "latest_version": "v0.10.0",
   "has_update": true,
-  "release_name": "WEngine-Plus v1.5.0",
+  "release_name": "WEngine-Plus v0.10.0",
   "release_notes": "…",
-  "download_url": "https://github.com/…/WEngine-Plus-v1.5.0-Windows-x64.zip",
+  "download_url": "https://github.com/…/WEngine-Plus-v0.10.0-Windows-x64.zip",
   "status": "idle",
   "progress": 0.0,
   "error": null
