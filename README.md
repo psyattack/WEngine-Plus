@@ -9,7 +9,6 @@
 <p align="center">
   <a href="https://github.com/psyattack/WEngine-Plus/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/psyattack/WEngine-Plus"></a>
   <a href="https://github.com/psyattack/WEngine-Plus/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/psyattack/WEngine-Plus/total"></a>
-  <a href="https://github.com/psyattack/WEngine-Plus/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/psyattack/WEngine-Plus/ci.yml?branch=main"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue"></a>
   <a href="https://github.com/psyattack/WEngine-Plus/releases/latest"><img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11%20x64-0078D6"></a>
   <a href="#requirements"><img alt="Supported Wallpaper Engine version" src="https://img.shields.io/badge/Wallpaper%20Engine-2.9.23-0078D6"></a>

@@ -215,9 +215,11 @@ and Explorer show only the program name; the native window title is also "WEngin
 compatibility/DPI manifest comes from GPUI's Windows platform layer, so `winres` must not embed a
 second `RT_MANIFEST` resource — two manifests fail the link or contradict each other.
 
-The icon is authored as `assets/logo.svg` (flat, two-colour, no gradients). `assets/logo.png` is the
-1024 px export and `assets/logo.ico` the 16–256 px export consumed by `build.rs`; regenerate both
-together when the mark changes and rebuild to confirm the executable picks them up:
+The icon is authored as `assets/logo.svg` (a self-contained vector mark: layered gradients and
+rounded ribbon strokes, with no raster images, fonts or external references). `assets/logo.png` is
+its 1024 px RGBA export and `assets/logo.ico` the 16–256 px export consumed by `build.rs`
+(16, 24, 32, 48, 64, 128 and 256 px frames); regenerate both together from the SVG when the mark
+changes and rebuild to confirm the executable picks them up:
 
 ```powershell
 cargo build
