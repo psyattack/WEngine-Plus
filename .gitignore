@@ -104,12 +104,18 @@ http-client.private.env.json
 /scripts.js
 /scripts.js.bak
 
-# Helper runtime artifacts, in case the daemon is started from the repository
-# instead of the installed scripts directory.
+# Runtime artifacts, in case the launcher or daemon is started from the repository
+# instead of an installed or extracted directory. Runtime files now live next to the executable,
+# never in the Wallpaper Engine scripts directory.
 /wengine-helper.exe
 /wengine-helper.exe.old
 /wengine-helper.exe.update
 /wengine-token
+/wengine-plus.json
+/wengine-daemon.pid
+/wengine-daemon.log
+/wengine-launcher.log
+/WEngine-Plus-update.log
 /metadata.json
 /steam_session.json
 /download_accounts.json
@@ -117,6 +123,12 @@ http-client.private.env.json
 /dotnet/
 /wengine-helper.log
 /wengine-helper.log.old
+/WEngine-Plus.exe
+/WEngine-Plus.exe.old
+/WEngine-Plus.exe.update
+/WEngine-Plus.exe.update.zip
+/WEngine-Plus-Setup.update.exe
+/dist_artifacts/
 
 # Visual Studio solution user state
 .vs/

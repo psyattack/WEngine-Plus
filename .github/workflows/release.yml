@@ -9,6 +9,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # Pinned Inno Setup release asset (jrsoftware/issrc, tag is-7_1_1); the workflow refuses to
+  # execute the installer when the download does not hash to this value.
+  INNO_SETUP_SHA256: 8a5a6711c3766a6e5fb74f280ba0e3551e719ce94538d901fdbd1f8f9920b3f0
+
 jobs:
   release:
     name: Build & Publish Release
@@ -23,15 +28,21 @@ jobs:
         shell: pwsh
         run: |
           # Publishing is only allowed from a v* tag (a manual dispatch must select the tag too):
-          # the release is published under github.ref_name and the in-app updater compares the
-          # Cargo.toml version with the release tag, so a branch or a mismatched tag would publish
-          # an update that never installs.
+          # the release is published under github.ref_name, so a branch or a mismatched tag would
+          # publish artifacts whose version disagrees with the tag and with the updater's checks.
+          # The version is single-sourced in the [workspace.package] section of Cargo.toml; the
+          # root package and every internal crate (core, daemon, launcher) inherit it via
+          # version.workspace = true.
           if ($env:GITHUB_REF_TYPE -ne 'tag') {
               throw "Release builds must run from a v* tag, not '$env:GITHUB_REF'."
           }
           $cargoToml = Get-Content Cargo.toml -Raw
-          if ($cargoToml -notmatch '(?m)^version\s*=\s*"([^"]+)"') {
-              throw 'Unable to read the package version from Cargo.toml'
+          if ($cargoToml -notmatch '(?ms)^\[workspace\.package\]\s*$(.*?)(?=^\[|\Z)') {
+              throw 'Unable to read the [workspace.package] section from Cargo.toml'
+          }
+          $workspacePackage = $matches[1]
+          if ($workspacePackage -notmatch '(?m)^version\s*=\s*"([^"]+)"') {
+              throw 'Unable to read the workspace version from Cargo.toml'
           }
           $version = $matches[1]
           $tag = $env:GITHUB_REF_NAME
@@ -48,39 +59,38 @@ jobs:
         uses: swatinem/rust-cache@v2
 
       - name: Build Release Binary
-        run: cargo build --release --locked
+        run: cargo build --release --locked --workspace
 
       - name: Verify executable version resources
         shell: pwsh
         run: |
-          # winres derives the resource versions from Cargo.toml; fail before publishing if the
-          # VERSIONINFO the updater and Explorer see does not match the release version.
-          $exe = 'target/release/wengine-helper.exe'
+          # winres derives the resource versions from CARGO_PKG_VERSION (the workspace version
+          # inherited by the root package); fail before publishing if the VERSIONINFO the updater
+          # and Explorer see does not match the release version.
+          $exe = 'target/release/WEngine-Plus.exe'
           if (-not (Test-Path $exe)) {
               throw "Release executable not found at $exe"
           }
-          $info = (Get-Item $exe).VersionInfo
           $expected = [version]"$($env:APP_VERSION).0"
+          $info = (Get-Item $exe).VersionInfo
           if ($info.FileVersionRaw -ne $expected -or $info.ProductVersionRaw -ne $expected) {
-              throw "Executable version resources report FileVersion '$($info.FileVersionRaw)' and ProductVersion '$($info.ProductVersionRaw)', expected '$expected'."
+              throw "$exe reports FileVersion '$($info.FileVersionRaw)' and ProductVersion '$($info.ProductVersionRaw)', expected '$expected'."
           }
           Write-Host "Executable version resources verified: $expected"
 
-      - name: Verify and Stage Artifacts
+      - name: Prepare Portable Zip
         shell: pwsh
         run: |
           $ver = $env:APP_VERSION
           $distDir = 'dist_artifacts'
           New-Item -ItemType Directory -Force -Path $distDir | Out-Null
 
-          $exe = 'target/release/wengine-helper.exe'
+          $exe = 'target/release/WEngine-Plus.exe'
           if (-not (Test-Path $exe)) {
               throw "Release executable not found at $exe"
           }
-
-          # The in-app updater downloads the zip asset, checks the size and the SHA-256 digest
-          # published by the GitHub API, and refuses a release without a digest. Publish exactly
-          # one .zip asset; the loose executable is not needed for updates anymore.
+          # Refuse to package an obviously broken build: the updater additionally requires at
+          # least 1 MB and an MZ header from the executable it extracts from the portable archive.
           $length = (Get-Item $exe).Length
           $header = [System.IO.File]::ReadAllBytes($exe)[0..1]
           if ($length -lt 1MB) {
@@ -90,8 +100,68 @@ jobs:
               throw 'Executable does not start with the MZ signature'
           }
 
-          Compress-Archive -Path $exe, 'README.md', 'LICENSE', 'THIRD_PARTY_NOTICES.md' `
-              -DestinationPath (Join-Path $distDir "WEngine-Plus-v$ver-Windows-x64.zip") -Force
+          # Portable archive: the updater's portable asset, matched by its single .zip extension.
+          # Same composition as Synector's portable release: the executable, LICENSE and
+          # THIRD_PARTY_NOTICES.md at the archive root, no README. The updater extracts only the
+          # named WEngine-Plus.exe entry from it.
+          $zipName = "WEngine-Plus-v$ver-Windows-x64.zip"
+          $zipTarget = Join-Path $distDir $zipName
+          Compress-Archive -Path $exe, 'LICENSE', 'THIRD_PARTY_NOTICES.md' -DestinationPath $zipTarget -Force
+
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $archive = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $zipTarget))
+          try {
+              $entries = @($archive.Entries | ForEach-Object { $_.FullName } | Sort-Object)
+              $expected = @('LICENSE', 'THIRD_PARTY_NOTICES.md', 'WEngine-Plus.exe') | Sort-Object
+              if (Compare-Object $entries $expected) {
+                  throw "Portable archive contains unexpected entries: $($entries -join ', ')"
+              }
+              $entry = $archive.GetEntry('WEngine-Plus.exe')
+              if ($entry.Length -ne $length) {
+                  throw "Portable archive WEngine-Plus.exe entry is $($entry.Length) bytes, expected $length"
+              }
+          } finally {
+              $archive.Dispose()
+          }
+          Write-Host "Created $zipTarget"
+
+      - name: Prepare Inno Setup
+        shell: pwsh
+        run: |
+          $url = 'https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe'
+          $exe = Join-Path $env:RUNNER_TEMP 'innosetup-7.1.1-x64.exe'
+          Invoke-WebRequest -Uri $url -OutFile $exe
+          $actual = (Get-FileHash -Algorithm SHA256 -Path $exe).Hash.ToLowerInvariant()
+          if ($actual -ne $env:INNO_SETUP_SHA256) {
+              throw "Inno Setup checksum mismatch: expected $env:INNO_SETUP_SHA256, got $actual"
+          }
+          Write-Host 'Inno Setup checksum verified.'
+          $dir = Join-Path $env:RUNNER_TEMP 'inno-setup'
+          # /PORTABLE=1 extracts the compiler without installing it or touching the registry.
+          Start-Process -FilePath $exe -ArgumentList @('/PORTABLE=1', '/CURRENTUSER', '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', "/DIR=$dir") -Wait
+          $iscc = Join-Path $dir 'ISCC.exe'
+          if (-not (Test-Path $iscc)) {
+              throw 'Inno Setup compiler was not extracted'
+          }
+          "INNO_ISCC=$iscc" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Build Installer
+        shell: pwsh
+        run: |
+          $ver = $env:APP_VERSION
+          & $env:INNO_ISCC "installer/setup.iss" "/DAppVersion=$ver" "/DAppVersion4=$ver.0" "--messages-jsonl"
+          if ($LASTEXITCODE -ne 0) {
+              throw "Inno Setup compiler failed with exit code $LASTEXITCODE"
+          }
+          $installer = "dist_artifacts/WEngine-Plus-Setup-$ver-Windows-x64.exe"
+          if (-not (Test-Path $installer)) {
+              throw 'Installer artifact was not created'
+          }
+          $length = (Get-Item $installer).Length
+          if ($length -lt 1MB) {
+              throw "Installer is unexpectedly small ($length bytes)"
+          }
+          Write-Host "Created $installer ($length bytes)"
 
       - name: Generate SHA-256 checksums
         shell: pwsh
@@ -106,23 +176,35 @@ jobs:
 
       - name: Extract Release Notes from CHANGELOG.md
         id: extract_notes
+        # PowerShell 7, not Windows PowerShell 5.1: 5.1 reads a file without -Encoding through the
+        # ANSI code page, so UTF-8 punctuation reached the release page as broken two-character
+        # sequences. Both the read and the write state UTF-8 here.
         shell: pwsh
         run: |
+          $notes = "WEngine-Plus Release $env:GITHUB_REF_NAME"
           if (Test-Path CHANGELOG.md) {
-              $changelog = Get-Content CHANGELOG.md -Raw
-              # Match notes from the first `## [` heading until the next one or the end of the file.
+              $changelog = Get-Content CHANGELOG.md -Raw -Encoding utf8
+              # Match notes from the first `## [` heading until the next `## [` heading or end of file
               if ($changelog -match "(?ms)^##\s+\[.*?\]\s*.*?\r?\n(.*?)(?=^##\s+\[|\z)") {
                   $notes = $matches[1].Trim()
-                  Set-Content -Path 'release_notes.md' -Value $notes -Encoding utf8
-                  Write-Host 'Extracted release notes from CHANGELOG.md.'
+                  Write-Host "Extracted release notes successfully from CHANGELOG.md."
               } else {
-                  Set-Content -Path 'release_notes.md' -Value "WEngine-Plus $env:GITHUB_REF_NAME" -Encoding utf8
-                  Write-Host 'Fallback release notes used.'
+                  Write-Host "Fallback release notes used."
               }
           } else {
-              Set-Content -Path 'release_notes.md' -Value "WEngine-Plus $env:GITHUB_REF_NAME" -Encoding utf8
-              Write-Host 'Default release notes used.'
+              Write-Host "Default release notes used."
           }
+
+          # A body that already carries the CP1252 misreading of UTF-8 text (an accented letter or
+          # two where one punctuation mark belongs) or a replacement character would publish broken
+          # symbols: refuse it instead of shipping garbage.
+          if ($notes -match '\u00E2\u20AC|\u00C3[\u0080-\u00BF]|\u00EF\u00BB\u00BF|\uFFFD|\uFEFF') {
+              throw 'Release notes contain mojibake or a byte-order mark; check the encoding of CHANGELOG.md.'
+          }
+
+          # UTF-8 without BOM: the release action reads this file as UTF-8 and would publish a BOM.
+          $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
+          [System.IO.File]::WriteAllText((Join-Path $PWD 'release_notes.md'), $notes, $utf8NoBom)
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v3

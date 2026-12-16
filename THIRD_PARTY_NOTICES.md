@@ -14,8 +14,8 @@ copy to use the overlay.
 ## Runtime downloads
 
 Runtime downloads are not Cargo packages and are not covered by the dependency table. The daemon
-downloads these tools and a runtime on demand; they are **not** bundled with WEngine-Plus and are
-governed by their own licenses:
+downloads these tools and a runtime when they are missing; they are **not** bundled with WEngine-Plus
+and are governed by their own licenses:
 
 | Component | Source | License |
 |---|---|---|
@@ -38,30 +38,34 @@ archiver. WEngine-Plus only extracts the archives it downloads.
 | **anyhow** | 1.0.105 | MIT OR Apache-2.0 | [github.com/dtolnay/anyhow](https://github.com/dtolnay/anyhow) |
 | **axum** | 0.8.9 | MIT | [github.com/tokio-rs/axum](https://github.com/tokio-rs/axum) |
 | **base64** | 0.23.1 | MIT OR Apache-2.0 | [github.com/marshallpierce/rust-base64](https://github.com/marshallpierce/rust-base64) |
+| **chrono** | 0.4.46 | MIT OR Apache-2.0 | [github.com/chronotope/chrono](https://github.com/chronotope/chrono) |
+| **gpui-kit** | 1.0.0 | Apache-2.0 | [github.com/longbridge/gpui-kit](https://github.com/longbridge/gpui-kit) |
 | **once_cell** | 1.21.4 | MIT OR Apache-2.0 | [github.com/matklad/once_cell](https://github.com/matklad/once_cell) |
 | **parking_lot** | 0.13.0 | MIT OR Apache-2.0 | [github.com/Amanieu/parking_lot](https://github.com/Amanieu/parking_lot) |
 | **qrcode** | 0.15.0 | MIT OR Apache-2.0 | [github.com/kennytm/qrcode-rust](https://github.com/kennytm/qrcode-rust) |
-| **rand** | 0.10.4 | MIT OR Apache-2.0 | [github.com/rust-random/rand](https://github.com/rust-random/rand) |
+| **rand** | 0.10.5 | MIT OR Apache-2.0 | [github.com/rust-random/rand](https://github.com/rust-random/rand) |
 | **regex** | 1.13.2 | MIT OR Apache-2.0 | [github.com/rust-lang/regex](https://github.com/rust-lang/regex) |
 | **reqwest** | 0.13.5 | MIT OR Apache-2.0 | [github.com/seanmonstar/reqwest](https://github.com/seanmonstar/reqwest) |
 | **rsa** | 0.10.0 | MIT OR Apache-2.0 | [github.com/RustCrypto/RSA](https://github.com/RustCrypto/RSA) |
 | **scraper** | 0.29.0 | ISC | [github.com/rust-scraper/scraper](https://github.com/rust-scraper/scraper) |
-| **serde** | 1.0.229 | MIT OR Apache-2.0 | [github.com/serde-rs/serde](https://github.com/serde-rs/serde) |
-| **serde_json** | 1.0.154 | MIT OR Apache-2.0 | [github.com/serde-rs/json](https://github.com/serde-rs/json) |
-| **sha2** | 0.11.2 | MIT OR Apache-2.0 | [github.com/RustCrypto/hashes](https://github.com/RustCrypto/hashes) |
-| **sysinfo** | 0.40.4 | MIT | [github.com/GuillaumeGomez/sysinfo](https://github.com/GuillaumeGomez/sysinfo) |
-| **tokio** | 1.54.1 | MIT | [github.com/tokio-rs/tokio](https://github.com/tokio-rs/tokio) |
+| **serde** | 1.0.230 | MIT OR Apache-2.0 | [github.com/serde-rs/serde](https://github.com/serde-rs/serde) |
+| **serde_json** | 1.0.157 | MIT OR Apache-2.0 | [github.com/serde-rs/json](https://github.com/serde-rs/json) |
+| **sha2** | 0.11.3 | MIT OR Apache-2.0 | [github.com/RustCrypto/hashes](https://github.com/RustCrypto/hashes) |
+| **sysinfo** | 0.40.5 | MIT | [github.com/GuillaumeGomez/sysinfo](https://github.com/GuillaumeGomez/sysinfo) |
+| **tokio** | 1.54.2 | MIT | [github.com/tokio-rs/tokio](https://github.com/tokio-rs/tokio) |
 | **tower** | 0.5.3 | MIT | [github.com/tower-rs/tower](https://github.com/tower-rs/tower) |
 | **tower-http** | 0.7.1 | MIT | [github.com/tower-rs/tower-http](https://github.com/tower-rs/tower-http) |
 | **unrar** | 0.5.8 | MIT OR Apache-2.0 | [github.com/muja/unrar.rs](https://github.com/muja/unrar.rs) |
 | **url** | 2.5.9 | MIT OR Apache-2.0 | [github.com/servo/rust-url](https://github.com/servo/rust-url) |
-| **windows-sys** | 0.61.2 | MIT OR Apache-2.0 | [github.com/microsoft/windows-rs](https://github.com/microsoft/windows-rs) |
+| **windows-sys** | 0.101.0 | MIT OR Apache-2.0 | [github.com/microsoft/windows-rs](https://github.com/microsoft/windows-rs) |
 | **winres** | 0.1.12 | MIT | [github.com/mxre/winres](https://github.com/mxre/winres) |
-| **zip** | 9.8.2 | MIT | [github.com/zip-rs/zip2](https://github.com/zip-rs/zip2) |
+| **zip** | 9.9.0 | MIT | [github.com/zip-rs/zip2](https://github.com/zip-rs/zip2) |
 
 `winres` is a build-time dependency and `tower` is a dev-dependency; neither is compiled into the
-release executable. Every other entry is compiled into the executable. The dual-licensed crates are
-used under the MIT license, and `scraper` is used under the ISC license.
+release executable. Every other entry is compiled into the executable. `gpui-kit` is used by the
+desktop launcher and pulls in the GPUI family described below. `scraper` is used under the ISC
+license; the dual-licensed crates are used under the MIT license, except `gpui-kit` and its GPUI
+family, which are Apache-2.0 only.
 
 ## License texts
 
@@ -92,8 +96,9 @@ SOFTWARE.
 
 ### Apache License, Version 2.0
 
-Included for the crates distributed under `MIT OR Apache-2.0`; WEngine-Plus uses those crates under
-the MIT license reproduced above.
+Included for the crates distributed under `MIT OR Apache-2.0` (WEngine-Plus uses those crates under
+the MIT license reproduced above) and for the `gpui-kit`/GPUI family, which is used under
+Apache-2.0.
 
 ```text
                               Apache License
@@ -271,6 +276,67 @@ TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
    of your accepting any such warranty or additional liability.
 
 END OF TERMS AND CONDITIONS
+```
+
+### GPUI Kit and GPUI
+
+The desktop launcher is built with [GPUI Kit](https://github.com/longbridge/gpui-kit) 1.0.0
+(`gpui-kit`, Apache-2.0, Copyright Longbridge). Through it the launcher compiles in GPUI 0.3.0
+(Copyright 2022–2025 Zed Industries, Inc.), GPUI Base 1.0.0, GPUI Component 1.0.0 and
+`gpui-kit-assets` 1.0.0 (Copyright 2024–2026 Longbridge), together with the GPUI platform, renderer
+and macro crates those depend on. All of these are distributed under Apache-2.0; the license text is
+reproduced above.
+
+`gpui-kit-assets` bundles SVG icons from [Lucide](https://lucide.dev) 1.43.0 under the ISC license,
+including icons derived from the [Feather](https://feathericons.com) project under the MIT license.
+The launcher registers the crate's `AllAssets` source, so the complete bundled catalog (the Lucide
+icons plus the retained GPUI Kit icons) is embedded in the executable. The upstream Lucide notice is
+reproduced below. The WEngine-Plus logo is original work and is not covered by that notice.
+
+```text
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 ### ISC License

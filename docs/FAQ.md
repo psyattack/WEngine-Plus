@@ -1,246 +1,540 @@
-# FAQ and troubleshooting
+# Frequently asked questions
 
-Answers to the questions that come up most often. For the API contract see [API.md](API.md), for
-internals [ARCHITECTURE.md](ARCHITECTURE.md), and for the build process
-[../CONTRIBUTING.md](../CONTRIBUTING.md).
+Practical answers for WEngine-Plus on Windows 10/11 x64 with Wallpaper Engine 2.9.23. Behavior is
+described in more depth in [ARCHITECTURE.md](ARCHITECTURE.md); release mechanics are in
+[RELEASING.md](RELEASING.md).
 
-## Installation and updates
+## Installation and builds
 
-### What does the installer change?
+### Should I use Setup or the portable zip?
 
-It installs into `<Wallpaper Engine>\ui\dist\scripts`:
+Both contain the same `WEngine-Plus.exe`, `LICENSE` and `THIRD_PARTY_NOTICES.md`, and both are
+updated by the same launcher. Choose **Setup** if you want a normal Windows installation:
+`Program Files\WEngine-Plus`, Start Menu and optional desktop shortcuts, an `App Paths` entry and an
+uninstaller. Choose **portable** if you want to unpack a folder and run the executable without
+installing anything; the folder can be read-only or moved, because runtime data is not stored in it.
+The only feature difference is how self-updates are applied: an installed copy runs the Setup
+package, a portable copy replaces its own executable (see [Updates](#updates)).
 
-- copies `wengine-helper.exe` there and deletes the downloaded copy after exit;
-- creates `scripts.js.bak` once;
-- appends exactly one loader line to the pristine `scripts.js`;
-- writes `wengine-plus.js` with a per-install API token in `wengine-token`;
-- starts the daemon and, in silent mode, restarts Wallpaper Engine.
+### Does WEngine-Plus need administrator rights?
 
-Nothing else is modified: no registry writes, no autostart entry, no `%LOCALAPPDATA%` folder. See
-[ARCHITECTURE.md](ARCHITECTURE.md#setup-patching-the-frontend) for the exact sequence.
+Setup needs administrator rights because it writes to `Program Files`. After installation the
+launcher and the daemon run as your normal user and write only to `%LOCALAPPDATA%\WEngine-Plus`; the
+installer does not make the program folder writable for standard users. The launcher asks for
+elevation (a UAC prompt) only when it must change files in a protected Wallpaper Engine folder,
+typically under `Program Files`. Autostart is a per-user `HKCU` value and needs no elevation.
 
-### How do I reinstall after a Wallpaper Engine update?
+### Where is WEngine-Plus installed? Where is its data?
 
-A Wallpaper Engine update or a Steam file verification replaces `scripts.js` with a pristine file, so
-the overlay stops loading. Run `wengine-helper.exe` again: the installer keeps the existing backup and
-token, appends the loader to the new pristine file and rewrites `wengine-plus.js`.
+- **Program folder:** `C:\Program Files\WEngine-Plus\` for the Setup install, or the folder you
+  unpacked the portable zip into. It holds only the program files (`WEngine-Plus.exe`, `LICENSE`,
+  `THIRD_PARTY_NOTICES.md`, and for Setup `unins000.exe`) and, briefly during a portable update, the
+  rollback images described below.
+- **Data folder:** `%LOCALAPPDATA%\WEngine-Plus` (`C:\Users\<you>\AppData\Local\WEngine-Plus`). It
+  holds everything mutable: `wengine-plus.json`, `wengine-token`, `metadata.json`,
+  `steam_session.json`, `download_accounts.json`, `plugins/`, `dotnet/`, `logs\`, `update-state.json`,
+  `WEngine-Plus-update.log`, `wengine-daemon.pid` and update staging files. It is shown in the
+  launcher under **About → Data folder**, with an **Open data folder** button.
+- **Wallpaper Engine scripts folder:** `<Wallpaper Engine>\ui\dist\scripts\` holds only the files
+  WEngine-Plus manages there: `scripts.js`, `scripts.js.bak` and `wengine-plus.js`.
 
-If the installer reports that neither `scripts.js` nor `scripts.js.bak` is pristine, restore
-`scripts.js` through Steam (verify integrity), then run the installer again.
+WEngine-Plus creates no other data folders elsewhere; `%LOCALAPPDATA%\WEngine-Plus` is the whole
+runtime state.
 
-### How do I update WEngine-Plus?
+### I upgraded from an older build that kept data next to the executable. Is it migrated?
 
-The version chip in the Wallpaper Engine title bar checks GitHub Releases. When a newer release exists
-it downloads the release zip, verifies it against the size and SHA-256 digest GitHub publishes, and
-replaces the running helper; the silent install step restarts Wallpaper Engine and starts the new
-daemon.
+No. There is no migration or compatibility layer for older layouts. Runtime data from builds that
+stored it next to the executable, and files left in the Wallpaper Engine scripts folder by older
+0.9.x builds (`wengine-helper.exe`, its logs, the old `wengine-token`, `metadata.json`,
+`steam_session.json`, `download_accounts.json`, `plugins/`, `dotnet/`), are not imported, adopted,
+moved or deleted. The first launch starts with a fresh `%LOCALAPPDATA%\WEngine-Plus`: choose the
+Wallpaper Engine folder, sign in or re-add download accounts, and let the daemon download the runtime
+components again. Your old files stay where they are; delete them by hand if you no longer need
+them. A valid token from an old overlay is deliberately not reused — a fresh token is generated in
+the data folder.
 
-You can also download the latest release zip, extract it and run the executable manually; the
-installer overwrites the previous copy. The updater has no signature check; to verify independently,
-compare the archive with `SHA256SUMS.txt` from the same release.
+### What remains of the old `wengine-helper.exe`?
 
-### What does the Wallpaper Engine version warning mean?
+Only process handling: if an old 0.9.x helper process is still running, the Setup installer, the
+launcher's Disable/Enable service stop and `--uninstall` end it so it cannot interfere. No
+`wengine-helper` file is built, launched, copied or deleted by WEngine-Plus.
 
-The overlay targets the Wallpaper Engine `2.9.23` UI: its patched registrations and titlebar are
-ported to that build, while the heavily customized WEngine-Plus browse fork runs on the 2.9 services.
-The installer reads `version.json` and warns when the detected version differs. If the overlay does
-not appear or the layout breaks after a Wallpaper Engine update, check for a newer WEngine-Plus
-release and, if the latest one still fails, open an issue with your `version.json` and the relevant
-log lines.
+## Enabling, the daemon and Wallpaper Engine
 
-### Windows SmartScreen or antivirus warns about the download
+### What does clicking Enable actually change?
 
-WEngine-Plus is an unsigned executable distributed through GitHub Releases, and it downloads two
-third-party tools. Verify the file before running it:
+**Enable** (or **Fix patch** when something needs repair) closes the Wallpaper Engine UI for a
+moment, writes the frontend files in `<Wallpaper Engine>\ui\dist\scripts` (`scripts.js.bak`,
+`wengine-plus.js` rendered with the per-install token, and `scripts.js` = pristine engine frontend +
+one loader line), registers the `WEngine-Plus` autostart value under
+`HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, starts `WEngine-Plus.exe --daemon`, waits for
+it to answer on `127.0.0.1:43196`, and reopens Wallpaper Engine if it was running. It never touches
+other files in the scripts folder. The autostart value runs only the daemon; the launcher is not
+started with Windows.
 
-```powershell
-Get-FileHash .\wengine-helper.exe -Algorithm SHA256
-```
+### Why does the launcher close Wallpaper Engine?
 
-Compare the result with the matching line in `SHA256SUMS.txt` from the same release. A matching hash
-from the official release page means a reputation warning rather than a sign of tampering; do not
-disable protection for a file whose hash you have not verified.
+The running UI keeps its frontend files locked. The launcher stops `wallpaperui.exe`, remembers
+whether it was running, performs its work and restarts it afterwards. If an action fails, the
+launcher still tries to reopen Wallpaper Engine when it was running and the frontend on disk is safe
+to load; a frontend that still requires repair is left closed instead of loading a broken UI. If
+reopening fails, the change itself is kept and the error message says so.
 
-### How do I uninstall completely?
+### Why is my Wallpaper Engine version flagged?
 
-Run `wengine-helper.exe --uninstall` (add `--silent` for unattended removal). It removes the loader
-line, or copies `scripts.js.bak` back when stripping is not possible, then deletes `wengine-plus.js`,
-`wengine-token`, `metadata.json`, `steam_session.json`, `download_accounts.json`, the log file,
-`plugins/`, `dotnet/` and finally the executable. Close Wallpaper Engine first so the files are not
-locked.
+Guaranteed support targets Wallpaper Engine **2.9.23**. Other versions are not blocked: the launcher
+reads `<Wallpaper Engine>\version.json` and shows a non-blocking Older/Newer notice explaining that
+WEngine-Plus can still work with that version, but some features may behave unexpectedly. It never
+blocks Enable or Fix, and the version is not a patch issue. After a Wallpaper Engine update, run
+**Fix patch** if the overlay is missing or the layout broke. If the newest WEngine-Plus still fails,
+open an issue with your `version.json` and relevant log lines.
 
-### Do I need the Steam client or Steam running?
+### After a Wallpaper Engine update, the overlay is gone or broken. What now?
 
-No. The daemon browses Steam Workshop over HTTPS and downloads content with DepotDownloaderMod using
-the accounts configured in the overlay, independent of the Steam client. Wallpaper Engine itself still
-needs Steam when it starts, because that is how the game is licensed.
+A Wallpaper Engine update replaces `scripts.js`, so the loader line disappears and the overlay is no
+longer loaded. Open the launcher and click **Fix patch**. WEngine-Plus treats the new pristine
+`scripts.js` as the base, refreshes the backup, overlay and loader, and leaves the rest of the
+scripts folder alone. If `scripts.js` was damaged and no pristine `scripts.js.bak` exists, Fix is
+disabled with an explanation: verify Wallpaper Engine's files in Steam, then reopen the launcher.
 
-## Using the overlay
+### The daemon is stopped, but the patch is installed. What happens?
 
-### Why is Download disabled?
+- At launcher startup, if the patch is completely valid and autostart is `Current` while the daemon
+  does not answer, the launcher starts the daemon automatically (and waits up to 10 seconds).
+- At any other time, click **Enable WEngine-Plus**: with a valid patch this only registers/heals
+  autostart and restarts the daemon; no frontend repair is needed.
+- You can also run `WEngine-Plus.exe --daemon` by hand, or sign out and back in, which runs the
+  autostart entry.
+- The daemon is independent of Wallpaper Engine: closing the game's UI does not stop it.
 
-Download and extraction need DepotDownloaderMod, RePKG and a .NET runtime. The helper downloads them on
-first use and shows progress in the browse view; the buttons become available when the plugins report
-ready. If the download stalls, see [Plugin or .NET download fails](#plugin-or-net-download-fails).
+### What do the statuses mean?
 
-### How do the filters work?
+- **Service status** on Overview shows three separate facts: **Daemon** (Running / Stopped),
+  **Autostart** (Current / Not set / Outdated, with the stale command), and **Frontend patch**
+  (Installed / Not installed / Repair required). "Enabled" in the hero means all three are in the
+  good state. The page header (top-right, next to the user icon) repeats the daemon state as a green
+  **Running** or neutral **Stopped** badge. The sidebar contains only the four navigation tabs
+  (Overview, Settings, Updates, About) — no app version, guaranteed-support line or daemon indicator.
+  The app version and the guaranteed-support line ("Guaranteed support: Wallpaper Engine 2.9.23")
+  are on **About**; the same wording appears in the Older/Newer compatibility notices.
+- The **hero** on Overview shows one icon, a heading and a sentence, with no separate "Active" badge:
+  "WEngine-Plus is active", "WEngine-Plus is disabled", "Patch repair required" or "Locate
+  Wallpaper Engine". The primary button is the one action that applies (**Disable WEngine-Plus**,
+  **Enable WEngine-Plus**, **Fix patch** or **Choose folder…**).
+- **Patch mismatches** (when Fix is offered) list every inconsistency: missing/damaged backup,
+  outdated overlay, token mismatch, outdated loader, and so on. **Fix patch** rebuilds the files from
+  the pristine base.
+- **Runtime components** have their own card directly below **Service status** on Overview
+  (DepotDownloaderMod, RePKG, .NET runtime). They show Ready, Downloading or Missing; a missing
+  component can be retried there, and they are managed automatically when the daemon runs. When the
+  daemon is stopped the card shows only the short offline line ("Enable WEngine-Plus to view runtime
+  components.").
 
-The filter chips have three states: off, include (the tag must be present) and exclude (the tag must
-be absent). The chip label is translated, but the value sent to Steam is always the original English
-tag, so translated and untranslated tags filter identically. Filters are kept separately for the
-Installed and Workshop sources, and wrapping the search field in double quotes makes an exact phrase.
-The author view filters the author's items with the same tags; since Steam's profile pages ignore
-search and sort parameters, the helper aggregates that author's pages and searches/sorts them locally
-(sort options there are "Recently added" and "Name" because Steam exposes no ratings or update dates
-on profile pages). An opened collection has its own search, sort (collection order, name, rating) and
-filters by wallpaper type, minimum rating and installed state, applied to the full collection list.
+### How do I stop or disable WEngine-Plus?
 
-### Where are Collections?
+**Disable WEngine-Plus** on Overview stops the daemon, removes the autostart value, restores the
+original `scripts.js` and deletes `wengine-plus.js` and `scripts.js.bak`, then restarts Wallpaper
+Engine if it was running. It keeps your data folder — configuration, token, metadata, sessions,
+accounts, plugins, .NET and logs — so you can enable again later. Files in the scripts folder that
+WEngine-Plus does not own are left untouched.
 
-The Collections tab lists Steam's Wallpaper Engine collections and supports search, sorting
-(popularity today/week/month/3 months/6 months/year, top rated, newest, recently updated) and
-pagination. Clicking a collection opens its wallpapers, where downloads and details work as in the
-Workshop tab. An opened collection uses the native orange notice bar (the same one the Workshop
-author view uses) with the title, author, wallpaper count, description and a close button; its own
-search, sort and filters sit above the grid, and the current pages of both the collections list and
-the opened collection survive switching to another tab and back. A wallpaper's details panel lists
-the collections it belongs to (up to six) and links to the full list; selecting a collection there
-opens it in the Collections tab. Collection lists, contents and membership are cached for five
-minutes, so a recently visited collection opens instantly. If Steam rate-limits the request (HTTP
-429), the Collections view and the wallpaper details' "In collections" block show a message that
-Steam temporarily limited requests, with the suggested wait in seconds and a reload/retry action;
-the main wallpaper details remain available because they do not depend on that request. The
-Recommendations/Discover tab is not
-part of the overlay.
+## Appearance, settings and accounts
 
-### Where did the WEngine-Plus tab go?
+### How do I change the launcher theme?
 
-The former WEngine-Plus source tab was removed. Click the gear directly to the left of the WEngine+
-version in the titlebar to open the same settings page (Steam session, download accounts and plugin
-setup) from the browse view.
+**Settings → Appearance** offers **System**, **Dark** and **Light**. System follows the Windows app
+mode and updates when Windows switches; Dark and Light are fixed. The choice is stored in
+`wengine-plus.json` as `theme` (`system`, `dark` or `light`, default `system`) and applies
+immediately. Appearance, Language and Updates are always available on Settings, even when the daemon
+is stopped.
 
-### What happens to the details panel when I switch tabs?
+### How do I change the language?
 
-Switching to another source clears the current selection and the details panel, so each tab starts
-without a stale wallpaper from the previous tab. The Collections tab keeps its own page state (list
-page, opened collection and its page); the Installed tab's Workshop Metadata block is shown before
-the "In collections" block.
+**Settings → Language** has English, Русский and 中文. On first launch the launcher follows the
+Windows display language; an explicit choice is stored as `language` (`en`, `ru` or `zh`) in
+`wengine-plus.json`. The overlay is separate: it follows Wallpaper Engine's own language setting and
+its WEngine+ strings come from complete `en-us`, `ru-ru` and `zh-chs` tables with English fallback.
+
+### Where are the runtime components?
+
+They live in their own card on **Overview**, directly below **Service status**. The rows for
+DepotDownloaderMod, RePKG and .NET show only their state tag (Ready / Downloading / Missing) plus
+progress/errors, and offer **Retry download** / **Install components** when needed. When the daemon
+is stopped the card shows only the short offline line. The components are stored in the data folder
+(`plugins/`, `dotnet/`), not next to the executable.
+
+### Is the Steam sign-in used for downloads?
+
+No. The Steam web session in **Settings → Steam Web Session** is used only to *view* Workshop data,
+such as age-restricted or mature content in the browser. Downloads use the accounts in **Settings →
+Download Accounts** (Auto, the built-in pool, or your custom accounts) and work without a web
+session. The signed-in box shows your persona/SteamID with a **Sign out** button; there is no separate
+green "Signed in" badge.
 
 ### How do I sign in to Steam?
 
-Open the Steam session card or the login dialog and pick one of four modes:
+Open **Settings → Steam Web Session → Sign in** and choose one of four modes:
 
-- **QR Code** — scan with the Steam mobile app and confirm; the session is stored locally.
-- **Username & Password** — sent to Steam over HTTPS after RSA encryption; never written to disk.
-- **Cookie** — paste a `steamLoginSecure` value; the SteamID is detected when present.
-- **System Account** — uses the built-in account to obtain a web session without credentials.
+- **QR code** — scan it with the Steam Mobile app and confirm; the launcher renders the QR matrix
+  locally and polls roughly every two seconds, showing expired/retry states.
+- **Password** — Steam account name and password; Steam Guard is handled automatically when
+  supported.
+- **Cookie** — paste a `steamLoginSecure` value (bare, or a full `steamLoginSecure=…; …` pair). The
+  launcher strips the cookie name, URL-decodes the `steamid||token` prefix and detects the 17-digit
+  SteamID; if it cannot, enter the SteamID manually. A wrong SteamID format is rejected inline.
+- **System account** — use the built-in account; no password is needed.
 
-Logging in is optional for browsing, but some 18+ content requires a session. The session is stored in
-`steam_session.json` next to the scripts and removed by "Switch / Log Out".
+The session is saved in `steam_session.json` in the data folder; **Sign out** clears it. The daemon
+also tries the built-in system account once in the background at startup when no session exists.
 
-### What are download accounts?
+### How do download accounts work?
 
-Wallpaper downloads are performed by DepotDownloaderMod, which needs a Steam account that owns or can
-anonymously access the content. The account card stores a list in `download_accounts.json`:
+**Settings → Download Accounts** lists `Auto`, the built-in pool (the always-present fallback and
+never removable), followed by custom accounts. A custom account with a password is preferred over the
+built-in pool. Click an account row to select it; selecting a non-default account calls the daemon
+with that account's list index, and removing the selected custom account falls back to `Auto`.
+**Add account** offers a username and optional password, or a Steam QR flow; adding an account does
+**not** select it automatically — click it in the list to make it the default. Passwords are kept in
+memory without ever being written to disk (custom passwords are skipped during serialization);
+usernames and the selected index are stored. Accounts are managed by the daemon, so the card requires
+the daemon to be running.
 
-- **Auto** (always present) uses the built-in public pool;
-- a custom account you add is used first, and its password is kept only for that entry;
-- with no custom account, the built-in pool is tried, then `anonymous`.
+### Why do Settings cards say "Daemon is not running"?
 
-Add an account with a QR login or with a username and password. Passwords are never returned by the API
-and are never logged.
+The Steam session and download accounts are read through the local service. Appearance, Language
+and Updates work without it; for the other two, the launcher shows an informational notice with **no
+Enable button** — enabling happens on Overview. Only when the Wallpaper Engine folder is unknown does
+the notice offer **Go to Overview**. Runtime components on Overview show a similar offline note.
+Enable the service to manage them.
 
-### How do I unpack a scene wallpaper?
+## Updates
 
-Select one or more installed scene wallpapers and use Extract. The unpacker first checks that every
-selected wallpaper has a `.pkg` package, then asks for a destination the first time (or uses the
-wallpaper folder), runs RePKG and reports progress. Video, web and application wallpapers have no
-package: WEngine+ shows a short notice with a single OK button, and a mixed selection continues with
-the scene wallpapers only.
+### When does WEngine-Plus check for updates?
 
-### Why can I not delete a wallpaper?
+Update **checks** are performed by the WEngine-Plus service (the daemon) in the background; the
+launcher does not contact GitHub for checks itself. The only update preference is **Settings →
+Updates → Automatic update checks**:
 
-A wallpaper currently applied to a monitor is protected: deleting it would leave Wallpaper Engine
-showing a broken background. Apply another wallpaper (OK in the browser) first. A click only previews
-the wallpaper on the desktop, so a preview does not block deletion; the overlay rolls the preview back
-to the committed wallpaper and then removes the files. With a multi-selection, applied wallpapers are
-skipped, the rest are deleted, and files outside the known wallpaper folders are refused.
+- **Automatic update checks** — **on by default**. While the daemon runs it checks GitHub Releases
+  about 1.5 seconds after starting and then every 6 hours. The daemon re-reads the setting regularly:
+  turning it off stops automatic checks, and turning it on again is noticed within a couple of
+  seconds (the launcher also asks for an immediate non-forced check when you enable the switch).
+  Manual **Updates → Check for updates** always works while the daemon is running, even when
+  automatic checks are off.
 
-### Where do offline details come from?
+**Nothing is downloaded or installed automatically.** Checking is automatic; one confirmed download
+is all it takes. The confirmation window appears at the **download** moment: clicking
+**Download update** opens a **Download update** dialog with the release name, the version transition
+`v<current> → v<latest>`, a **Before you download** warning, the release notes rendered as formatted
+text (headings, lists, links, quotes, code blocks, collapsible `<details>`), an **Open release
+page** button on the left side of the footer when the release has a page, and **Cancel** /
+**Download update** on the right. Read the warning and notes carefully: a newer release may ship an
+overlay whose guaranteed support targets a newer Wallpaper Engine version, so if your WE version
+falls outside that support the update could be unstable or break the interface on your
+configuration. The warning also tells you what happens next: **after the download finishes, the
+update is installed automatically and WEngine-Plus restarts. If the frontend patch is applied, it is
+updated automatically as well.**
 
-The browse listing itself describes workshop items (title, author, tags, rating, size, short
-description), and WEngine+ stores that record when it downloads a wallpaper, so no extra page request
-is made. Installed wallpapers without a record (installed outside WEngine+ or subscribed through
-Steam) get one details request on selection, which is saved too. The overlay prefers local metadata
-when Steam is unreachable or rate-limiting; records for wallpapers no longer on disk are pruned at
-daemon start.
+That is unconditional: every confirmed download installs itself once it finishes — regardless of
+whether WEngine-Plus is active, whether the patch is applied, or which Wallpaper Engine version
+you run. There is no second button to press, no separate install step and **no manual "Install
+update" button**: confirming **Download update** in the dialog covers the download, the
+installation and the restart. Only the dialog's primary **Download update** button starts the
+download; **Cancel** or Esc closes the dialog without doing anything. The update package is
+verified against its size and SHA-256 before it is installed. If you click Enable, Fix patch or
+Disable while the download is finishing, installation waits until that action ends and then runs
+automatically; meanwhile the page shows "Update downloaded. It will be installed automatically as
+soon as the current operation finishes." A failed download shows an error and leaves **Download
+update** available; retrying goes through the dialog again. Nothing is downloaded or installed while
+the launcher is closed; the daemon only checks and updates the badge and cache, and an unfinished
+download is not installed on the next start — you confirm it again.
 
-### Why does the helper start by itself?
+The Updates page itself is compact: when an update is available it shows the current/latest version
+row, any error or notice lines, and the buttons **Check for updates**, **Download update** and (when
+the release has a page) **Open release page**. There is no "Update available" tag or description and
+no release name or notes preview on the page; the release notes appear only in the download dialog.
 
-The patched frontend starts `wengine-helper.exe --daemon` when Wallpaper Engine starts, and the overlay
-also starts it if the local API does not answer. The daemon stops when the Wallpaper Engine UI closes
-or when heartbeats stop, so it does not stay in the background.
+The daemon only checks — it never downloads or installs. **Check for updates** asks the daemon to
+check now (`POST /api/app/check-update`) and gets the result from it. If the daemon is stopped, the
+Updates page shows "Update checks are performed by the WEngine-Plus service. Enable it to check for
+updates." and disables the Check button, but a cached offer from the last check is still shown,
+downloadable and installable. Same-version and older releases are ignored; version comparison
+ignores the leading `v`.
 
-## Troubleshooting
+### How are updates downloaded and verified?
 
-### The version widget or the filters do not appear
+The launcher picks the asset for the copy it runs from and accepts it only when the byte count and
+the computed SHA-256 match the `size` and `sha256:<hex>` digest reported by the GitHub API for that
+asset. There is no signature check. A release without a digest is a check error and is never
+downloaded. Everything is downloaded and staged in `%LOCALAPPDATA%\WEngine-Plus`; the Setup log and
+update state live there too.
 
-1. `<Wallpaper Engine>\ui\dist\scripts\scripts.js` must end with
-   `document.write('<script src="scripts/wengine-plus.js"><\/script>');`
-   and `wengine-plus.js` must exist next to it.
-2. Close Wallpaper Engine and run the installer again. A Wallpaper Engine update or a Steam file
-   verification replaces `scripts.js`.
-3. If the chip appears but the browse view looks stock, check the daemon (next question).
+### What happens during an installed-copy update?
 
-### The helper does not start
+The launcher downloads `WEngine-Plus-Setup-<version>-Windows-x64.exe` as
+`WEngine-Plus-Setup.update.exe` in the data folder, re-hashes it, and runs it silently as
+administrator:
 
-- Something else may own `127.0.0.1:43196`. The daemon exits with status 1 and logs
-  `address 127.0.0.1:43196 is occupied by another application`; find the process with
-  `Get-NetTCPConnection -LocalPort 43196` and stop it.
-- A second helper is not a problem: a healthy running instance makes the new process exit quietly.
-- A daemon that exits when Wallpaper Engine closes is the intended lifecycle; the UI starts it again.
-- Check `wengine-helper.log` in the scripts directory for the startup lines and the bind result.
+```
+/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /NOCANCEL /UpdateMode=gui|both
+/LOG="<data folder>\WEngine-Plus-update.log"
+```
 
-### A download fails or is stuck
+The installer closes all WEngine-Plus processes, replaces the program files, refreshes the
+uninstaller metadata and restarts the launcher — plus the daemon when `UpdateMode=both`. The mode is
+`both` when autostart is `Current` or the daemon answers `/api/ping` at installation time, otherwise
+`gui`. Your data in `%LOCALAPPDATA%\WEngine-Plus` is untouched. The installer's own log of the update
+stays at `%LOCALAPPDATA%\WEngine-Plus\WEngine-Plus-update.log`.
 
-- the selected account cannot access the item (the daemon retries the next credential automatically);
-- Steam is unreachable or rate-limiting;
-- the plugins were still downloading when the download was requested.
+### What happens during a portable update?
 
-Cancel the task and retry. Cancelling removes the partial `projects\myprojects\<id>` folder only when
-that task was active, including while DepotDownloaderMod is still authenticating. The last status line
-is shown in the UI; the full tool output is not written to the log.
+The launcher downloads and verifies the portable zip in the data folder, extracts the new
+`WEngine-Plus.exe` as `WEngine-Plus.exe.update` there, verifies it again (size, SHA-256, at least
+1 MB, `MZ` header), and once the download finishes copies and verifies the new build next to the
+running executable (`WEngine-Plus.exe.update.copying` → `.update`). It then stops the daemon, renames
+the running executable to `WEngine-Plus.exe.old` (or `.old.<pid>` if a stale `.old` cannot be
+removed), moves the new build into place, starts the new launcher and (when the daemon was enabled or
+running) the daemon, and exits. The new launcher cleans up the staged copy and the `.old` image on
+its next start. If starting the new build fails, the fresh image is moved to `WEngine-Plus.exe.failed`
+for diagnosis and the previous executable is restored; if even that fails, `WEngine-Plus.exe.old` is
+your rollback copy.
 
-### Extraction fails
+### After an update, do I need to click "Fix patch"?
 
-The unpacker only handles scene wallpapers with a `.pkg` file. A wallpaper that is still downloading, a
-video/web wallpaper or a folder without a package reports "No .pkg package found"; the overlay checks
-for the package first and explains this before asking for a folder. If RePKG itself fails, the log
-contains the spawn error; retrying usually helps after the plugin download finishes.
+Not when the frontend patch was applied. The new build ships a newer embedded overlay/loader, and
+the installed `wengine-plus.js` still belongs to the previous WEngine-Plus version. At startup the
+new launcher detects that the only issues are an outdated overlay or loader
+(`OverlayOutdated`/`FrontendOutdated`) on an applied, repairable patch and refreshes it
+**automatically**: it closes Wallpaper Engine, rewrites the patch (elevated `--apply-patch` when
+needed) and reopens Wallpaper Engine if it was running. No click is required. If the patch is not
+applied, nothing is changed. Other problems — a missing overlay, token or backup mismatch, a
+corrupted frontend and so on — are not refreshed automatically and still show **Fix patch** on
+Overview for you to review and click. Your data — config, token, metadata, sessions, accounts,
+plugins and .NET — is kept in the data folder.
 
-### Plugin or .NET download fails
+### Where is the update log, `update-state.json` and `update-cache.json`?
 
-The helper downloads DepotDownloaderMod and RePKG from GitHub and, when no compatible system .NET (8 or
-newer) is found, the portable runtime from Microsoft. A proxy, firewall or exhausted GitHub rate limit
-breaks this step. Retry from the plugin status area; installed components are skipped. `plugins/` and
-`dotnet/` can be deleted to force a clean download.
+- `%LOCALAPPDATA%\WEngine-Plus\WEngine-Plus-update.log` — Inno Setup's log of the last installed-copy
+  update (written via `/LOG`), kept for troubleshooting; removed with the data folder on uninstall. It
+  is separate from the daily WEngine-Plus logs.
+- `%LOCALAPPDATA%\WEngine-Plus\update-state.json` — brief result of the last successful update
+  check, read by the daemon for the overlay's version/update badge.
+- `%LOCALAPPDATA%\WEngine-Plus\update-cache.json` — the full result of the last successful check
+  (release name, notes, release URL, install mode, and the selected asset with its name, URL, size
+  and SHA-256). The launcher reads it at startup and on its regular poll so it can show the offer
+  and download/install it even when the daemon is stopped. Both files are written by the daemon's
+  update checker and left untouched by a failed check.
 
-### Steam returns errors or rate-limits the requests
+### How does the overlay know about a new version?
 
-Steam answers 429 when too many pages are requested quickly. The helper caches pages and prefetches
-only the next page, and the overlay keeps local metadata for installed items. When Steam rate-limits a
-details request, the panel shows a notice and stops asking for a minute, but the wallpaper can still be
-downloaded and applied. Wait a few minutes before retrying; logging in can also raise the rate limit.
+The daemon's update checker writes `update-state.json` and `update-cache.json` in the data folder
+after every completed successful check (update available, up to date, or a successful mock check),
+whether it ran in the background or was requested from the launcher. `update-state.json` contains
+`current_version`, `latest_version` (bare versions, no leading `v`), `has_update`, `checked_at` (Unix
+seconds UTC) and an optional `release_url`. Failed checks leave the previous file untouched. The
+daemon exposes an authenticated, read-only `GET /api/app/status` that returns exactly `{ "version",
+"latest_version", "has_update" }`, where `has_update` is true only when the recorded offer is for a
+version newer than the running app. The overlay's title-bar badge polls that route; the overlay
+itself never checks for, downloads or installs updates. If the daemon is down or the state file is
+missing/corrupt, the badge shows `WEngine+` with the amber **Daemon is not responding** chip and
+hides update text. The full contract is in [API.md](API.md).
 
-### Where is the log?
+### An update failed. What now?
 
-`<Wallpaper Engine>\ui\dist\scripts\wengine-helper.log`. It is a single file capped at 8 MiB: at the
-limit the older half is dropped and only the newest entries remain. The log contains identifiers and
-outcomes, never tokens, cookies, passwords or file contents.
+Read the message on the Updates page and the daily log (set `WENGINE_LOG=debug` before starting the
+launcher for more detail). For an installed copy, also check `%LOCALAPPDATA%\WEngine-Plus\
+WEngine-Plus-update.log`. Common causes are a network/proxy interruption, a release without a usable
+asset or digest for your install mode, or permissions when the installer runs. Retry from the
+Updates page; if it keeps failing, download the release manually from GitHub, verify it against
+`SHA256SUMS.txt`, and install it over your copy (portable: replace `WEngine-Plus.exe`; installed: run
+the newer Setup). Your data folder is unaffected.
 
-### How do I reset the local data?
+### Can I go back to an older version?
 
-- **Sessions only:** "Switch / Log Out" removes `steam_session.json`.
-- **Metadata only:** delete `metadata.json`; it is rebuilt as you browse and install wallpapers.
-- **Everything:** run `--uninstall` and install again. The Wallpaper Engine frontend is restored to the
-  pristine file first.
+WEngine-Plus never installs an older or equal version automatically; a download only starts after
+you confirm the dialog, and a confirmed download is installed automatically as soon as it finishes.
+To downgrade manually, install the older release; if the new version already rewrote the frontend
+with a newer overlay, run **Fix patch** afterwards so the files match the build you are running. An
+older build may not understand newer data files; keep a copy of the data folder if you need to
+preserve settings.
+
+## Uninstalling and resetting
+
+### How do I uninstall an installed copy?
+
+Use **Settings → Apps → WEngine-Plus → Uninstall** (or the Start Menu uninstaller). Before removing
+files, the uninstaller runs `WEngine-Plus.exe --uninstall`, which stops the daemon, removes the
+`WEngine-Plus` autostart value, restores the original Wallpaper Engine frontend (removing
+`wengine-plus.js` and `scripts.js.bak`; other files in the scripts folder are untouched), and clears
+`%LOCALAPPDATA%\WEngine-Plus`. Then the installed files are removed. The uninstaller also removes
+the data folder as a fallback if `--uninstall` could not run; it never deletes anything inside the
+Wallpaper Engine folder itself.
+
+### How do I uninstall a portable copy?
+
+Close the launcher, run `WEngine-Plus.exe --uninstall` once, then delete the extracted folder.
+`--uninstall` stops the daemon and the Wallpaper Engine UI while it restores the original frontend,
+removes autostart and wipes `%LOCALAPPDATA%\WEngine-Plus`. Clicking **Disable** alone is not a full
+uninstall: it restores Wallpaper Engine and removes autostart but keeps both the program folder and
+your data folder, so delete `%LOCALAPPDATA%\WEngine-Plus` yourself if you want it gone. Never run
+`--uninstall` against someone else's installation or against a folder you still need.
+
+### How do I reset WEngine-Plus to defaults?
+
+Close the launcher and daemon, then delete (or rename) `%LOCALAPPDATA%\WEngine-Plus` and enable
+WEngine-Plus again from the launcher. That removes configuration, token, metadata, sessions,
+accounts, plugins, .NET, logs, update state and the installer log; the next Enable generates a new
+token and writes a fresh overlay with it. If the frontend is currently patched, the old overlay
+carries the old token and will report a mismatch; **Fix patch** rewrites it with the new token, or
+run `--uninstall` first for a clean removal. Alternatively delete only `wengine-plus.json` to reset
+the launcher preferences while keeping accounts and components. If the daemon still answers after
+closing the launcher, stop it with Disable or the authenticated `POST /api/shutdown`.
+
+## The overlay
+
+### The overlay is not showing up in Wallpaper Engine. What should I check?
+
+1. Is the daemon running (Overview → Service status → Daemon)? The overlay displays only with the
+   patch installed; it does not start the service itself.
+2. Does Overview show **Fix patch**? Click it — the overlay may be missing, outdated or mismatched
+   after a Wallpaper Engine or WEngine-Plus update.
+3. Is `scripts.js` in `<Wallpaper Engine>\ui\dist\scripts` the patched file with the loader as its
+   last line? Fix patch repairs this.
+4. Fully close and reopen Wallpaper Engine after fixing the patch; the UI caches its frontend.
+5. Check the daily log in `%LOCALAPPDATA%\WEngine-Plus\logs\` for daemon startup errors (for example
+   Wallpaper Engine not found or port 43196 occupied).
+
+### What does the badge in the Wallpaper Engine title bar mean?
+
+The title-bar pill is **one button** — the whole badge (version text, update or warning chip, and
+the padding around them) is clickable. Clicking anywhere on it asks the running daemon
+(`POST /api/app/open`) to open the WEngine-Plus launcher and bring it to the foreground; an already
+running launcher window is restored if minimized, otherwise a new one is started and focused. This
+works with or without an update, and the badge does nothing else — it never starts the executable
+from the overlay and has no check/download/install buttons. Its states:
+
+- **daemon reachable, update available** — `WEngine+ <version>` plus a green chevron chip
+  (`New version X.Y.Z available`, translated into the overlay's language);
+- **daemon reachable, up to date** — just `WEngine+ <version>` (still clickable);
+- **daemon stopped or not responding** — `WEngine+` (no version can be read; there is no hardcoded
+  fallback) plus a short amber **Daemon is not responding** warning chip; the update text is
+  hidden. The badge still tries the open request on click; if it fails the badge refreshes at once
+  so the warning appears immediately. It also refreshes every 15 seconds, so the warning appears
+  within about 15 seconds after the daemon stops and disappears when it returns.
+
+**Limitation:** when the daemon is fully stopped there is nothing to receive
+`POST /api/app/open`, so clicking the badge cannot start WEngine-Plus from the overlay — start
+the launcher manually; the amber chip tells you the service is not answering. To update, open
+**Updates** in the launcher and click **Download update**: the download dialog appears — read the
+warning and notes, then click its primary **Download update** button to start the download. Once
+the download finishes, the update installs by itself and WEngine-Plus restarts; if the frontend
+patch is applied, it is refreshed automatically too.
+
+### Why does the overlay say "WEngine+ is not connected"?
+
+The daemon at `127.0.0.1:43196` is not answering — WEngine-Plus is disabled, the daemon was stopped,
+or the daemon failed to start (for example Wallpaper Engine could not be located). The title-bar
+badge shows `WEngine+` with the amber **Daemon is not responding** chip; clicking it cannot reach a
+stopped daemon. Start the WEngine-Plus launcher manually, check Overview's Service status and click
+**Enable WEngine-Plus** or **Fix patch**. The overlay never launches or restarts the daemon itself.
+
+### What does the overlay include?
+
+The overlay carries no settings page, Steam sign-in, download accounts, update controls or helper
+launch/status; those belong to the launcher. Its title bar carries only the clickable WEngine+ badge
+described above — the whole pill only asks the daemon to open/focus the launcher. The overlay keeps
+browsing (search, sorts, author pages), Collections, filters, downloads with cancellation/progress,
+scene extraction (including the daemon's folder picker), deletion protection, offline metadata,
+Workshop tag localization, the plugin/.NET readiness alert with Retry, and its three languages.
+
+### Browsing or downloads show a Steam error or rate limit
+
+Steam occasionally rate-limits or blocks Workshop requests. The overlay shows a rate-limit message
+with the wait time when it can; retry after that. If downloads fail, check **Settings → Download
+Accounts** in the launcher (a custom account or the built-in pool), and check that
+DepotDownloaderMod is ready on Overview's Runtime components. Steam sign-in improves browsing of
+age-restricted content but is not required for downloads. Using a VPN or shared IP can make blocks
+more frequent.
+
+### Extraction or missing components
+
+Extraction needs RePKG; downloads need DepotDownloaderMod; the portable .NET runtime is used only
+when no system .NET 8+ runtime is found. All three are shown under Overview → Service status →
+Runtime components, with Retry/Install actions. The daemon starts their download automatically when
+it starts; allow it a moment on first run. Extraction failures usually mean the wallpaper has no
+`.pkg` package or the destination is not writable; the overlay reports the error.
+
+### Can I delete a wallpaper that is currently applied?
+
+No — the overlay protects wallpapers that are applied to a monitor (the delete guard reads the
+committed configuration snapshot). Change the wallpaper first, then delete it.
+
+## Logs and diagnostics
+
+### Where are the logs?
+
+`%LOCALAPPDATA%\WEngine-Plus\logs\wengine-plus-YYYY-MM-DD.log` — one file per local day shared by
+the launcher, the daemon and the maintenance helpers (`--apply-patch`, `--remove-patch`,
+`--uninstall`). `WEngine-Plus-update.log` in the data folder is Inno Setup's separate log of the last
+installed-copy update.
+
+### How much log is kept?
+
+The newest 7 daily files are kept; each day's file is capped at 8 MiB. When a file reaches the limit,
+its oldest half is discarded in place and a notice line is written, so the newest events survive and
+no rotation files are created. Messages longer than 4,096 characters are truncated.
+
+### How do I get more detailed logs?
+
+Set the environment variable `WENGINE_LOG` for the process: `off`, `error`, `warn`, `info` (default),
+`debug` or `trace` (aliases such as `none`, `err`/`fatal`, `warning` and `verbose` are accepted). For
+example, run the launcher from a terminal with `$env:WENGINE_LOG = "debug"` (or set it as a user
+environment variable) and reproduce the problem; messages below the threshold are not written. An
+unknown value logs a warning and falls back to `info`. The variable is read when the process starts,
+so restart the launcher/daemon after changing it.
+
+### What does a log line look like?
+
+`YYYY-MM-DD HH:MM:SS.mmm LEVEL [CATEGORY] message` — for example
+`2026-12-16 01:22:04.512 INFO  [DAEMON] daemon starting: version=...`. Categories are `LAUNCHER`,
+`DAEMON`, `MAINTENANCE`, `PANIC` (crash records from the panic hook, including a backtrace when
+`RUST_BACKTRACE` is enabled) and `LOGGING` (the logger's own notices). Errors and warnings are
+flushed immediately; ordinary records are buffered and flushed in batches (about every second or per
+8 KiB), and on a graceful exit. WEngine-Plus never logs tokens, cookies, passwords, session or
+account contents, HTML bodies or file contents — remove personal data before sharing a log.
+
+### The daemon will not start; the port is blocked
+
+Only one WEngine-Plus daemon can own `127.0.0.1:43196`. A second WEngine-Plus daemon exits quietly
+with status 0 when the first one answers `/api/ping`. If another program holds the port, the daemon
+logs an error and exits with status 1. Find the owner with
+`Get-NetTCPConnection -LocalPort 43196 | Select-Object OwningProcess` and stop that program. A
+leftover daemon from the same executable can be stopped with the launcher's Disable or **Close** on
+its process after verifying the path and `--daemon` argument.
+
+### Reporting a problem
+
+Open a [GitHub issue](https://github.com/psyattack/WEngine-Plus/issues/new/choose) with the
+WEngine-Plus version, Wallpaper Engine version (`version.json`), `winver`, Setup or portable, whether
+the launcher was elevated, reproduction steps, and the relevant daily log lines (plus
+`WEngine-Plus-update.log` for a failed installed update) with secrets removed. Security problems go
+through [SECURITY.md](../SECURITY.md), not a public issue.
+
+## Security and privacy
+
+### Is WEngine-Plus signed? Why does SmartScreen warn?
+
+The executable is not code-signed, so Microsoft Defender SmartScreen or antivirus reputation
+services may warn about a new release. Download only from the project's GitHub Releases and compare
+the file with `SHA256SUMS.txt` (the release also publishes SHA-256 digests through the GitHub API, and
+the updater verifies downloads against them).
+
+### What data does WEngine-Plus keep and where does it go?
+
+Everything is local: config, token, metadata, Steam session, download accounts, plugins, .NET
+runtime, logs, update state and staging in `%LOCALAPPDATA%\WEngine-Plus`. The only network traffic
+is to Steam/Steam Workshop (browsing, login, downloads through DepotDownloaderMod), GitHub Releases
+(update checks when enabled or manual), and the component download sources for DepotDownloaderMod,
+RePKG and .NET. There is no telemetry or cloud service. The local API binds to `127.0.0.1:43196`
+only, checks the `Origin` header, and requires the per-install token on every route except
+`GET /api/ping`; responses never contain tokens, cookies or passwords. See [SECURITY.md](../SECURITY.md).
