@@ -2,8 +2,7 @@
 //! [`Launcher`] defined in `app.rs`.
 
 use gpui_kit::component::{
-    ColorName, Disableable as _, Icon, IconName, Selectable as _, Sizable as _, StyledExt as _,
-    Theme,
+    ColorName, Disableable as _, Icon, IconName, Sizable as _, StyledExt as _, Theme,
     alert::Alert,
     button::{Button, ButtonVariants},
     h_flex,
@@ -42,7 +41,6 @@ enum Tone {
     Danger,
     Info,
     Neutral,
-    Primary,
 }
 
 fn tag(tone: Tone, label: impl Into<SharedString>) -> Tag {
@@ -52,7 +50,6 @@ fn tag(tone: Tone, label: impl Into<SharedString>) -> Tag {
         Tone::Danger => Tag::danger(),
         Tone::Info => Tag::info(),
         Tone::Neutral => Tag::secondary(),
-        Tone::Primary => Tag::primary(),
     };
     tag.child(label.into())
 }
@@ -300,10 +297,6 @@ impl Launcher {
             root = root.child(
                 Alert::error("overview-action-error", error.text(lang)).into_any_element(),
             );
-        }
-        if let Some(key) = self.action_notice {
-            root = root
-                .child(Alert::success("overview-action-notice", t(lang, key)).into_any_element());
         }
         if let Some(error) = self.we_error_text() {
             root = root.child(Alert::warning("overview-we-error", error).into_any_element());
@@ -876,9 +869,6 @@ impl Launcher {
                 off = off.child(Alert::error("settings-action-error", error.text(lang)).into_any_element());
             }
             root = root.child(off);
-            if let Some(key) = self.action_notice {
-                root = root.child(Alert::success("settings-action-notice", t(lang, key)).into_any_element());
-            }
             return root.into_any_element();
         }
 
@@ -938,34 +928,19 @@ impl Launcher {
     fn render_appearance_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
         let options = [
-            (
-                ThemePreference::System,
-                "settings.theme.system",
-                "theme-system",
-                IconName::Palette,
-            ),
-            (
-                ThemePreference::Dark,
-                "settings.theme.dark",
-                "theme-dark",
-                IconName::Moon,
-            ),
-            (
-                ThemePreference::Light,
-                "settings.theme.light",
-                "theme-light",
-                IconName::Sun,
-            ),
+            (ThemePreference::System, "settings.theme.system", "theme-system"),
+            (ThemePreference::Dark, "settings.theme.dark", "theme-dark"),
+            (ThemePreference::Light, "settings.theme.light", "theme-light"),
         ];
         let mut buttons = h_flex().gap_2().flex_wrap();
-        for (preference, label_key, id, icon) in options {
+        for (preference, label_key, id) in options {
             let selected = self.config.theme == preference;
             let button = if selected {
                 Button::new(id).small().primary()
             } else {
-                Button::new(id).small().outline()
+                Button::new(id).small().ghost()
             };
-            buttons = buttons.child(button.icon(icon).label(t(lang, label_key)).on_click(
+            buttons = buttons.child(button.label(t(lang, label_key)).on_click(
                 cx.listener(move |this, _, window, cx| this.set_theme(preference, window, cx)),
             ));
         }
@@ -995,7 +970,6 @@ impl Launcher {
                 IconName::Bell,
                 t(lang, "settings.updates.title"),
             ))
-            .child(muted(theme, t(lang, "settings.updates.desc")))
             .child(
                 h_flex()
                     .w_full()
@@ -1230,40 +1204,58 @@ impl Launcher {
                 account.username.clone()
             };
 
-            let select_button = if selected {
-                Button::new(format!("account-select-{index}"))
-                    .ghost()
-                    .selected(true)
-                    .icon(IconName::CircleCheck)
-                    .label(name.clone())
-            } else {
-                Button::new(format!("account-select-{index}"))
-                    .ghost()
-                    .selected(false)
-                    .icon(IconName::CircleUser)
-                    .label(name.clone())
-            };
-            let select_button = select_button
-                .disabled(busy_all)
-                .on_click(cx.listener(move |this, _, _, cx| this.select_account(index, cx)));
-
             let mut tags = h_flex().gap_2().items_center();
-            if selected {
-                tags = tags.child(tag(Tone::Primary, t(lang, "settings.accounts.selected")));
-            }
             if is_auto {
-                tags = tags.child(tag(Tone::Neutral, t(lang, "settings.accounts.protected")));
                 tags = tags.child(tag(Tone::Neutral, t(lang, "settings.accounts.auto_desc")));
             } else {
                 tags = tags.child(tag(Tone::Neutral, t(lang, "settings.accounts.custom")));
             }
+
+            let select_area = h_flex()
+                .id(format!("account-select-{index}"))
+                .flex_1()
+                .min_w_0()
+                .items_center()
+                .gap_2()
+                .when(!busy_all, |this| this.cursor_pointer())
+                .on_click(cx.listener(move |this, _, _, cx| this.select_account(index, cx)))
+                .child(
+                    Icon::new(if selected {
+                        IconName::CircleCheck
+                    } else {
+                        IconName::CircleUser
+                    })
+                    .text_color(if selected {
+                        theme.primary
+                    } else {
+                        theme.muted_foreground
+                    }),
+                )
+                .child(
+                    div()
+                        .text_sm()
+                        .when(selected, |this| this.font_semibold())
+                        .child(name),
+                )
+                .child(tags);
 
             let mut row = h_flex()
                 .w_full()
                 .justify_between()
                 .items_center()
                 .gap_3()
-                .child(h_flex().gap_2().items_center().min_w_0().child(select_button).child(tags));
+                .px(rems(0.5))
+                .py(rems(0.25))
+                .rounded(theme.radius)
+                .when(selected, |this| this.bg(theme.list_active))
+                .hover(|style| {
+                    if selected || busy_all {
+                        style
+                    } else {
+                        style.bg(theme.list_hover)
+                    }
+                })
+                .child(select_area);
             if account.is_custom && !is_auto {
                 row = row.child(
                     Button::new(format!("account-remove-{}", account.username))
@@ -1276,15 +1268,7 @@ impl Launcher {
                         })),
                 );
             }
-            list = list.child(
-                div()
-                    .w_full()
-                    .px(rems(0.5))
-                    .py(rems(0.25))
-                    .rounded(theme.radius)
-                    .when(selected, |this| this.bg(theme.background))
-                    .child(row),
-            );
+            list = list.child(row);
         }
         if data.accounts.is_empty() {
             list = list.child(muted(theme, t(lang, "settings.loading")));

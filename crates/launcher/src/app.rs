@@ -130,16 +130,6 @@ pub(crate) enum ActionKind {
     Disable,
 }
 
-impl ActionKind {
-    pub(crate) fn notice_key(self) -> &'static str {
-        match self {
-            ActionKind::Enable => "overview.notice.enabled",
-            ActionKind::Fix => "overview.notice.fixed",
-            ActionKind::Disable => "overview.notice.disabled",
-        }
-    }
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ActionStep {
     Preparing,
@@ -634,7 +624,6 @@ pub(crate) struct Launcher {
     pub(crate) action_busy: Option<ActionKind>,
     pub(crate) action_step: Option<ActionStep>,
     pub(crate) action_error: Option<ActionError>,
-    pub(crate) action_notice: Option<&'static str>,
     pub(crate) we_error_key: Option<&'static str>,
     pub(crate) settings: Option<SettingsSnapshot>,
     pub(crate) settings_loading: bool,
@@ -672,7 +661,6 @@ impl Launcher {
             action_busy: None,
             action_step: None,
             action_error: None,
-            action_notice: None,
             we_error_key: None,
             settings: None,
             settings_loading: false,
@@ -888,7 +876,6 @@ impl Launcher {
             return;
         }
         self.page = page;
-        self.action_notice = None;
         self.settings_error = None;
         cx.notify();
         match page {
@@ -965,7 +952,6 @@ impl Launcher {
 
     pub(crate) fn choose_folder(&mut self, cx: &mut Context<Self>) {
         self.we_error_key = None;
-        self.action_notice = None;
         let prompt = t(self.lang, "overview.we.pick_title").to_string();
         let receiver = cx.prompt_for_paths(PathPromptOptions {
             files: false,
@@ -988,7 +974,6 @@ impl Launcher {
                 Some(we_dir) => {
                     let _ = this.update(cx, |this, cx| {
                         this.we_error_key = None;
-                        this.action_notice = None;
                         this.config.we_dir = Some(we_dir.clone());
                         if !this.persist_config() {
                             this.we_error_key = Some("common.error_generic");
@@ -1002,7 +987,6 @@ impl Launcher {
                 None => {
                     let _ = this.update(cx, |this, cx| {
                         this.we_error_key = Some("overview.we.invalid_pick");
-                        this.action_notice = None;
                         cx.notify();
                     });
                 }
@@ -1013,7 +997,6 @@ impl Launcher {
 
     pub(crate) fn detect_we(&mut self, cx: &mut Context<Self>) {
         self.we_error_key = None;
-        self.action_notice = None;
         let task = cx.background_spawn(async move { discovery::detect_we_dir() });
         cx.spawn(async move |this, cx| {
             let detected = task.await;
@@ -1041,14 +1024,12 @@ impl Launcher {
         }
         if matches!(kind, ActionKind::Enable | ActionKind::Fix) && self.we_dir.is_none() {
             self.action_error = Some(ActionError::plain("overview.err.we_required"));
-            self.action_notice = None;
             cx.notify();
             return;
         }
         self.action_busy = Some(kind);
         self.action_step = Some(ActionStep::Preparing);
         self.action_error = None;
-        self.action_notice = None;
         self.we_error_key = None;
         cx.notify();
 
@@ -1096,12 +1077,10 @@ impl Launcher {
                     Ok(()) => {
                         log_info!("Launcher action finished successfully");
                         this.action_error = None;
-                        this.action_notice = Some(kind.notice_key());
                     }
                     Err(error) => {
                         log_error!("Launcher action failed: {} ({:?})", error.key, error.detail);
                         this.action_error = Some(error.clone());
-                        this.action_notice = None;
                     }
                 }
                 cx.notify();
@@ -1610,14 +1589,6 @@ impl Launcher {
                 .title(t(lang, "settings.steam.dialog_title"))
                 .width(px(520.))
                 .child(view.clone())
-                .footer(
-                    h_flex().justify_end().child(
-                        Button::new("signin-close")
-                            .ghost()
-                            .label(t(lang, "common.close"))
-                            .on_click(|_, window, cx| window.close_dialog(cx)),
-                    ),
-                )
         });
     }
 
@@ -1632,14 +1603,6 @@ impl Launcher {
                 .title(t(lang, "account.dialog_title"))
                 .width(px(560.))
                 .child(view.clone())
-                .footer(
-                    h_flex().justify_end().child(
-                        Button::new("add-account-close")
-                            .ghost()
-                            .label(t(lang, "common.close"))
-                            .on_click(|_, window, cx| window.close_dialog(cx)),
-                    ),
-                )
         });
     }
 }

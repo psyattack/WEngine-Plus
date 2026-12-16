@@ -145,8 +145,9 @@ WEngine-Plus does not own are left untouched.
 **Settings → Appearance** offers **System**, **Dark** and **Light**. System follows the Windows app
 mode and updates when Windows switches; Dark and Light are fixed. The choice is stored in
 `wengine-plus.json` as `theme` (`system`, `dark` or `light`, default `system`) and applies
-immediately. Appearance, Language and Updates are always available on Settings, even when the daemon
-is stopped.
+immediately. The buttons use the same style as Language: the selected theme is a filled primary
+button and the others are quiet ghost buttons with labels only. Appearance, Language and Updates
+are always available on Settings, even when the daemon is stopped.
 
 ### How do I change the language?
 
@@ -184,20 +185,25 @@ Open **Settings → Steam Web Session → Sign in** and choose one of four modes
   SteamID; if it cannot, enter the SteamID manually. A wrong SteamID format is rejected inline.
 - **System account** — use the built-in account; no password is needed.
 
-The session is saved in `steam_session.json` in the data folder; **Sign out** clears it. The daemon
-also tries the built-in system account once in the background at startup when no session exists.
+The sign-in dialog has no footer **Close** button; press Esc to close it. The session is saved in
+`steam_session.json` in the data folder; **Sign out** clears it. The daemon also tries the built-in
+system account once in the background at startup when no session exists.
 
 ### How do download accounts work?
 
 **Settings → Download Accounts** lists `Auto`, the built-in pool (the always-present fallback and
 never removable), followed by custom accounts. A custom account with a password is preferred over the
-built-in pool. Click an account row to select it; selecting a non-default account calls the daemon
-with that account's list index, and removing the selected custom account falls back to `Auto`.
-**Add account** offers a username and optional password, or a Steam QR flow; adding an account does
-**not** select it automatically — click it in the list to make it the default. Passwords are kept in
-memory without ever being written to disk (custom passwords are skipped during serialization);
-usernames and the selected index are stored. Accounts are managed by the daemon, so the card requires
-the daemon to be running.
+built-in pool. Each row shows its username and one neutral tag (`Built-in account pool` for Auto,
+`Custom` for custom accounts); there are no `Default` or `Protected` badges. The selected account
+is highlighted across the whole row (with a check icon and a semibold name) rather than looking
+like a selected button. Click anywhere on a row to select it; selecting a non-default account calls
+the daemon with that account's list index, and removing the selected custom account falls back to
+`Auto`. **Add account** offers a username and optional password, or a Steam QR flow; adding an
+account does **not** select it automatically — click it in the list to make it the default. The Add
+account dialog has no footer **Close** button; press Esc to close it. Passwords are kept in memory
+without ever being written to disk (custom passwords are skipped during serialization); usernames
+and the selected index are stored. Accounts are managed by the daemon, so the card requires the
+daemon to be running.
 
 ### Why do Settings cards say "Daemon is not running"?
 
@@ -213,7 +219,8 @@ Enable the service to manage them.
 
 Update **checks** are performed by the WEngine-Plus service (the daemon) in the background; the
 launcher does not contact GitHub for checks itself. The only update preference is **Settings →
-Updates → Automatic update checks**:
+Updates → Automatic update checks**. On Settings this card shows only its title and the switch
+row with that option's own short description — there is no extra text above it:
 
 - **Automatic update checks** — **on by default**. While the daemon runs it checks GitHub Releases
   about 1.5 seconds after starting and then every 6 hours. The daemon re-reads the setting regularly:

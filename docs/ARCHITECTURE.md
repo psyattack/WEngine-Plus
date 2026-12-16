@@ -221,9 +221,10 @@ the UI labels the action as repair. The steps run in a background task and repor
    directory as its working directory; `wait_for_daemon_ready` waits up to 12 seconds for
    `/api/ping`. Failures are reported inline and leave the state retryable.
 4. **Reopen Wallpaper Engine** with `process::start_wallpaper_engine(we_dir)` if it was running before.
-5. Refresh the snapshot; the Overview shows a success notice (`WEngine-Plus enabled…` or
-   `Patch repaired and service started.`) or the inline error. A failure in step 4 is reported as
-   "changes were applied, but Wallpaper Engine couldn't be reopened" without undoing the rest.
+5. Refresh the snapshot; Overview has no success-notice banner — the hero and status cards reflect
+   the completed action — while failures remain as the inline error. A failure in step 4 is
+   reported as "changes were applied, but Wallpaper Engine couldn't be reopened" without undoing
+   the rest.
 6. **Failure handling.** When the action returns an error, `run_action_blocking` re-inspects the
    patch and reopens Wallpaper Engine best-effort if it was running before, its folder is known and
    the frontend on disk is not `RepairRequired` (`logic::restart_we_after_failure`). A frontend that
@@ -243,7 +244,8 @@ the UI labels the action as repair. The steps run in a background task and repor
    and the WEngine-Plus overlay and backup are deleted; other files in the scripts directory are
    left alone.
 5. Reopen Wallpaper Engine if it was running (and its folder is known).
-6. Refresh the snapshot and show the disabled notice. The **data directory is kept**: token,
+6. Refresh the snapshot; the hero reflects the disabled state without a notice banner. The
+   **data directory is kept**: token,
    config, metadata, sessions, accounts, plugins, .NET and logs survive, so enabling again only
    rewrites the frontend files and restarts the service.
 
@@ -288,21 +290,24 @@ from Settings. All daemon calls go through `crates/launcher/src/api.rs`, a block
 `reqwest::blocking` client that reads the token from `data_dir\wengine-token` on every call and sends
 `X-Wengine-Client`; it never uses the overlay's embedded token. The page contains:
 
-- **Appearance** — **System**, **Dark**, **Light**. Choosing one stores `theme` as
-  `system`/`dark`/`light` in `wengine-plus.json`, applies the GPUI Kit theme immediately
-  (`Theme::sync_system_appearance` for System, `Theme::change(ThemeMode::Dark|Light)` otherwise) and
-  logs the change. While `System` is selected, a window-appearance observer re-syncs the theme when
-  Windows switches between light and dark; after a manual Dark/Light choice the observer leaves the
-  theme alone. The default is `system`.
+- **Appearance** — **System**, **Dark**, **Light**. Its buttons match Language: compact, label-only
+  (no icons), with the selected option primary and the others ghost, sharing the same default and
+  hover styling. Choosing one stores `theme` as `system`/`dark`/`light` in `wengine-plus.json`,
+  applies the GPUI Kit theme immediately (`Theme::sync_system_appearance` for System,
+  `Theme::change(ThemeMode::Dark|Light)` otherwise) and logs the change. While `System` is
+  selected, a window-appearance observer re-syncs the theme when Windows switches between light and
+  dark; after a manual Dark/Light choice the observer leaves the theme alone. The default is
+  `system`.
 - **Language** — English / Русский / 中文. The default follows the Windows display language
   (`Lang::from_config_or_system`); an explicit choice is stored as `language` (`en`/`ru`/`zh`) in
   `wengine-plus.json`. The whole launcher re-renders in the new language immediately.
 - **Updates** — one switch, persisted in `wengine-plus.json`: **Automatic update checks**
-  (`check_updates_on_startup`, default **on**), read by the **daemon**. `settings.updates.desc`,
-  `updates.card.desc` and `settings.updates.auto_check.desc` explain that the background service
-  checks for updates shortly after it starts and then every 6 hours, and that after a confirmed
-  download the update installs automatically and restarts WEngine-Plus, refreshing an applied
-  frontend patch as well. Turning it **off** stops the daemon's automatic checks (noticed within
+  (`check_updates_on_startup`, default **on**), read by the **daemon**. The card has only its title
+  and the switch row — there is no top description paragraph. `settings.updates.auto_check.desc`
+  explains that the background service checks for updates shortly after it starts and then every 6
+  hours; `updates.card.desc` on the Updates page also notes that after a confirmed download the
+  update installs automatically, WEngine-Plus restarts and an applied frontend patch is updated
+  automatically. Turning the switch **off** stops the daemon's automatic checks (noticed within
   ~2 s). Turning it **on** asks the daemon for an immediate non-forced check
   (`check_updates_async(false)` → `POST /api/app/check-update?force=false`) when the service is
   running. There is no second switch, no auto-download and no auto-install setting.
@@ -321,15 +326,21 @@ from Settings. All daemon calls go through `crates/launcher/src/api.rs`, a block
     strips the name, URL-decodes the `steamid||token` prefix and requires a 17-digit SteamID either
     inferred or entered manually; `POST /api/auth/cookie`;
   - System account — `POST /api/steam/login/system`.
+  The dialog has no footer **Close** button; Esc closes it.
   **Sign out** calls `POST /api/auth/logout`.
 - **Download Accounts** — `GET /api/accounts/list`. Each entry shows its username (`Auto` for the
-  built-in entry, `Default` on the selected one, `Protected` on Auto). Selecting an entry calls
-  `POST /api/accounts/select` with the account's **`index`** (not its list position); **Remove** calls
+  built-in entry) and one neutral tag: `settings.accounts.auto_desc` ("Built-in account pool") on
+  Auto, `settings.accounts.custom` ("Custom") on custom accounts. There are no `Default` or
+  `Protected` badges. The selected account is displayed as a full-width highlighted row
+  (`theme.list_active` background, check icon and semibold name), not as a selected button; the
+  whole row selects it by calling `POST /api/accounts/select` with the account's **`index`** (not
+  its list position), and the other rows use the regular `theme.list_hover` hover. **Remove** calls
   `POST /api/accounts/remove` and is not offered for Auto. **Add account** offers:
   - username & password — `POST /api/accounts/add` (password optional; the username is required);
   - Steam QR — `POST /api/accounts/qr/start`, then `GET /api/accounts/qr/status` roughly once a
     second; the daemon's block-drawing `qr_data` is shown in a white monospace box; success adds the
     account; closing/cancelling calls `POST /api/accounts/qr/cancel`.
+  The **Add account** dialog has no footer **Close** button either; Esc closes it.
 - **Runtime Components are not on this page.** They live in their own card on Overview directly
   after Service status (see [State and health](#state-and-health)). Settings only refreshes the
   session and accounts data while it is visible and the daemon runs.
@@ -417,7 +428,7 @@ release notes appear only inside the download confirmation dialog.
   release has a URL). There is no "Update available" tag or description, no release name or
   release-notes preview (notes live only in the dialog), and no up-to-date row or tag: when the
   latest version is installed the page shows only the current/latest version row and the Check
-  button. The launcher table holds 245 keys, including `updates.waiting_install` and
+  button. The launcher table holds 238 keys, including `updates.waiting_install` and
   `updates.daemon_required`. The idle hint shown before any result stays.
 
 ### Automatic update checks
@@ -1659,7 +1670,7 @@ and `zh-chs` each hold the same **126 keys** in the same order; `zh-cht` falls b
 `ui_wep_update_available` (`New version {{version}} available` / `Доступна новая версия
 {{version}}` / `发现新版本 {{version}}`) is the first key, immediately followed by
 `ui_wep_daemon_offline` ("Daemon is not responding" / «Демон не отвечает» / «守护进程无响应») for
-the badge's warning chip. The launcher's own table holds 245 keys.
+the badge's warning chip. The launcher's own table holds 238 keys.
 
 Workshop tag labels are resolved by the overlay, not the daemon: a tag maps to
 `ui_workshop_tags_<normalized tag>`, age ratings map to `ui_workshop_tags_rating_*`, and the tags the

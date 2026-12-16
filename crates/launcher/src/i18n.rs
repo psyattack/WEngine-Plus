@@ -124,7 +124,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("nav.settings", "Settings", "Настройки", "设置"),
     ("nav.updates", "Updates", "Обновления", "更新"),
     ("nav.about", "About", "О программе", "关于"),
-    ("common.close", "Close", "Закрыть", "关闭"),
     ("common.cancel", "Cancel", "Отмена", "取消"),
     ("common.done", "Done", "Готово", "完成"),
     ("common.retry", "Try again", "Повторить", "重试"),
@@ -175,9 +174,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("overview.primary.locate", "Choose folder…", "Выбрать папку…", "选择文件夹…"),
     ("overview.secondary.disable", "Disable", "Отключить", "停用"),
     ("overview.working", "Applying changes. This can take a moment…", "Применение изменений. Это может занять немного времени…", "正在应用更改，请稍候…"),
-    ("overview.notice.enabled", "WEngine-Plus enabled. Wallpaper Engine is ready.", "WEngine-Plus включён. Wallpaper Engine готов к работе.", "WEngine-Plus 已启用，Wallpaper Engine 已就绪。"),
-    ("overview.notice.fixed", "Patch repaired and service started.", "Патч исправлен, служба запущена.", "补丁已修复，服务已启动。"),
-    ("overview.notice.disabled", "WEngine-Plus disabled. The original frontend has been restored.", "WEngine-Plus отключён. Исходный интерфейс восстановлен.", "WEngine-Plus 已停用，原始前端已恢复。"),
     ("overview.step.preparing", "Preparing…", "Подготовка…", "正在准备…"),
     ("overview.step.stopping_we", "Closing Wallpaper Engine…", "Закрытие Wallpaper Engine…", "正在关闭 Wallpaper Engine…"),
     ("overview.step.repairing", "Updating the frontend patch…", "Обновление патча интерфейса…", "正在更新前端补丁…"),
@@ -277,7 +273,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
 
     // ── Settings: automatic updates ────────────────────────────────────────────────────────
     ("settings.updates.title", "Updates", "Обновления", "更新"),
-    ("settings.updates.desc", "Control automatic update checks. After a confirmed download, the update installs automatically and WEngine-Plus restarts; an applied frontend patch is updated automatically too.", "Настройте автоматическую проверку обновлений. После подтверждённой загрузки обновление устанавливается автоматически, а WEngine-Plus перезапускается; применённый патч также обновляется автоматически.", "控制自动检查更新。确认下载后会自动安装更新并重启 WEngine-Plus；已应用的前端补丁也会自动更新。"),
     ("settings.updates.auto_check.title", "Automatic update checks", "Автоматическая проверка обновлений", "自动检查更新"),
     ("settings.updates.auto_check.desc", "The background service checks for updates shortly after it starts and then every 6 hours.", "Служба WEngine-Plus проверяет обновления вскоре после запуска, а затем каждые 6 часов.", "后台服务在启动后不久检查更新，此后每 6 小时检查一次。"),
 
@@ -323,8 +318,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("settings.accounts.desc", "Accounts that DepotDownloaderMod uses for workshop downloads. Auto is the built-in fallback.", "Аккаунты, которые DepotDownloaderMod использует для загрузки из Мастерской. «Авто» — встроенный запасной вариант.", "DepotDownloaderMod 用于创意工坊下载的账户。“自动”为内置后备方案。"),
     ("settings.accounts.auto", "Auto", "Авто", "自动"),
     ("settings.accounts.auto_desc", "Built-in account pool", "Встроенный пул аккаунтов", "内置账户池"),
-    ("settings.accounts.selected", "Default", "По умолчанию", "默认"),
-    ("settings.accounts.protected", "Protected", "Защищённый", "受保护"),
     ("settings.accounts.custom", "Custom", "Свой", "自定义"),
     ("settings.accounts.add", "Add account", "Добавить аккаунт", "添加账户"),
     ("settings.accounts.load_failed", "Couldn't load download accounts: {error}", "Не удалось загрузить аккаунты для загрузок: {error}", "无法加载下载账户：{error}"),
