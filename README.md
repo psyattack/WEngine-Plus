@@ -99,7 +99,9 @@ flowchart LR
 * **Desktop launcher** — Overview, Settings, Updates and About in one native window. Overview finds
   Wallpaper Engine automatically (running process, registry and Steam libraries, common paths) or
   takes a custom folder, shows patch, daemon and autostart state, and offers the one action that
-  applies: **Enable**, **Fix patch** or **Disable**. The sidebar has only the four navigation tabs —
+  applies: **Enable**, **Fix patch** or **Disable**. Next to it, a link-styled **Open Wallpaper
+  Engine** button launches the Wallpaper Engine interface without changing the patch or service.
+  The sidebar has only the four navigation tabs —
   no logo, branding, app version or daemon indicator; the version and guaranteed-support line
   ("Guaranteed support: Wallpaper Engine 2.9.23") are on **About**, and the same line appears in the
   Older/Newer compatibility notices. Daemon state is shown in Overview's **Service status** card and

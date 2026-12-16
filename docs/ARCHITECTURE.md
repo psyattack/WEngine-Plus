@@ -147,6 +147,13 @@ and page switches also refresh the settings snapshot: session, accounts, plugins
 Overview uses the plugins/.NET part for its Runtime components card; Settings uses the session and
 accounts parts.
 
+Snapshot loads carry a monotonic `snapshot_generation` token: only the latest request may apply its
+result, and a poll or manual refresh that was requested before an Enable/Fix/Disable action started
+is discarded. When the action task finishes, the busy state stays visible while a fresh post-action
+snapshot is loaded; that snapshot is applied in the same UI update that clears `action_busy` and
+`action_step`. This keeps the old state from flashing back as an outdated Enable/Disable button
+between the action finishing and the refreshed status arriving.
+
 `logic::derive_action_state` maps the snapshot to the hero status and the primary/secondary buttons
 (`logic.rs` is pure and unit-tested):
 
@@ -157,6 +164,15 @@ accounts parts.
 | Installed and enabled | Active | **Disable WEngine-Plus** | — |
 | Patch Installed but autostart missing/stale or daemon stopped | Disabled | **Enable WEngine-Plus** | **Disable** when a service remnant exists |
 | Clean off | Disabled | **Enable WEngine-Plus** | **Disable** when a service remnant exists |
+
+When the Wallpaper Engine folder is known, the hero's action row also shows a link-styled ghost
+button **Open Wallpaper Engine** (`overview.open_we`, `ExternalLink` icon, element id
+`overview-open-we`) next to the primary/secondary action buttons. It launches the Wallpaper Engine
+UI on a background worker through `process::start_wallpaper_engine(we_dir)` without touching the
+patch, autostart or daemon. The button is disabled while an Enable/Fix/Disable action is in flight
+or while a launch request is pending; launch failures are logged and shown inline above the cards
+as `overview.err.open_we` ("Couldn't open Wallpaper Engine: {detail}"). The action row wraps on
+narrow windows.
 
 Guaranteed support targets Wallpaper Engine `2.9.23` (`version::BUILT_FOR_WE_VERSION`). WE version
 compatibility (`Older` / `Newer` vs `2.9.23`, or `Unknown`) is shown in the Wallpaper Engine card as
@@ -428,7 +444,7 @@ release notes appear only inside the download confirmation dialog.
   release has a URL). There is no "Update available" tag or description, no release name or
   release-notes preview (notes live only in the dialog), and no up-to-date row or tag: when the
   latest version is installed the page shows only the current/latest version row and the Check
-  button. The launcher table holds 238 keys, including `updates.waiting_install` and
+  button. The launcher table holds 239 keys, including `updates.waiting_install` and
   `updates.daemon_required`. The idle hint shown before any result stays.
 
 ### Automatic update checks
@@ -465,10 +481,11 @@ support: Wallpaper Engine 2.9.23"), followed by:
 - **Data folder** — shows the resolved data directory (`%LOCALAPPDATA%\WEngine-Plus`, or the
   documented fallback) and **Open data folder** (`cx.open_with_system(&data_dir)`). There is no
   Refresh button on this page.
-- **Credits & disclaimer** — GPUI Kit and GPUI, DepotDownloaderMod, RePKG and the .NET runtime with
-  buttons that open each component's site (`longbridge/gpui-kit`, `zed-industries/zed`,
-  `SteamAutoCracks/DepotDownloaderMod`, `notscuffed/repkg`, `dotnet.microsoft.com`), plus **Created
-  by** (`github.com/psyattack`) and **Contributors** (`.../graphs/contributors`).
+- **Credits & disclaimer** — GPUI Kit, GPUI, DepotDownloaderMod and RePKG with buttons that open
+  each component's site (`longbridge/gpui-kit`, `zed-industries/zed`,
+  `SteamAutoCracks/DepotDownloaderMod`, `notscuffed/repkg`), plus **Created by**
+  (`github.com/psyattack`) and **Contributors** (`.../graphs/contributors`). The disclaimer text
+  still credits the .NET runtime, but there is no .NET link button in the components row.
 - **License** — the MIT statement with buttons for `LICENSE` and `THIRD_PARTY_NOTICES.md` on GitHub.
 
 All external links use `cx.open_url`; nothing is opened by the daemon or the overlay.
@@ -1670,7 +1687,7 @@ and `zh-chs` each hold the same **126 keys** in the same order; `zh-cht` falls b
 `ui_wep_update_available` (`New version {{version}} available` / `Доступна новая версия
 {{version}}` / `发现新版本 {{version}}`) is the first key, immediately followed by
 `ui_wep_daemon_offline` ("Daemon is not responding" / «Демон не отвечает» / «守护进程无响应») for
-the badge's warning chip. The launcher's own table holds 238 keys.
+the badge's warning chip. The launcher's own table holds 239 keys.
 
 Workshop tag labels are resolved by the overlay, not the daemon: a tag maps to
 `ui_workshop_tags_<normalized tag>`, age ratings map to `ui_workshop_tags_rating_*`, and the tags the

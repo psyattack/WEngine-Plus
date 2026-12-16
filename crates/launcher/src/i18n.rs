@@ -173,6 +173,7 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("overview.primary.disable", "Disable WEngine-Plus", "Отключить WEngine-Plus", "停用 WEngine-Plus"),
     ("overview.primary.locate", "Choose folder…", "Выбрать папку…", "选择文件夹…"),
     ("overview.secondary.disable", "Disable", "Отключить", "停用"),
+    ("overview.open_we", "Open Wallpaper Engine", "Открыть Wallpaper Engine", "打开 Wallpaper Engine"),
     ("overview.working", "Applying changes. This can take a moment…", "Применение изменений. Это может занять немного времени…", "正在应用更改，请稍候…"),
     ("overview.step.preparing", "Preparing…", "Подготовка…", "正在准备…"),
     ("overview.step.stopping_we", "Closing Wallpaper Engine…", "Закрытие Wallpaper Engine…", "正在关闭 Wallpaper Engine…"),
@@ -198,6 +199,7 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("overview.err.restart_we", "Changes were applied, but Wallpaper Engine couldn't be reopened: {detail}", "Изменения применены, но не удалось снова открыть Wallpaper Engine: {detail}", "更改已应用，但无法重新打开 Wallpaper Engine：{detail}"),
     ("overview.err.remove_patch", "Couldn't restore the original frontend: {detail}", "Не удалось восстановить исходный интерфейс: {detail}", "无法恢复原始前端：{detail}"),
     ("overview.err.verify_removed", "The original frontend wasn't fully restored.", "Исходный интерфейс восстановлен не полностью.", "原始前端未完全恢复。"),
+    ("overview.err.open_we", "Couldn't open Wallpaper Engine: {detail}", "Не удалось открыть Wallpaper Engine: {detail}", "无法打开 Wallpaper Engine：{detail}"),
     ("overview.err.unexpected", "Unexpected error: {detail}", "Непредвиденная ошибка: {detail}", "意外错误：{detail}"),
 
     // ── Overview: Wallpaper Engine card ────────────────────────────────────────────────────
@@ -377,7 +379,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("about.components.gpui", "GPUI", "GPUI", "GPUI"),
     ("about.components.depot", "DepotDownloaderMod", "DepotDownloaderMod", "DepotDownloaderMod"),
     ("about.components.repkg", "RePKG", "RePKG", "RePKG"),
-    ("about.components.dotnet", ".NET", ".NET", ".NET"),
     ("about.credits.creator", "Created by", "Автор", "作者"),
     ("about.credits.contributors", "Contributors", "Участники", "贡献者"),
     ("about.credits.contributors_link", "Contributors on GitHub", "Участники на GitHub", "GitHub 贡献者"),

@@ -49,7 +49,6 @@ pub(crate) const GPUI_URL: &str = "https://github.com/zed-industries/zed";
 pub(crate) const DEPOT_DOWNLOADER_URL: &str =
     "https://github.com/SteamAutoCracks/DepotDownloaderMod";
 pub(crate) const REPKG_URL: &str = "https://github.com/notscuffed/repkg";
-pub(crate) const DOTNET_URL: &str = "https://dotnet.microsoft.com/";
 
 /// Process-wide launcher environment shared by the view and the dialog views.
 #[derive(Clone)]
@@ -621,9 +620,12 @@ pub(crate) struct Launcher {
     pub(crate) snapshot: Snapshot,
     pub(crate) initialized: bool,
     snapshot_loading: bool,
+    /// Monotonic token for snapshot loads; only the latest request may apply its result.
+    snapshot_generation: u64,
     pub(crate) action_busy: Option<ActionKind>,
     pub(crate) action_step: Option<ActionStep>,
     pub(crate) action_error: Option<ActionError>,
+    pub(crate) open_we_busy: bool,
     pub(crate) we_error_key: Option<&'static str>,
     pub(crate) settings: Option<SettingsSnapshot>,
     pub(crate) settings_loading: bool,
@@ -658,9 +660,11 @@ impl Launcher {
             snapshot: Snapshot::initial(),
             initialized: false,
             snapshot_loading: false,
+            snapshot_generation: 0,
             action_busy: None,
             action_step: None,
             action_error: None,
+            open_we_busy: false,
             we_error_key: None,
             settings: None,
             settings_loading: false,
@@ -747,12 +751,13 @@ impl Launcher {
         cx.spawn(async move |this, cx| {
             loop {
                 cx.background_executor().timer(Duration::from_secs(2)).await;
-                let Some((busy, loading, we_dir)) = this
+                let Some((busy, loading, we_dir, generation)) = this
                     .update(cx, |this, _| {
                         (
                             this.action_busy.is_some(),
                             this.snapshot_loading,
                             this.we_dir.clone(),
+                            this.snapshot_generation,
                         )
                     })
                     .ok()
@@ -775,6 +780,9 @@ impl Launcher {
                     .await;
                 let alive = this
                     .update(cx, |this, cx| {
+                        if this.snapshot_generation != generation || this.action_busy.is_some() {
+                            return;
+                        }
                         this.apply_snapshot(snapshot, cx);
                         if matches!(this.page, Page::Overview | Page::Settings)
                             && this.snapshot.daemon_running
@@ -824,9 +832,11 @@ impl Launcher {
     }
 
     pub(crate) fn refresh_snapshot_async(&mut self, cx: &mut Context<Self>) {
-        if self.snapshot_loading {
+        if !self.initialized || self.action_busy.is_some() {
             return;
         }
+        self.snapshot_generation = self.snapshot_generation.wrapping_add(1);
+        let generation = self.snapshot_generation;
         self.snapshot_loading = true;
         let env = self.env.clone();
         let we_dir = self.we_dir.clone();
@@ -841,6 +851,9 @@ impl Launcher {
         cx.spawn(async move |this, cx| {
             let snapshot = task.await;
             let _ = this.update(cx, |this, cx| {
+                if this.snapshot_generation != generation {
+                    return;
+                }
                 this.snapshot_loading = false;
                 this.apply_snapshot(snapshot, cx);
             });
@@ -1016,6 +1029,40 @@ impl Launcher {
         .detach();
     }
 
+    // ── Open Wallpaper Engine ───────────────────────────────────────────────────────────────
+
+    /// Opens the Wallpaper Engine UI without changing the patch, autostart or daemon.
+    pub(crate) fn open_we(&mut self, cx: &mut Context<Self>) {
+        if self.action_busy.is_some() || self.open_we_busy {
+            return;
+        }
+        let Some(we_dir) = self.we_dir.clone() else {
+            self.action_error = Some(ActionError::plain("overview.err.we_required"));
+            cx.notify();
+            return;
+        };
+        self.open_we_busy = true;
+        self.action_error = None;
+        cx.notify();
+        let task = cx.background_spawn(async move { process::start_wallpaper_engine(&we_dir) });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |this, cx| {
+                this.open_we_busy = false;
+                match &result {
+                    Ok(()) => log_info!("Wallpaper Engine launch requested from the launcher"),
+                    Err(error) => {
+                        log_error!("Couldn't open Wallpaper Engine: {error}");
+                        this.action_error = Some(ActionError::detail("overview.err.open_we", error));
+                    }
+                }
+                cx.notify();
+                this.refresh_snapshot_async(cx);
+            });
+        })
+        .detach();
+    }
+
     // ── Enable / Fix / Disable ──────────────────────────────────────────────────────────────
 
     pub(crate) fn start_action(&mut self, kind: ActionKind, cx: &mut Context<Self>) {
@@ -1031,10 +1078,16 @@ impl Launcher {
         self.action_step = Some(ActionStep::Preparing);
         self.action_error = None;
         self.we_error_key = None;
+        // A snapshot requested before the action describes the old state. Invalidate it; the
+        // completion below reloads the post-action state while the busy indicator stays visible.
+        self.snapshot_generation = self.snapshot_generation.wrapping_add(1);
+        self.snapshot_loading = false;
         cx.notify();
 
         let env = self.env.clone();
         let we_dir = self.we_dir.clone();
+        let snap_env = env.clone();
+        let snap_we_dir = we_dir.clone();
         let progress = Arc::new(Mutex::new(ActionStep::Preparing));
         let done = Arc::new(AtomicBool::new(false));
         let progress_bg = Arc::clone(&progress);
@@ -1070,7 +1123,31 @@ impl Launcher {
                     .await;
             }
             let result = task.await;
+            let Some(generation) = this
+                .update(cx, |this, _| {
+                    this.snapshot_generation = this.snapshot_generation.wrapping_add(1);
+                    this.snapshot_loading = true;
+                    this.snapshot_generation
+                })
+                .ok()
+            else {
+                return;
+            };
+            let snapshot = cx
+                .background_spawn(async move {
+                    load_snapshot(
+                        &snap_env.data_dir,
+                        &snap_env.exe_path,
+                        snap_we_dir.as_deref(),
+                        false,
+                    )
+                })
+                .await;
             let _ = this.update(cx, |this, cx| {
+                let current = this.snapshot_generation == generation;
+                if current {
+                    this.snapshot_loading = false;
+                }
                 this.action_busy = None;
                 this.action_step = None;
                 match &result {
@@ -1083,8 +1160,13 @@ impl Launcher {
                         this.action_error = Some(error.clone());
                     }
                 }
-                cx.notify();
-                this.refresh_snapshot_async(cx);
+                if current {
+                    this.apply_snapshot(snapshot, cx);
+                    cx.notify();
+                } else {
+                    this.refresh_snapshot_async(cx);
+                    cx.notify();
+                }
                 if matches!(this.page, Page::Overview | Page::Settings) {
                     this.refresh_settings_async(cx);
                 }

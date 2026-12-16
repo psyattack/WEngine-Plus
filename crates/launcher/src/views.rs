@@ -20,7 +20,7 @@ use wengine_core::update::UpdateStatus;
 
 use crate::api::{AccountsData, AuthStatus};
 use crate::app::{
-    ActionKind, CONTRIBUTORS_URL, CREATOR_URL, DEPOT_DOWNLOADER_URL, DOCS_URL, DOTNET_URL,
+    ActionKind, CONTRIBUTORS_URL, CREATOR_URL, DEPOT_DOWNLOADER_URL, DOCS_URL,
     DownloadDialogInfo, GPUI_KIT_URL, GPUI_URL, ISSUES_URL, LICENSE_URL, Launcher, Page,
     RELEASES_URL, REPKG_URL, REPO_URL, SettingsBusy, SettingsSnapshot, THIRD_PARTY_NOTICES_URL,
     UpdateUiError,
@@ -390,7 +390,7 @@ impl Launcher {
                 .into_any_element(),
         };
 
-        let mut actions = h_flex().gap_2().items_center().child(primary);
+        let mut actions = h_flex().gap_2().items_center().flex_wrap().child(primary);
         if action_state.secondary_disable && action_state.primary != PrimaryAction::Disable {
             actions = actions.child(
                 Button::new("overview-secondary-disable")
@@ -400,6 +400,16 @@ impl Launcher {
                     .loading(disable_busy)
                     .disabled(busy)
                     .on_click(cx.listener(|this, _, _, cx| this.start_action(ActionKind::Disable, cx))),
+            );
+        }
+        if we_known {
+            actions = actions.child(
+                Button::new("overview-open-we")
+                    .ghost()
+                    .icon(IconName::ExternalLink)
+                    .label(t(lang, "overview.open_we"))
+                    .disabled(busy || self.open_we_busy)
+                    .on_click(cx.listener(|this, _, _, cx| this.open_we(cx))),
             );
         }
 
@@ -1712,14 +1722,6 @@ impl Launcher {
                                     .icon(IconName::ExternalLink)
                                     .label(t(lang, "about.components.repkg"))
                                     .on_click(|_, _, cx| cx.open_url(REPKG_URL)),
-                            )
-                            .child(
-                                Button::new("about-link-dotnet")
-                                    .small()
-                                    .outline()
-                                    .icon(IconName::ExternalLink)
-                                    .label(t(lang, "about.components.dotnet"))
-                                    .on_click(|_, _, cx| cx.open_url(DOTNET_URL)),
                             ),
                     ),
             )

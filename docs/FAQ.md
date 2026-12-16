@@ -120,7 +120,10 @@ disabled with an explanation: verify Wallpaper Engine's files in Steam, then reo
 - The **hero** on Overview shows one icon, a heading and a sentence, with no separate "Active" badge:
   "WEngine-Plus is active", "WEngine-Plus is disabled", "Patch repair required" or "Locate
   Wallpaper Engine". The primary button is the one action that applies (**Disable WEngine-Plus**,
-  **Enable WEngine-Plus**, **Fix patch** or **Choose folder…**).
+  **Enable WEngine-Plus**, **Fix patch** or **Choose folder…**). When the Wallpaper Engine folder
+  is known, a link-styled **Open Wallpaper Engine** button sits next to these actions and launches
+  the Wallpaper Engine UI without changing the patch, autostart or daemon; it is disabled while
+  Enable/Fix/Disable is running, and launch errors are shown inline on Overview.
 - **Patch mismatches** (when Fix is offered) list every inconsistency: missing/damaged backup,
   outdated overlay, token mismatch, outdated loader, and so on. **Fix patch** rebuilds the files from
   the pristine base.
@@ -137,6 +140,13 @@ original `scripts.js` and deletes `wengine-plus.js` and `scripts.js.bak`, then r
 Engine if it was running. It keeps your data folder — configuration, token, metadata, sessions,
 accounts, plugins, .NET and logs — so you can enable again later. Files in the scripts folder that
 WEngine-Plus does not own are left untouched.
+
+### How do I open Wallpaper Engine from the launcher?
+
+Use the link-styled **Open Wallpaper Engine** button next to the primary Enable/Fix/Disable action
+on Overview. It starts the Wallpaper Engine interface from the resolved installation folder without
+changing the patch, autostart or daemon. The button is available once the Wallpaper Engine folder is
+known and is disabled while Enable/Fix/Disable is running.
 
 ## Appearance, settings and accounts
 

@@ -306,7 +306,7 @@ or real user files, and must never require a network connection.
   not staged or busy → false), `should_auto_refresh_patch` matrix (only outdated overlay/loader on
   a repairable applied patch; any other issue, empty list, `NotInstalled` or unrepairable → false),
   download-dialog gating, cookie parsing, QR matrix, issue codes), the Markdown parser/renderer in
-  `markdown.rs`, i18n key/placeholder parity across EN/RU/ZH (238 keys per table), API DTO parsing.
+  `markdown.rs`, i18n key/placeholder parity across EN/RU/ZH (239 keys per table), API DTO parsing.
   In `core`, process tests cover the pure `is_focusable_launcher_window` predicate (only visible +
   titled + unowned windows of candidate launcher PIDs; daemon/helper/foreign/empty candidate lists →
   false). The GUI is not started in tests.
