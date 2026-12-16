@@ -7,7 +7,7 @@ resolver = "2"
 # every internal crate inherit this value with `version.workspace = true`, so `cargo build` reports
 # the same version for wengine-plus, wengine-core, wengine-daemon and wengine-launcher.
 [workspace.package]
-version = "0.10.0"
+version = "0.11.0"
 
 [workspace.dependencies]
 anyhow = "1.0.105"

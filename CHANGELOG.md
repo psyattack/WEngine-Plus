@@ -1,5 +1,48 @@
 # Changelog
 
+## [0.11.0](https://github.com/psyattack/WEngine-Plus/compare/v0.10.0...v0.11.0) - 2026-12-16
+
+**Upgrading from 0.10.0:** WEngine-Plus now stores its launcher settings, download accounts and saved Steam session in `config.json`, `download-accounts.json` and `steam-session.json` inside `%LOCALAPPDATA%\WEngine-Plus`. The old `wengine-plus.json`, `download_accounts.json` and `steam_session.json` files are no longer read and are not migrated; rename them to the new names if you want to keep them. `scripts.js.bak` is also no longer created or used: existing backups are left untouched, and patch repair now recovers the original frontend from `scripts.js` alone.
+
+This release adds manual download batches to the launcher, a resizable sidebar that collapses to an icon rail, and a button on Overview to open Wallpaper Engine directly. The overlay and launcher also received layout, icon and status fixes.
+
+### Added
+- A new Downloads tab in the launcher accepts numeric Workshop IDs, Steam Community Workshop links and `steam://` wallpaper links. It previews recognized entries, duplicates and invalid fragments before queuing.
+- Up to 200 unique wallpapers can be queued in one batch, with up to three downloading at once. Each row shows its account, stage, progress and latest status, and can be cancelled; failed or cancelled items can be retried and finished rows cleared. The tab requires the running background service: downloads already accepted by it keep going if the launcher closes, while items still waiting in the local queue are not resumed.
+- The sidebar can now be resized by dragging its right edge. Shrinking it below the fitted width collapses it to an icon-only rail; double-clicking the edge toggles the rail, and the chosen width and collapsed state are remembered between launches.
+- Overview now has a link-style Open Wallpaper Engine button that launches the Wallpaper Engine interface without changing the patch, autostart or background service.
+
+### Changed
+- The application icon now uses a folded-ribbon W mark.
+- The launcher interface is more consistent: Appearance buttons match the Language controls, the Updates card on Settings is shorter, and the selected download account is highlighted across its full row with simpler Built-in account pool and Custom tags.
+- Sign-in and Add account dialogs no longer have a footer Close button; press Esc to close them. Overview also no longer shows success banners after Enable, Fix patch or Disable because its updated state already reflects the result.
+
+### Fixed
+- Enable, Fix patch and Disable no longer briefly show the previous status at the end of an action.
+- Update checks now show a spinner and "Checking for updates..." directly on the Check button, while hiding stale results from the previous check until the new one finishes.
+- The overlay's wallpaper details panel now follows the native Wallpaper Engine layout. The Open in Workshop and Copy URL actions are available again on Workshop wallpapers.
+
+<details><summary>Detailed Changelog</summary>
+
+### Added
+- **launcher:** add resizable collapsible sidebar with saved width (by @psyattack in 3c14879)
+- **launcher:** add manual downloads tab with queued batches (by @psyattack in 945d19b)
+- **branding:** replace app icon with folded ribbon mark (by @psyattack in 69f34ff)
+- **launcher:** add open WE button and fix status flash (by @psyattack in 089270f)
+
+### Changed
+- **deps:** update crates (by @psyattack in 4352b7c)
+- **state:** drop patch backup and rename state files (by @psyattack in cefcdd9)
+
+### Fixed
+- **launcher:** show update check progress in the button (by @psyattack in 0f0e7c7)
+- **overlay:** restore workshop and copy URL buttons (by @psyattack in cec952e)
+- **overlay:** align details panel with native WE layout (by @psyattack in 2eb5a35)
+- **launcher:** refine overview, settings and account UI (by @psyattack in 6b2f0f8)
+
+</details>
+
+
 ## [0.10.0](https://github.com/psyattack/WEngine-Plus/compare/v0.9.0...v0.10.0) - 2026-12-16
 
 **Upgrading from 0.9.0:** download this release manually. The old `wengine-helper.exe` is replaced by `WEngine-Plus.exe`, which now opens a desktop launcher. Version 0.10.0 does not migrate settings, sessions, accounts or downloaded components from older builds and leaves the files those builds created untouched. On first launch, check the detected Wallpaper Engine folder in Overview, sign in or re-add your download accounts, and let the runtime components download again. Files left in the Wallpaper Engine scripts folder or next to the old executable can be deleted by hand.
