@@ -236,6 +236,35 @@ pub struct DotnetStatus {
     pub progress: Option<f32>,
 }
 
+/// State of one daemon download task as reported by `/api/workshop/download/all`.
+/// The daemon reports snake_case phases; unknown future values are tolerated.
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+pub struct DownloadTaskStatus {
+    #[serde(default)]
+    pub pubfileid: String,
+    #[serde(default)]
+    pub status: String,
+    #[serde(default)]
+    pub account: String,
+    #[serde(default)]
+    pub phase: DownloadTaskPhase,
+    #[serde(default)]
+    pub progress: Option<f32>,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DownloadTaskPhase {
+    Starting,
+    Running,
+    Completed,
+    Failed,
+    Cancelled,
+    #[default]
+    #[serde(other)]
+    Unknown,
+}
+
 impl DotnetStatus {
     pub fn ready(&self) -> bool {
         self.phase == "ready"
@@ -410,6 +439,48 @@ pub fn dotnet_status(data_dir: &Path) -> Result<DotnetStatus, String> {
 pub fn dotnet_ensure(data_dir: &Path) -> Result<(), String> {
     let value = post(data_dir, "/api/dotnet/ensure", None)?;
     check_ok(&value)
+}
+
+// ── Manual Workshop downloads ────────────────────────────────────────────────────────────────
+
+/// `GET /api/workshop/download/all` — task map keyed by workshop id.
+pub fn downloads_all(
+    data_dir: &Path,
+) -> Result<std::collections::HashMap<String, DownloadTaskStatus>, String> {
+    parse(get(data_dir, "/api/workshop/download/all")?, "downloads")
+}
+
+/// `POST /api/workshop/download` — starts the same daemon download as the overlay's Download button.
+pub fn download_start(data_dir: &Path, pubfileid: &str) -> Result<(), String> {
+    let value = post(
+        data_dir,
+        "/api/workshop/download",
+        Some(serde_json::json!({ "pubfileid": pubfileid })),
+    )?;
+    check_ok(&value)
+}
+
+/// `POST /api/workshop/download/cancel` — returns whether the daemon confirmed a cancel.
+/// The daemon answers `{ "ok": false }` for a task that is already finished; that is a valid
+/// "not active" answer rather than a transport error, so only an explicit `error` is an `Err`.
+pub fn download_cancel(data_dir: &Path, pubfileid: &str) -> Result<bool, String> {
+    let value = post(
+        data_dir,
+        "/api/workshop/download/cancel",
+        Some(serde_json::json!({ "pubfileid": pubfileid })),
+    )?;
+    download_cancel_outcome(&value)
+}
+
+fn download_cancel_outcome(value: &Value) -> Result<bool, String> {
+    if let Some(error) = value
+        .get("error")
+        .and_then(Value::as_str)
+        .filter(|error| !error.trim().is_empty())
+    {
+        return Err(error.to_string());
+    }
+    Ok(value.get("ok").and_then(Value::as_bool).unwrap_or(false))
 }
 
 /// `POST /api/app/check-update?force=true|false`
@@ -604,5 +675,34 @@ mod tests {
         let err = parse::<UpdateInfo>(serde_json::json!({ "ok": false, "error": "nope" }), "update check")
             .unwrap_err();
         assert!(err.starts_with("Unexpected update check response"));
+    }
+
+    #[test]
+    fn download_task_status_parses_daemon_map_and_tolerates_unknown_phase() {
+        let map: std::collections::HashMap<String, DownloadTaskStatus> = serde_json::from_str(
+            r#"{
+                "123": {"pubfileid":"123","status":"Connecting as Auto...","account":"Auto","phase":"running","progress":12.5},
+                "456": {"pubfileid":"456","status":"Completed","account":"Auto","phase":"completed","progress":100.0},
+                "789": {"pubfileid":"789","phase":"future_phase"},
+                "000": {}
+            }"#,
+        )
+        .unwrap();
+        assert_eq!(map["123"].phase, DownloadTaskPhase::Running);
+        assert_eq!(map["123"].progress, Some(12.5));
+        assert_eq!(map["456"].phase, DownloadTaskPhase::Completed);
+        assert_eq!(map["789"].phase, DownloadTaskPhase::Unknown);
+        assert_eq!(map["000"].phase, DownloadTaskPhase::Unknown);
+        assert_eq!(map["000"].progress, None);
+    }
+
+    #[test]
+    fn cancel_response_distinguishes_confirmed_finished_and_error() {
+        assert!(download_cancel_outcome(&serde_json::json!({ "ok": true, "pubfileid": "1" })).unwrap());
+        assert!(!download_cancel_outcome(&serde_json::json!({ "ok": false, "pubfileid": "1" })).unwrap());
+        assert_eq!(
+            download_cancel_outcome(&serde_json::json!({ "ok": false, "error": "Task is not active" })).unwrap_err(),
+            "Task is not active"
+        );
     }
 }

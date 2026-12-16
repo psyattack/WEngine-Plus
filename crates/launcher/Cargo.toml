@@ -10,5 +10,6 @@ qrcode.workspace = true
 reqwest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+url.workspace = true
 wengine-core = { path = "../core" }
 windows-sys.workspace = true

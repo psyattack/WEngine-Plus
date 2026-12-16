@@ -31,7 +31,7 @@
 WEngine-Plus 由三个部分组成，它们以**单个可执行文件** `WEngine-Plus.exe` 的形式发布：
 
 - **启动器** — 基于 GPUI Kit 的原生窗口。它负责定位 Wallpaper Engine，启用、修复或停用前端补丁，
-  管理自动启动与守护进程，并负责主题、语言、更新检查设置、更新下载与安装、Steam 登录和下载账号。
+  管理自动启动与守护进程，并负责按链接或 ID 手动下载、主题、语言、更新检查设置、更新下载与安装、Steam 登录和下载账号。
 - **守护进程** — `WEngine-Plus.exe --daemon`，运行在 `127.0.0.1:43196` 的无窗口本地 HTTP 服务。
   它通过 HTTPS 浏览 Steam 创意工坊，使用 DepotDownloaderMod 下载内容，使用 RePKG 解包场景，维护
   本地元数据数据库，并管理 Steam 会话和下载账号。它独立于 Wallpaper Engine 运行：启用后，除非你
@@ -60,7 +60,7 @@ flowchart LR
     end
 
     subgraph Launcher["WEngine-Plus.exe — desktop launcher (GPUI Kit)"]
-        UI["Overview · Settings · Updates · About"]
+        UI["Overview · Downloads · Settings · Updates · About"]
         Lifecycle["Patch, autostart and daemon control"]
         Updater["GitHub release updater"]
     end
@@ -91,14 +91,22 @@ flowchart LR
 
 ## 功能特性
 
-* **桌面启动器** — 一个原生窗口集成了概览、设置、更新和关于。概览会自动查找 Wallpaper Engine
+* **桌面启动器** — 一个原生窗口集成了概览、下载、设置、更新和关于。概览会自动查找 Wallpaper Engine
   （运行中的进程、注册表和 Steam 库、常见路径）或接受手动选择的文件夹，显示补丁、守护进程和自动
   启动状态，并只提供当前唯一合适的操作：**启用**、**修复补丁**或**停用**。旁边的链接样式按钮
-  **打开 Wallpaper Engine** 可在不更改补丁或服务的情况下启动 Wallpaper Engine 界面。侧边栏只有四个
+  **打开 Wallpaper Engine** 可在不更改补丁或服务的情况下启动 Wallpaper Engine 界面。侧边栏只有五个
   导航标签，
   没有徽标、品牌、应用版本或守护进程指示；版本和保证支持说明（“保证支持：Wallpaper Engine
   2.9.23”）位于**关于**页面，同一说明也出现在“较旧/较新”兼容性提示中。守护进程状态显示在概览页的
   **服务状态**卡片中，以及页面右上角的小型“运行中/已停止”徽标上。
+* **从启动器手动下载** — **下载**标签页可接受任意混合的 Steam 创意工坊链接和数字 ID（以空格、逗号或
+  换行分隔），并预览可识别的条目、重复项和无法识别的片段。支持的链接包括
+  `steamcommunity.com/sharedfiles/filedetails/?id=…`、`/workshop/filedetails/` 形式以及
+  `steam://url/CommunityFilePage/…`。每批最多可包含 200 个不重复的壁纸；最多同时通过守护进程使用
+  所选下载账户下载三个，与常规创意工坊下载按钮完全相同。每个队列行显示阶段、进度、账户和最新的
+  守护进程状态行，并可取消；失败或已取消的行可以重试，已结束的行可以清除。该标签页在守护进程
+  运行时可用；停止守护进程会中断未完成的行，之后仍可重试。启动器关闭后，守护进程已接受的下载会
+  继续运行，但仍在启动器本地队列中等待的条目不会启动。
 * **一键启用与干净停用** — 启用会写入或修复带有独立令牌的覆盖层，注册 `WEngine-Plus` 自动启动项，启动
   守护进程，并在 Wallpaper Engine 原本运行时重新启动它。停用会停止守护进程、移除自动启动项、恢复原始
   `scripts.js` 并删除脚本目录中的 WEngine-Plus 文件，然后在 Wallpaper Engine 原本运行时重新启动它。

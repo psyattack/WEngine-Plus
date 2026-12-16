@@ -8381,6 +8381,7 @@ dependencies = [
  "reqwest 0.13.5",
  "serde",
  "serde_json",
+ "url",
  "wengine-core",
  "windows-sys 0.101.0",
 ]

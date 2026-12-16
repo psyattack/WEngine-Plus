@@ -64,7 +64,7 @@ flowchart LR
     end
 
     subgraph Launcher["WEngine-Plus.exe — desktop launcher (GPUI Kit)"]
-        UI["Overview · Settings · Updates · About"]
+        UI["Overview · Downloads · Settings · Updates · About"]
         Lifecycle["Patch, autostart and daemon control"]
         Updater["GitHub release updater"]
     end
@@ -95,16 +95,27 @@ flowchart LR
 
 ## Features
 
-* **Desktop launcher** — Overview, Settings, Updates and About in one native window. Overview finds
+* **Desktop launcher** — Overview, Downloads, Settings, Updates and About in one native window. Overview finds
   Wallpaper Engine automatically (running process, registry and Steam libraries, common paths) or
   takes a custom folder, shows patch, daemon and autostart state, and offers the one action that
   applies: **Enable**, **Fix patch** or **Disable**. Next to it, a link-styled **Open Wallpaper
   Engine** button launches the Wallpaper Engine interface without changing the patch or service.
-  The sidebar has only the four navigation tabs —
+  The sidebar has only the five navigation tabs —
   no logo, branding, app version or daemon indicator; the version and guaranteed-support line
   ("Guaranteed support: Wallpaper Engine 2.9.23") are on **About**, and the same line appears in the
   Older/Newer compatibility notices. Daemon state is shown in Overview's **Service status** card and
   as a small Running/Stopped badge in the page header.
+* **Manual downloads from the launcher** — the **Downloads** tab accepts Steam Workshop links and
+  numeric IDs in any mix (separated by spaces, commas or new lines) and previews recognized entries,
+  duplicates and invalid fragments. Supported links include
+  `steamcommunity.com/sharedfiles/filedetails/?id=…`, the `/workshop/filedetails/` form and
+  `steam://url/CommunityFilePage/…`. A batch can contain up to 200 unique wallpapers; up to three
+  download at once through the daemon with the selected download account, exactly like the normal
+  Workshop Download button. Each queue row shows its phase, progress, account and latest daemon
+  status line and can be cancelled; failed or cancelled rows can be retried and finished rows
+  cleared. The tab works while the daemon runs; stopping it interrupts unfinished rows, which stay
+  retryable afterwards. Downloads already accepted by the daemon keep running if the launcher
+  closes, but items still waiting in its local queue are not started.
 * **One-click enable and clean disable** — Enable writes or repairs the overlay with a per-install
   token, registers the `WEngine-Plus` autostart entry, starts the daemon and restarts Wallpaper
   Engine if it was running. Disable stops the daemon, removes autostart, restores the original

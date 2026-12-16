@@ -49,8 +49,10 @@ daemon starts, and the readiness check the launcher and overlay run.
 - No response contains the API token, cookies, passwords or file contents.
 
 The overlay calls its subset of these routes through `window.WengineHelper`; the mapping is at the
-end of this document. The launcher's own client calls the Steam auth, download-account and
-plugin/.NET status routes described below.
+end of this document. The launcher's own client calls the Steam auth, download-account,
+plugin/.NET status, app update/open and Workshop download routes described below; its **Downloads**
+tab uses the existing download routes to run manual link/ID batches (at most three concurrent
+`POST /api/workshop/download` requests from the launcher).
 
 ## Service
 
@@ -305,7 +307,13 @@ The overlay compensates for the Workshop author view by aggregating the author's
 received. The overlay does not send creation-date bounds.
 
 Downloads run as child processes: the route returns once the task is registered, and progress is
-polled from `/api/workshop/download/all`. Extraction resolves the package from the wallpaper directory
+polled from `/api/workshop/download/all`. The launcher's **Downloads** tab reuses
+`POST /api/workshop/download`, `GET /api/workshop/download/all` and
+`POST /api/workshop/download/cancel` without changing their contract: it parses pasted Workshop
+links or numeric IDs itself, sends only validated IDs, limits itself to three concurrent starts and
+keeps queued-but-not-yet-started rows in launcher memory. Such waiting rows do not appear in the
+daemon's task map until their `POST` is accepted; accepted tasks have the ordinary `TaskStatus`
+shape below. The task map remains in memory for the daemon process lifetime. Extraction resolves the package from the wallpaper directory
 or the supplied `file` and writes into the wallpaper directory or `<output_dir>\<pubfileid>`;
 `extract/check` runs the same lookup without starting a task. Deletion accepts `file`, a pubfile id or
 both; a path is accepted only as a direct child of a known wallpaper root and must look like a

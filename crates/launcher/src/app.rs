@@ -10,6 +10,7 @@ use gpui_kit::component::{
     ActiveTheme, IconName, Theme, ThemeMode, WindowExt,
     h_flex,
     button::{Button, ButtonVariants},
+    input::{InputEvent, TextareaState},
     v_flex,
 };
 use gpui_kit::*;
@@ -28,6 +29,7 @@ use wengine_core::{log_error, log_info, log_warn};
 use crate::api::{self, AccountsData, AuthStatus, DotnetStatus, PluginStatus};
 use crate::assets::AppAssets;
 use crate::dialogs;
+use crate::downloads::DownloadsState;
 use crate::i18n::{fmt, t, Lang};
 use crate::logic::{
     self, ActionState, AutostartView, CompatView, IssueView, PatchStateView, PatchView,
@@ -63,6 +65,7 @@ pub(crate) struct LauncherEnv {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Page {
     Overview,
+    Downloads,
     Settings,
     Updates,
     About,
@@ -72,6 +75,7 @@ impl Page {
     pub(crate) fn title_key(self) -> &'static str {
         match self {
             Page::Overview => "page.overview.title",
+            Page::Downloads => "page.downloads.title",
             Page::Settings => "page.settings.title",
             Page::Updates => "page.updates.title",
             Page::About => "page.about.title",
@@ -81,6 +85,7 @@ impl Page {
     pub(crate) fn subtitle_key(self) -> &'static str {
         match self {
             Page::Overview => "page.overview.subtitle",
+            Page::Downloads => "page.downloads.subtitle",
             Page::Settings => "page.settings.subtitle",
             Page::Updates => "page.updates.subtitle",
             Page::About => "page.about.subtitle",
@@ -636,6 +641,9 @@ pub(crate) struct Launcher {
     pub(crate) update_polling: bool,
     pub(crate) update_ui_error: Option<UpdateUiError>,
     pub(crate) update_ui_notice: Option<&'static str>,
+    pub(crate) downloads: DownloadsState,
+    pub(crate) downloads_input: Entity<TextareaState>,
+    _downloads_input_subscription: Subscription,
     /// `checked_at` of the `update-cache.json` last hydrated into `update_info`; `None` when never
     /// hydrated, `Some(None)` when hydrated from a cache without a timestamp.
     last_cache_stamp: Option<Option<u64>>,
@@ -651,6 +659,19 @@ impl Launcher {
                 apply_theme_preference(ThemePreference::System, window, cx);
             }
         });
+        let downloads_input = cx.new(|cx| {
+            TextareaState::new(window, cx)
+                .placeholder(t(lang, "downloads.input.placeholder"))
+                .auto_grow(4, 8)
+        });
+        let downloads_input_subscription = cx.subscribe(
+            &downloads_input,
+            |this: &mut Self, _, event: &InputEvent, cx| {
+                if matches!(event, InputEvent::Change) {
+                    this.downloads_input_changed(cx);
+                }
+            },
+        );
         let mut this = Self {
             env,
             lang,
@@ -675,6 +696,9 @@ impl Launcher {
             update_polling: false,
             update_ui_error: None,
             update_ui_notice: None,
+            downloads: DownloadsState::default(),
+            downloads_input,
+            _downloads_input_subscription: downloads_input_subscription,
             last_cache_stamp: None,
             _appearance_subscription: appearance_subscription,
         };
@@ -742,6 +766,7 @@ impl Launcher {
             let _ = self.hydrate_update_from_cache(cx);
         }
         self.start_poll_loop(cx);
+        self.start_downloads_poll_loop(cx);
     }
 
     /// Every ~2 s: refresh health, and when Settings is visible and the daemon runs, refresh
@@ -814,6 +839,9 @@ impl Launcher {
             );
         if cleared_stale_error {
             self.update_ui_error = None;
+        }
+        if !self.snapshot.daemon_running && self.downloads.interrupt_unfinished() {
+            cx.notify();
         }
         if changed || cleared_stale_error {
             cx.notify();
@@ -903,6 +931,7 @@ impl Launcher {
                     self.refresh_settings_async(cx);
                 }
             }
+            Page::Downloads => {}
             Page::Updates => {
                 if self.config.check_updates_on_startup
                     && self.update_info.is_none()
@@ -922,13 +951,21 @@ impl Launcher {
         }
     }
 
-    pub(crate) fn set_language(&mut self, lang: Lang, cx: &mut Context<Self>) {
+    pub(crate) fn set_language(
+        &mut self,
+        lang: Lang,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.lang == lang {
             return;
         }
         self.lang = lang;
         self.config.language = Some(lang.code().to_string());
         let _ = self.persist_config();
+        self.downloads_input.update(cx, |input, cx| {
+            input.set_placeholder(t(lang, "downloads.input.placeholder"), window, cx);
+        });
         cx.notify();
     }
 
@@ -1718,6 +1755,7 @@ impl Render for Launcher {
                                     .gap(rems(1.0))
                                     .child(match page {
                                         Page::Overview => self.render_overview(&theme, cx),
+                                        Page::Downloads => self.render_downloads(&theme, cx),
                                         Page::Settings => self.render_settings(&theme, cx),
                                         Page::Updates => self.render_updates(&theme, cx),
                                         Page::About => self.render_about(&theme, cx),

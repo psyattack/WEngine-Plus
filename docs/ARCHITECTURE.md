@@ -4,7 +4,7 @@ WEngine-Plus is one Windows executable, `WEngine-Plus.exe`, with three cooperati
 
 ```
 Wallpaper Engine UI (CEF, http://wpx.internal)         WEngine-Plus.exe (GPUI Kit launcher)          GitHub Releases
-  scripts.js      pristine frontend + one loader line    Overview · Settings · Updates · About         releases + assets
+  scripts.js      pristine frontend + one loader line    Overview · Downloads · Settings · Updates · About   releases + assets
   wengine-plus.js WEP overlay                            patch / autostart / daemon control
         |                                                        |                                              |
         | HTTP 127.0.0.1:43196, X-Wengine-Client: <token>       | patch files, HKCU Run value, spawn/stop    | HTTPS check,
@@ -104,8 +104,8 @@ cleans stale update artifacts in the program and data directories
 (`update::cleanup_stale_artifacts(program_dir, data_dir)`), creates the `Updater` with the data
 directory, the executable path and the root app version, and opens one GPUI Kit window (about
 1040×720, minimum 900×620, `assets/logo.png` embedded through a custom `AssetSource` over the kit's
-`AllAssets`). The window is a sidebar shell with **Overview**, **Settings**, **Updates** and
-**About**. `render_sidebar` renders only the four tabs — no logo or branding block, no footer, no
+`AllAssets`). The window is a sidebar shell with **Overview**, **Downloads**, **Settings**, **Updates**
+and **About**. `render_sidebar` renders only the five tabs — no logo or branding block, no footer, no
 app version, no guaranteed-support line and no daemon indicator. `app.version` ("Version {version}")
 is shown only on **About**; `app.built_for` ("Guaranteed support: Wallpaper Engine 2.9.23") appears
 there and in the Older/Newer compatibility notices. The page header (top-right, next to the user
@@ -115,8 +115,8 @@ configured appearance preference (`theme`: `system`, `dark` or `light`, default 
 when the window is created; `System` follows the Windows app mode and is re-synced when the window
 appearance changes.
 
-Rendering lives in `views.rs`, dialog content in `dialogs.rs`, release-notes markdown rendering in
-`markdown.rs`; `app.rs` owns the view state,
+Rendering lives in `views.rs`, dialog content in `dialogs.rs`, manual download parsing/queue logic in
+`downloads.rs`, release-notes markdown rendering in `markdown.rs`; `app.rs` owns the view state,
 background orchestration and the GPUI bootstrap. No blocking work runs on the UI thread: patch,
 autostart, process, service and update calls and the launcher's blocking HTTP client all run in
 `cx.background_spawn` tasks whose results are applied back on the UI thread. There is no Tokio
@@ -293,6 +293,108 @@ the UI labels the action as repair. The steps run in a background task and repor
   background/unattended install and no auto-install setting. See
   [Automatic update checks](#automatic-update-checks).
 
+### Downloads page
+
+The **Downloads** tab (`Page::Downloads`, `crates/launcher/src/downloads.rs`) is a manual batch queue
+for Workshop wallpapers. It reuses the daemon's existing ordinary download pipeline and adds no API
+route, process model or persistent file (the router stays at 39 routes). Downloads use the selected
+download account and land in `<WE>\projects\myprojects\<id>` exactly like the overlay's Download
+button; this tab does not extract packages or fetch metadata.
+
+**Availability and input.** The form is shown only while the daemon is running. When it is stopped,
+the page shows an informational notice (no Enable shortcut); existing rows remain visible read-only.
+`TextareaState` is owned by the launcher and subscribed to `InputEvent::Change`; the localized
+placeholder is refreshed when the language changes. Input is split on whitespace, commas and
+semicolons, so links and IDs can be mixed and spread over lines. `parse_download_input` recognizes:
+
+- bare decimal published-file IDs (1–20 ASCII digits, matching the daemon's id sanitizer);
+- Steam Community links on `steamcommunity.com` or `www.steamcommunity.com` (HTTP/HTTPS, optional
+  scheme) whose path is `/sharedfiles/filedetails` or `/workshop/filedetails` and whose query
+  carries exactly one decimal `id` value; other query parameters are ignored;
+- `steam://url/CommunityFilePage/<id>` links.
+
+Userinfo, non-default ports, unrelated hosts/paths, malformed IDs and duplicate `id` parameters are
+rejected. A link is only parsed for an ID and is never requested by the launcher, so arbitrary URLs
+cannot turn the tab into a downloader or SSRF primitive. Outer quotes/brackets and trailing sentence
+punctuation are tolerated. IDs are kept verbatim (including leading zeros) and deduplicated in
+first-seen order. Each batch accepts up to `MAX_BATCH_ITEMS = 200` unique IDs; further unique valid
+IDs are counted as overflow. Invalid fragments and overflow are reported in bounded preview text
+(first eight invalid fragments, the rest counted); raw input is never logged.
+
+On input changes the preview shows the number of recognized IDs, skipped duplicates, overflow and
+unrecognized fragments. The primary **Download** button is disabled when no valid ID is recognized.
+Submitting queues every valid unique ID: an ID already unfinished in the queue is skipped and
+reported, while a terminal row from an earlier batch is reset and reused. If anything was queued,
+the textarea is cleared and the queue is pumped immediately; if every recognized ID was already
+unfinished, the input is kept and a notice explains why nothing was added.
+
+**Queue and parallelism.** `DownloadsState` keeps rows in submission order. A row's phase is
+`Pending` (launcher queue), `Launching` (`POST /api/workshop/download` in flight), `Queued`
+(accepted, awaiting the first task-map snapshot), `Starting`/`Running` (daemon `TaskStatus`),
+`Completed`, `Failed` or `Cancelled`. `MAX_PARALLEL_DOWNLOADS = 3` bounds the slots occupied by
+`Launching`/`Queued`/`Starting`/`Running` rows. The pump fills free slots from the first `Pending`
+row; a slot is released only when the start request is rejected or the daemon reports a terminal
+state (or the row is invalidated by daemon loss). Accepted downloads are therefore parallel within
+the limit, while later rows wait without spawning any child process. The queue itself is launcher
+memory; only accepted tasks appear in the daemon's in-memory task map.
+
+Accepted rows poll `GET /api/workshop/download/all` every 700 ms through the blocking API client.
+Polling runs while the page is visible or any row still needs progress, only while the snapshot says
+the daemon runs, and at most one request is in flight. Each request gets a `poll_seq`; accepting a
+launch records the current sequence as `poll_after_seq`, so a task-map response requested before
+the launch was accepted cannot describe the new run. Launch/cancel/retry responses carry a
+per-attempt token; retries and daemon-offline recovery allocate new attempts, so late responses
+from an older request are ignored. These guards prevent a stale `Running`/`Failed`/`Cancelled`
+snapshot from reviving or overwriting a newer retry.
+
+The first successful poll while the page is visible adopts active (`starting`/`running`) daemon
+tasks that are not already rows — for example downloads started from the overlay or before this
+launcher window opened — once and in ID order. Terminal daemon records are not replayed as manual
+history. While running, the launcher updates each row's phase, `progress`, account and latest
+status line from the map. Because daemon tasks are in-memory only, an accepted row missing from
+three consecutive fresh polls is treated as interrupted rather than waiting forever after a fast
+daemon restart.
+
+**Actions, failures and lifetime.**
+
+- **Cancel** — a `Pending` row becomes `Cancelled` locally and frees no daemon resources. For
+  `Queued`/`Starting`/`Running` rows the button sets a cancelling flag and calls
+  `POST /api/workshop/download/cancel`; a confirmed result marks the row `Cancelled` and pumps the
+  next pending item. `ok:false` clears the flag and lets the next poll report the actual terminal
+  state. A request error clears the flag and shows an action alert. Cancellation is unavailable
+  during the short `Launching` request, because the daemon has not confirmed registration yet.
+- **Retry** — each `Failed` or `Cancelled` row offers **Retry**; **Retry failed** resets all
+  `Failed` rows together. Both are available only while the daemon runs. Retrying allocates a new
+  attempt, clears the row's error/progress/account/status and puts it back in the pending queue.
+  Rows rejected by `POST /api/workshop/download` store that daemon error and have no daemon task.
+- **Clear finished** — removes terminal (`Completed`/`Failed`/`Cancelled`) rows from the local list;
+  it never deletes downloaded files or touches daemon tasks, and cleared rows do not reappear.
+- **Daemon stops** — when the launcher snapshot says the daemon is not running, every unfinished row
+  (`Pending` through `Running`) becomes `Failed` with the localized interrupted message; attempts
+  are invalidated and pending items are not resumed automatically. The daemon terminates its child
+  tools on shutdown, so active tasks are already gone. After the daemon returns, affected rows can be
+  retried. A `Failed` row whose stored daemon status line is the generic `"Failed"` shows the
+  localized explanation; a specific daemon line (for example a spawn error) is shown instead.
+- **Launcher closes** — tasks already accepted by the daemon belong to the daemon and keep running;
+  reopening the launcher imports them while active. Rows still `Pending` (or a start request not
+  yet accepted) exist only in the launcher and are not resumed automatically.
+
+**Rendering and status.** The form card contains the title/description, multiline textarea,
+capacity/concurrency hint and inline preview states (ready count with duplicates, overflow warning,
+invalid fragments, "already queued" notice), followed by the primary **Download** button. The queue
+card shows a summary (`N of M completed` plus active, waiting, failed and cancelled counts), a
+spinner while work is active, an overall progress bar and a bounded scrolling list (maximum height
+about 22 rem) of row cards. Overall progress counts completed rows plus actual progress of active
+Starting/Running rows, capped below their terminal value; failed and cancelled rows do not
+contribute, so the bar reflects downloaded work rather than rows merely processed. Each row has a
+phase icon and semantic tag (Queued, Starting, Downloading, Cancelling, Completed, Failed,
+Cancelled), the ID, optional `Account: …`, the cleaned/truncated daemon status line with percentage
+while Starting/Running, its own progress bar for those phases, and a trailing Cancel or Retry
+button. Failed rows show the error inline in the danger color. Poll/action alerts appear at the top
+of the queue card while online. Footer buttons are **Retry failed** (only with failed rows while
+online) and **Clear finished** (when any terminal row exists). Progress elements carry localized
+accessible labels. All copy lives in the launcher's EN/RU/ZH table (282 keys).
+
 ### Settings
 
 The Settings page hosts the launcher's preferences and the two daemon-backed account cards. Its cards
@@ -444,7 +546,7 @@ release notes appear only inside the download confirmation dialog.
   release has a URL). There is no "Update available" tag or description, no release name or
   release-notes preview (notes live only in the dialog), and no up-to-date row or tag: when the
   latest version is installed the page shows only the current/latest version row and the Check
-  button. The launcher table holds 239 keys, including `updates.waiting_install` and
+  button. The launcher table holds 282 keys, including `updates.waiting_install` and
   `updates.daemon_required`. The idle hint shown before any result stays.
 
 ### Automatic update checks
@@ -1687,7 +1789,7 @@ and `zh-chs` each hold the same **126 keys** in the same order; `zh-cht` falls b
 `ui_wep_update_available` (`New version {{version}} available` / `Доступна новая версия
 {{version}}` / `发现新版本 {{version}}`) is the first key, immediately followed by
 `ui_wep_daemon_offline` ("Daemon is not responding" / «Демон не отвечает» / «守护进程无响应») for
-the badge's warning chip. The launcher's own table holds 239 keys.
+the badge's warning chip. The launcher's own table holds 282 keys.
 
 Workshop tag labels are resolved by the overlay, not the daemon: a tag maps to
 `ui_workshop_tags_<normalized tag>`, age ratings map to `ui_workshop_tags_rating_*`, and the tags the

@@ -113,8 +113,8 @@ disabled with an explanation: verify Wallpaper Engine's files in Steam, then reo
   **Autostart** (Current / Not set / Outdated, with the stale command), and **Frontend patch**
   (Installed / Not installed / Repair required). "Enabled" in the hero means all three are in the
   good state. The page header (top-right, next to the user icon) repeats the daemon state as a green
-  **Running** or neutral **Stopped** badge. The sidebar contains only the four navigation tabs
-  (Overview, Settings, Updates, About) — no app version, guaranteed-support line or daemon indicator.
+  **Running** or neutral **Stopped** badge. The sidebar contains only the five navigation tabs
+  (Overview, Downloads, Settings, Updates, About) — no app version, guaranteed-support line or daemon indicator.
   The app version and the guaranteed-support line ("Guaranteed support: Wallpaper Engine 2.9.23")
   are on **About**; the same wording appears in the Older/Newer compatibility notices.
 - The **hero** on Overview shows one icon, a heading and a sentence, with no separate "Active" badge:
@@ -374,6 +374,57 @@ To downgrade manually, install the older release; if the new version already rew
 with a newer overlay, run **Fix patch** afterwards so the files match the build you are running. An
 older build may not understand newer data files; keep a copy of the data folder if you need to
 preserve settings.
+
+## Manual downloads from the launcher
+
+### How do I download wallpapers by link or ID from the launcher?
+
+Open the **Downloads** tab while the daemon is running. Paste one or more Steam Workshop links,
+numeric Workshop IDs, or a mixture of both into the text box; separate entries with spaces, commas
+or new lines. The launcher accepts:
+
+- a number such as `1234567890` (the published-file ID up to 20 digits);
+- `https://steamcommunity.com/sharedfiles/filedetails/?id=1234567890` or the
+  `http://www.steamcommunity.com/workshop/filedetails/?id=…` form, with or without the scheme and
+  with optional extra query parameters;
+- `steam://url/CommunityFilePage/1234567890`.
+
+Links to other sites, profiles or non-Workshop pages are not recognized. The tab targets individual
+Workshop wallpapers, not collections: collection links share the same URL shape, but their numeric
+ID is not downloadable as a wallpaper. A link is only read for its numeric ID; the launcher does not
+fetch it. The preview under the text box shows
+how many items are ready, how many duplicates were skipped and which fragments were not recognized.
+Press **Download** to queue the recognized wallpapers. Up to 200 unique items are accepted in one
+batch, and the input box is cleared after something was queued. The chosen download account and
+destination are the same as for the ordinary Download button in the Workshop browser
+(`<Wallpaper Engine>\projects\myprojects\<id>`); the tab itself does not extract packages.
+
+### What do the queue statuses and buttons mean, and how parallel are downloads?
+
+At most **three** wallpapers from the launcher queue are downloaded at once; later rows wait as
+**Queued** and start automatically as slots become free. The summary shows how many of the batch
+are completed, in progress, waiting, failed or cancelled, plus an overall progress bar. Each row
+shows its stage, current percentage and latest daemon status line, the account in use and its own
+progress bar. Stages are **Queued** (waiting for a free slot), **Starting** (the start request and
+the daemon's first report), **Downloading**, **Cancelling**, **Completed**, **Failed** and
+**Cancelled**.
+
+**Cancel** stops an active row through the daemon or drops a waiting row locally. **Retry** on a
+failed or cancelled row puts it back in the queue; **Retry failed** does this for every failed row
+while the daemon is running. **Clear finished** only removes completed, failed and cancelled rows
+from the list — it never deletes downloaded wallpapers. A failed row shows the reason inline; common
+reasons are unavailable runtime components, rejected download credentials or an interrupted task.
+
+### What happens if the daemon stops or I close the launcher?
+
+The **Downloads** form is only available while the daemon runs; otherwise the tab explains that the
+daemon is required and keeps any existing rows read-only. If the daemon stops while downloads are
+unfinished, active rows and rows still waiting in the launcher queue are marked failed as
+interrupted. They are not resumed automatically; after the daemon is running again use **Retry** or
+**Retry failed**. If the launcher window closes, wallpapers already accepted by the daemon keep
+downloading in the daemon, and reopening the launcher's **Downloads** tab picks up those active
+tasks. Wallpapers still waiting in the launcher's local queue (not yet accepted by the daemon) are
+not started while it is closed. The queue itself is not persisted between launcher runs.
 
 ## Uninstalling and resetting
 

@@ -6,6 +6,7 @@ use gpui_kit::component::{
     alert::Alert,
     button::{Button, ButtonVariants},
     h_flex,
+    input::Textarea,
     label::Label,
     progress::Progress,
     spinner::Spinner,
@@ -26,6 +27,10 @@ use crate::app::{
     UpdateUiError,
 };
 use crate::assets::LOGO_PATH;
+use crate::downloads::{
+    DownloadError, DownloadItem, DownloadPhase, DownloadStats, MAX_BATCH_ITEMS,
+    MAX_PARALLEL_DOWNLOADS,
+};
 use crate::i18n::{fmt, t, Lang};
 use crate::logic::{
     self, AutostartView, CompatView, HeroStatus, IssueView, PatchStateView, PrimaryAction,
@@ -174,6 +179,7 @@ impl Launcher {
                 v_flex()
                     .gap(rems(0.25))
                     .child(self.nav_item(Page::Overview, "nav.overview", IconName::LayoutDashboard, theme, cx))
+                    .child(self.nav_item(Page::Downloads, "nav.downloads", IconName::ArrowDown, theme, cx))
                     .child(self.nav_item(Page::Settings, "nav.settings", IconName::Settings, theme, cx))
                     .child(self.nav_item(Page::Updates, "nav.updates", IconName::RefreshCw, theme, cx))
                     .child(self.nav_item(Page::About, "nav.about", IconName::Info, theme, cx)),
@@ -193,6 +199,7 @@ impl Launcher {
         let active = self.page == page;
         let id = match page {
             Page::Overview => "nav-overview",
+            Page::Downloads => "nav-downloads",
             Page::Settings => "nav-settings",
             Page::Updates => "nav-updates",
             Page::About => "nav-about",
@@ -270,6 +277,613 @@ impl Launcher {
                     .child(daemon_tag),
             )
             .into_any_element()
+    }
+}
+
+// ── Downloads ────────────────────────────────────────────────────────────────────────────────
+
+impl Launcher {
+    pub(crate) fn render_downloads(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let lang = self.lang;
+        let online = self.snapshot.daemon_running;
+        let mut root = v_flex().w_full().gap(rems(1.0));
+        if online {
+            root = root.child(self.render_download_form(theme, cx));
+        } else {
+            root = root.child(
+                Alert::info(
+                    "downloads-daemon-required",
+                    t(lang, "downloads.daemon_required"),
+                )
+                .into_any_element(),
+            );
+        }
+        if online || !self.downloads.items.is_empty() {
+            root = root.child(self.render_download_queue(theme, cx));
+        }
+        root.into_any_element()
+    }
+
+    fn render_download_form(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let lang = self.lang;
+        let preview = &self.downloads.preview;
+        let mut panel = card(theme)
+            .child(card_title(
+                theme,
+                IconName::Plus,
+                t(lang, "downloads.form.title"),
+            ))
+            .child(muted(theme, t(lang, "downloads.form.desc")))
+            .child(
+                div()
+                    .text_sm()
+                    .font_medium()
+                    .child(t(lang, "downloads.input.label")),
+            )
+            .child(
+                Textarea::new(&self.downloads_input)
+                    .w_full()
+                    .aria_label(t(lang, "downloads.input.label")),
+            )
+            .child(muted(
+                theme,
+                fmt(
+                    lang,
+                    "downloads.input.hint",
+                    &[
+                        ("max_items", &MAX_BATCH_ITEMS.to_string()),
+                        ("parallel", &MAX_PARALLEL_DOWNLOADS.to_string()),
+                    ],
+                ),
+            ));
+
+        if preview.valid_count > 0 {
+            let mut summary = fmt(
+                lang,
+                "downloads.ready",
+                &[("count", &preview.valid_count.to_string())],
+            );
+            if preview.duplicates > 0 {
+                summary.push_str(" · ");
+                summary.push_str(&fmt(
+                    lang,
+                    "downloads.duplicates_skipped",
+                    &[("count", &preview.duplicates.to_string())],
+                ));
+            }
+            panel = panel.child(
+                h_flex()
+                    .w_full()
+                    .gap_2()
+                    .items_center()
+                    .child(
+                        Icon::new(IconName::CircleCheck)
+                            .flex_none()
+                            .text_color(theme.success),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_sm()
+                            .text_color(theme.success)
+                            .whitespace_normal()
+                            .child(summary),
+                    ),
+            );
+            if preview.overflow > 0 {
+                panel = panel.child(
+                    h_flex()
+                        .w_full()
+                        .gap_2()
+                        .items_center()
+                        .child(
+                            Icon::new(IconName::TriangleAlert)
+                                .flex_none()
+                                .text_color(theme.warning),
+                        )
+                        .child(
+                            div()
+                                .flex_1()
+                                .min_w_0()
+                                .text_sm()
+                                .text_color(theme.warning)
+                                .whitespace_normal()
+                                .child(fmt(
+                                    lang,
+                                    "downloads.overflow",
+                                    &[
+                                        ("limit", &MAX_BATCH_ITEMS.to_string()),
+                                        ("count", &preview.overflow.to_string()),
+                                    ],
+                                )),
+                        ),
+                );
+            }
+        }
+
+        if !preview.invalid.is_empty() {
+            let mut details = v_flex()
+                .flex_1()
+                .min_w_0()
+                .gap(rems(0.125))
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(theme.warning)
+                        .whitespace_normal()
+                        .child(fmt(
+                            lang,
+                            "downloads.invalid",
+                            &[("items", &preview.invalid.join(", "))],
+                        )),
+                );
+            if preview.invalid_overflow > 0 {
+                details = details.child(muted(
+                    theme,
+                    fmt(
+                        lang,
+                        "downloads.invalid_more",
+                        &[("count", &preview.invalid_overflow.to_string())],
+                    ),
+                ));
+            }
+            panel = panel.child(
+                h_flex()
+                    .w_full()
+                    .gap_2()
+                    .items_center()
+                    .child(
+                        Icon::new(IconName::TriangleAlert)
+                            .flex_none()
+                            .text_color(theme.warning),
+                    )
+                    .child(details),
+            );
+        }
+
+        if let Some(notice) = &self.downloads.notice {
+            panel = panel.child(
+                h_flex()
+                    .w_full()
+                    .gap_2()
+                    .items_center()
+                    .child(
+                        Icon::new(IconName::Info)
+                            .flex_none()
+                            .text_color(theme.muted_foreground),
+                    )
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .text_sm()
+                            .text_color(theme.muted_foreground)
+                            .whitespace_normal()
+                            .child(notice.text(lang)),
+                    ),
+            );
+        }
+
+        panel.child(
+            h_flex()
+                .w_full()
+                .gap_3()
+                .items_center()
+                .flex_wrap()
+                .child(
+                    Button::new("downloads-submit")
+                        .primary()
+                        .icon(IconName::ArrowDown)
+                        .label(t(lang, "downloads.submit"))
+                        .disabled(preview.valid_count == 0)
+                        .on_click(cx.listener(|this, _, window, cx| {
+                            this.submit_downloads(window, cx)
+                        })),
+                ),
+        )
+        .into_any_element()
+    }
+
+    fn render_download_queue(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let lang = self.lang;
+        let online = self.snapshot.daemon_running;
+        let items = &self.downloads.items;
+        let stats = DownloadStats::from_items(items);
+        let mut body = v_flex().w_full().gap(rems(0.75));
+
+        if online {
+            if let Some(error) = &self.downloads.poll_error {
+                body = body.child(
+                    Alert::warning(
+                        "downloads-poll-error",
+                        fmt(lang, "downloads.queue.poll_error", &[("error", error)]),
+                    )
+                    .into_any_element(),
+                );
+            }
+            if let Some(error) = &self.downloads.action_error {
+                body = body.child(
+                    Alert::error(
+                        "downloads-action-error",
+                        fmt(lang, "downloads.queue.action_error", &[("error", error)]),
+                    )
+                    .into_any_element(),
+                );
+            }
+        }
+
+        if items.is_empty() {
+            body = body.child(muted(theme, t(lang, "downloads.queue.empty")));
+            return card(theme)
+                .child(card_title(
+                    theme,
+                    IconName::Inbox,
+                    t(lang, "downloads.queue.title"),
+                ))
+                .child(body)
+                .into_any_element();
+        }
+
+        let mut parts = vec![fmt(
+            lang,
+            "downloads.queue.completed_count",
+            &[
+                ("completed", &stats.completed.to_string()),
+                ("total", &stats.total.to_string()),
+            ],
+        )];
+        if stats.active > 0 {
+            parts.push(fmt(
+                lang,
+                "downloads.queue.active_count",
+                &[("count", &stats.active.to_string())],
+            ));
+        }
+        if stats.pending > 0 {
+            parts.push(fmt(
+                lang,
+                "downloads.queue.pending_count",
+                &[("count", &stats.pending.to_string())],
+            ));
+        }
+        if stats.failed > 0 {
+            parts.push(fmt(
+                lang,
+                "downloads.queue.failed_count",
+                &[("count", &stats.failed.to_string())],
+            ));
+        }
+        if stats.cancelled > 0 {
+            parts.push(fmt(
+                lang,
+                "downloads.queue.cancelled_count",
+                &[("count", &stats.cancelled.to_string())],
+            ));
+        }
+        let summary = parts.join(" · ");
+        body = body.child(
+            h_flex()
+                .w_full()
+                .gap_2()
+                .items_center()
+                .flex_wrap()
+                .when(stats.active > 0, |this| {
+                    this.child(Spinner::new().small().color(theme.primary))
+                })
+                .child(
+                    div()
+                        .text_sm()
+                        .text_color(theme.muted_foreground)
+                        .whitespace_normal()
+                        .child(summary),
+                ),
+        );
+        let overall_label = fmt(
+            lang,
+            "downloads.queue.overall_label",
+            &[
+                ("completed", &stats.completed.to_string()),
+                ("total", &stats.total.to_string()),
+            ],
+        );
+        body = body.child(
+            Progress::new("downloads-overall-progress")
+                .value(stats.overall_progress(items))
+                .color(theme.primary)
+                .w_full()
+                .accessibility_label(overall_label),
+        );
+
+        let rows: Vec<AnyElement> = items
+            .iter()
+            .map(|item| self.render_download_row(theme, item, cx))
+            .collect();
+        body = body.child(
+            div()
+                .id("downloads-queue-list")
+                .w_full()
+                .max_h(rems(22.0))
+                .overflow_y_scroll()
+                .child(v_flex().w_full().gap(rems(0.5)).children(rows)),
+        );
+
+        let show_retry = online && stats.failed > 0;
+        let show_clear = stats.has_finished();
+        if show_retry || show_clear {
+            let mut actions = h_flex().w_full().gap_2().items_center().flex_wrap();
+            if show_retry {
+                actions = actions.child(
+                    Button::new("downloads-retry-failed")
+                        .outline()
+                        .icon(IconName::RotateCw)
+                        .label(t(lang, "downloads.queue.retry_failed"))
+                        .on_click(cx.listener(|this, _, _, cx| this.retry_failed_downloads(cx))),
+                );
+            }
+            if show_clear {
+                actions = actions.child(
+                    Button::new("downloads-clear-finished")
+                        .ghost()
+                        .icon(IconName::Delete)
+                        .label(t(lang, "downloads.queue.clear_finished"))
+                        .on_click(cx.listener(|this, _, _, cx| this.clear_finished_downloads(cx))),
+                );
+            }
+            body = body.child(actions);
+        }
+
+        card(theme)
+            .child(card_title(
+                theme,
+                IconName::Inbox,
+                t(lang, "downloads.queue.title"),
+            ))
+            .child(body)
+            .into_any_element()
+    }
+
+    fn render_download_row(
+        &self,
+        theme: &Theme,
+        item: &DownloadItem,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let lang = self.lang;
+        let online = self.snapshot.daemon_running;
+        let cancelling = item.cancel_requested
+            && matches!(
+                item.phase,
+                DownloadPhase::Queued | DownloadPhase::Starting | DownloadPhase::Running
+            );
+        let (phase_key, tone, icon, icon_color) = if cancelling {
+            (
+                "downloads.phase.cancelling",
+                Tone::Warning,
+                IconName::LoaderCircle,
+                theme.warning,
+            )
+        } else {
+            match item.phase {
+                DownloadPhase::Pending => (
+                    "downloads.phase.queued",
+                    Tone::Neutral,
+                    IconName::Inbox,
+                    theme.muted_foreground,
+                ),
+                DownloadPhase::Launching | DownloadPhase::Queued | DownloadPhase::Starting => (
+                    "downloads.phase.starting",
+                    Tone::Info,
+                    IconName::LoaderCircle,
+                    theme.info,
+                ),
+                DownloadPhase::Running => (
+                    "downloads.phase.running",
+                    Tone::Info,
+                    IconName::ArrowDown,
+                    theme.info,
+                ),
+                DownloadPhase::Completed => (
+                    "downloads.phase.completed",
+                    Tone::Success,
+                    IconName::CircleCheck,
+                    theme.success,
+                ),
+                DownloadPhase::Failed => (
+                    "downloads.phase.failed",
+                    Tone::Danger,
+                    IconName::CircleAlert,
+                    theme.danger,
+                ),
+                DownloadPhase::Cancelled => (
+                    "downloads.phase.cancelled",
+                    Tone::Neutral,
+                    IconName::Ban,
+                    theme.muted_foreground,
+                ),
+            }
+        };
+
+        let mut detail: Option<String> = None;
+        let mut detail_color = theme.muted_foreground;
+        match item.phase {
+            DownloadPhase::Starting | DownloadPhase::Running => {
+                let mut line = String::new();
+                if let Some(progress) = item.progress {
+                    line.push_str(&format!("{}%", logic::clamp_progress(progress).round() as i32));
+                }
+                if !item.status_text.is_empty() {
+                    if !line.is_empty() {
+                        line.push_str(" · ");
+                    }
+                    line.push_str(&item.status_text);
+                }
+                if !line.is_empty() {
+                    detail = Some(line);
+                }
+            }
+            DownloadPhase::Failed => {
+                let line = match &item.error {
+                    Some(DownloadError::Interrupted) => {
+                        t(lang, "downloads.error.interrupted").to_string()
+                    }
+                    Some(DownloadError::Rejected(error)) => {
+                        fmt(lang, "downloads.error.rejected", &[("error", error)])
+                    }
+                    None if !item.status_text.is_empty()
+                        && !item.status_text.eq_ignore_ascii_case("Failed") =>
+                    {
+                        item.status_text.clone()
+                    }
+                    None => t(lang, "downloads.error.daemon_failed").to_string(),
+                };
+                detail = Some(line);
+                detail_color = theme.danger;
+            }
+            _ => {}
+        }
+
+        let mut info = v_flex()
+            .flex_1()
+            .min_w_0()
+            .gap(rems(0.25))
+            .child(
+                h_flex()
+                    .w_full()
+                    .gap_2()
+                    .items_center()
+                    .flex_wrap()
+                    .child(Icon::new(icon).text_color(icon_color))
+                    .child(
+                        div()
+                            .text_sm()
+                            .font_semibold()
+                            .child(item.id.clone()),
+                    )
+                    .child(tag(tone, t(lang, phase_key)))
+                    .when_some(
+                        item.account
+                            .as_deref()
+                            .filter(|account| !account.trim().is_empty()),
+                        |this, account| {
+                            this.child(
+                                div()
+                                    .text_xs()
+                                    .text_color(theme.muted_foreground)
+                                    .child(fmt(
+                                        lang,
+                                        "downloads.account",
+                                        &[("account", account)],
+                                    )),
+                            )
+                        },
+                    ),
+            );
+        if let Some(detail) = detail {
+            info = info.child(
+                div()
+                    .w_full()
+                    .min_w_0()
+                    .text_xs()
+                    .text_color(detail_color)
+                    .whitespace_normal()
+                    .child(detail),
+            );
+        }
+
+        let mut top = h_flex()
+            .w_full()
+            .gap_3()
+            .items_start()
+            .child(info);
+
+        let action: Option<AnyElement> = match item.phase {
+            DownloadPhase::Pending => {
+                let id = item.id.clone();
+                Some(
+                    Button::new(format!("downloads-cancel-{}", item.id))
+                        .small()
+                        .ghost()
+                        .icon(IconName::CircleX)
+                        .label(t(lang, "downloads.action.cancel"))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.cancel_download(&id, cx)
+                        }))
+                        .into_any_element(),
+                )
+            }
+            DownloadPhase::Launching => Some(
+                Button::new(format!("downloads-cancel-{}", item.id))
+                    .small()
+                    .ghost()
+                    .icon(IconName::CircleX)
+                    .label(t(lang, "downloads.action.cancel"))
+                    .loading(true)
+                    .disabled(true)
+                    .into_any_element(),
+            ),
+            DownloadPhase::Queued | DownloadPhase::Starting | DownloadPhase::Running => {
+                let id = item.id.clone();
+                let button = Button::new(format!("downloads-cancel-{}", item.id))
+                    .small()
+                    .ghost()
+                    .icon(IconName::CircleX)
+                    .label(t(lang, "downloads.action.cancel"))
+                    .loading(item.cancel_requested)
+                    .disabled(item.cancel_requested);
+                Some(if item.cancel_requested {
+                    button.into_any_element()
+                } else {
+                    button
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.cancel_download(&id, cx)
+                        }))
+                        .into_any_element()
+                })
+            }
+            DownloadPhase::Failed | DownloadPhase::Cancelled if online => {
+                let id = item.id.clone();
+                Some(
+                    Button::new(format!("downloads-retry-{}", item.id))
+                        .small()
+                        .outline()
+                        .icon(IconName::RotateCw)
+                        .label(t(lang, "downloads.action.retry"))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            this.retry_download(&id, cx)
+                        }))
+                        .into_any_element(),
+                )
+            }
+            _ => None,
+        };
+        if let Some(action) = action {
+            top = top.child(
+                h_flex()
+                    .flex_none()
+                    .items_center()
+                    .child(action),
+            );
+        }
+        let mut row = soft_box(theme).child(top);
+
+        if matches!(item.phase, DownloadPhase::Starting | DownloadPhase::Running) {
+            let progress = logic::clamp_progress(item.progress.unwrap_or(0.0));
+            let label = fmt(
+                lang,
+                "downloads.item.progress_label",
+                &[("progress", &format!("{}", progress.round() as i32))],
+            );
+            row = row.child(
+                Progress::new(("downloads-item-progress", item.element_key()))
+                    .value(progress)
+                    .color(theme.primary)
+                    .w_full()
+                    .accessibility_label(label),
+            );
+        }
+
+        row.into_any_element()
     }
 }
 
@@ -925,7 +1539,9 @@ impl Launcher {
             buttons = buttons.child(
                 button
                     .label(candidate.native_name())
-                    .on_click(cx.listener(move |this, _, _, cx| this.set_language(candidate, cx))),
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.set_language(candidate, window, cx)
+                    })),
             );
         }
         card(theme)

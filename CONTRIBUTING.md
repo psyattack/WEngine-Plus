@@ -107,7 +107,7 @@ these steps with care:
    `%LOCALAPPDATA%\WEngine-Plus\update-state.json` and `update-cache.json`; the installer log of an
    installed update is `%LOCALAPPDATA%\WEngine-Plus\WEngine-Plus-update.log`.
 7. Do not launch the GUI in automated checks. Compile it and test the pure helpers in
-   `crates/launcher/src/logic.rs`, `i18n.rs` and `api.rs`; the real window needs a desktop session.
+   `crates/launcher/src/logic.rs`, `downloads.rs`, `i18n.rs` and `api.rs`; the real window needs a desktop session.
 8. Release mechanics (version bump, changelog shape, tag flow, installer pin) are in
    [docs/RELEASING.md](docs/RELEASING.md); do not tag or publish from a feature branch.
 
@@ -154,7 +154,8 @@ these steps with care:
 | Workshop data models | `crates/daemon/src/steam/types.rs` |
 | Workshop URL and filter construction | `crates/daemon/src/steam/url_builder.rs` |
 | Launcher UI: root view, Enable/Fix/Disable orchestration, polling, theme application, startup `auto_refresh_applied_patch`, update hydration/poll, `api::check_update`, download flow with confirmation dialog and automatic install, GPUI bootstrap | `crates/launcher/src/app.rs` |
-| Launcher rendering: sidebar shell (four tabs only, no logo/branding block or footer), page-header daemon badge, Overview with Runtime components card and guaranteed-support wording, Settings (Appearance → Language → Updates → Steam → Accounts; daemon-off notice with no Enable button, Go to Overview only when the WE folder is unknown), compact Updates page (versions row, errors/notices, action buttons; no available tag, release name or notes preview), About | `crates/launcher/src/views.rs` |
+| Launcher manual downloads: link/ID parsing (`url` link extraction only, no fetching), preview counts, bounded parallel queue (3 at once, 200 IDs per batch), 700 ms task-map polling with stale-response guards, daemon-offline interruption, cancel/retry/clear state | `crates/launcher/src/downloads.rs` |
+| Launcher rendering: sidebar shell (five tabs only, no logo/branding block or footer), page-header daemon badge, Overview with Runtime components card and guaranteed-support wording, Downloads form/queue/status rows, Settings (Appearance → Language → Updates → Steam → Accounts; daemon-off notice with no Enable button, Go to Overview only when the WE folder is unknown), compact Updates page (versions row, errors/notices, action buttons; no available tag, release name or notes preview), About | `crates/launcher/src/views.rs` |
 | Launcher dialogs: download-update confirmation (warning Alert, scrollable notes, footer with Open release page left, Cancel / primary Download update right), Steam sign-in and add-account views, QR polling | `crates/launcher/src/dialogs.rs`, `crates/launcher/src/views.rs` (`render_download_dialog`) |
 | Release-notes formatter: dependency-free Markdown parser + GPUI renderer (headings, paragraphs, emphasis, inline code, links, nested/ordered lists, blockquotes, fenced code, thematic breaks, `<details>`/`<summary>`) | `crates/launcher/src/markdown.rs` |
 | Launcher daemon client (blocking HTTP + token, request/response DTOs) | `crates/launcher/src/api.rs` |
@@ -308,12 +309,15 @@ or real user files, and must never require a network connection.
   not staged or busy → false), `should_auto_refresh_patch` matrix (only outdated overlay/loader on
   a repairable applied patch; any other issue, empty list, `NotInstalled` or unrepairable → false),
   download-dialog gating, cookie parsing, QR matrix, issue codes), the Markdown parser/renderer in
-  `markdown.rs`, i18n key/placeholder parity across EN/RU/ZH (239 keys per table), API DTO parsing.
+  `markdown.rs`, i18n key/placeholder parity across EN/RU/ZH (282 keys per table), API DTO parsing,
+  manual download parsing (mixed links/IDs, dedup, caps, rejected lookalike links), queue
+  dedup/reuse, bounded-slot stats/progress, stale task-map and missing-task handling, hydration
+  and daemon-offline interruption.
   In `core`, process tests cover the pure `is_focusable_launcher_window` predicate (only visible +
   titled + unowned windows of candidate launcher PIDs; daemon/helper/foreign/empty candidate lists →
   false). The GUI is not started in tests.
 
-Current test totals: **296** — core **181**, daemon **69**, launcher **46**. The overlay has 126
+Current test totals: **308** — core **181**, daemon **69**, launcher **58**. The overlay has 126
 locale keys per table, six template `put`s, and is 731,270 bytes / 15,558 lines (title-bar template
 length 82,847).
 
