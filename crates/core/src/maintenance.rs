@@ -109,7 +109,7 @@ fn remove_dir_quietly(path: &Path) -> bool {
 }
 
 /// Removes everything the application keeps in its dedicated per-user data directory:
-/// `wengine-plus.json`, `wengine-token`, metadata, Steam sessions, download accounts,
+/// `config.json`, `wengine-token`, metadata, Steam sessions, download accounts,
 /// `update-state.json`, update staging, `plugins/`, `dotnet/`, logs and the Inno setup log.
 ///
 /// The directory belongs exclusively to WEngine-Plus, so every child is removed best-effort. The

@@ -152,7 +152,7 @@ geometry: when collapsed it renders only the centered tab icon with no label ele
 it renders the icon, localized label and gap as before. The page content stays
 `flex_1().min_w_0()` and takes the freed space.
 
-The preference persists in `wengine-plus.json`: `sidebar_width: Option<f32>` (expanded width in
+The preference persists in `config.json`: `sidebar_width: Option<f32>` (expanded width in
 rem; `None` means fit labels) and `sidebar_collapsed: bool` (default `false`). `Launcher::new`
 restores `SidebarState::from_preference(config.sidebar_width, config.sidebar_collapsed)`; non-finite
 or non-positive widths fall back to fitted mode and excessive widths are clamped. Each width or
@@ -250,7 +250,7 @@ root is cached so the 2-second poll does not re-run registry and library discove
 - **Choose folder…** / **Change folder…** opens GPUI's native folder prompt
   (`cx.prompt_for_paths`, directories only, single). The pick is normalized with
   `paths::normalize_we_dir`; a folder without `ui\dist\scripts\scripts.js` is rejected with an inline
-  error and nothing is saved. A valid root is saved as `we_dir` in `wengine-plus.json` and the
+  error and nothing is saved. A valid root is saved as `we_dir` in `config.json` and the
   snapshot refreshes.
 - **Detect automatically** clears `we_dir`, saves the config, re-runs `discovery::detect_we_dir()` and
   refreshes. If nothing is found the card asks for a manual folder.
@@ -304,8 +304,7 @@ the UI labels the action as repair. The steps run in a background task and repor
    (`RepairRequired`, or a mismatch list), `patch::remove_patch(data_dir, we_dir)`; the result is
    verified with a re-inspection. A permission-denied removal retries through
    `elevate::run_elevated(exe, "--remove-patch")` and re-inspects. The original frontend is restored
-   and the WEngine-Plus overlay and backup are deleted; other files in the scripts directory are
-   left alone.
+   and the WEngine-Plus overlay is deleted; other files in the scripts directory are left alone.
 5. Reopen Wallpaper Engine if it was running (and its folder is known).
 6. Refresh the snapshot; the hero reflects the disabled state without a notice banner. The
    **data directory is kept**: token,
@@ -457,7 +456,7 @@ from Settings. All daemon calls go through `crates/launcher/src/api.rs`, a block
 
 - **Appearance** — **System**, **Dark**, **Light**. Its buttons match Language: compact, label-only
   (no icons), with the selected option primary and the others ghost, sharing the same default and
-  hover styling. Choosing one stores `theme` as `system`/`dark`/`light` in `wengine-plus.json`,
+  hover styling. Choosing one stores `theme` as `system`/`dark`/`light` in `config.json`,
   applies the GPUI Kit theme immediately (`Theme::sync_system_appearance` for System,
   `Theme::change(ThemeMode::Dark|Light)` otherwise) and logs the change. While `System` is
   selected, a window-appearance observer re-syncs the theme when Windows switches between light and
@@ -465,8 +464,8 @@ from Settings. All daemon calls go through `crates/launcher/src/api.rs`, a block
   `system`.
 - **Language** — English / Русский / 中文. The default follows the Windows display language
   (`Lang::from_config_or_system`); an explicit choice is stored as `language` (`en`/`ru`/`zh`) in
-  `wengine-plus.json`. The whole launcher re-renders in the new language immediately.
-- **Updates** — one switch, persisted in `wengine-plus.json`: **Automatic update checks**
+  `config.json`. The whole launcher re-renders in the new language immediately.
+- **Updates** — one switch, persisted in `config.json`: **Automatic update checks**
   (`check_updates_on_startup`, default **on**), read by the **daemon**. The card has only its title
   and the switch row — there is no top description paragraph. `settings.updates.auto_check.desc`
   explains that the background service checks for updates shortly after it starts and then every 6
@@ -599,7 +598,7 @@ release notes appear only inside the download confirmation dialog.
 ### Automatic update checks
 
 Automatic checks are the only automatic update behaviour and are controlled by
-`check_updates_on_startup` (default `true`), stored in `wengine-plus.json` and read by the daemon:
+`check_updates_on_startup` (default `true`), stored in `config.json` and read by the daemon:
 
 - The **daemon** owns the schedule: a detached `wengine-update-check` thread checks ~1.5 s after
   the daemon starts and then every 6 hours measured from the last completed check, gated on this
@@ -679,17 +678,16 @@ call the same functions).
 ### Files and markers
 
 The Wallpaper Engine scripts directory (`<WE>\ui\dist\scripts`) is shared with Wallpaper Engine and
-anything else the user keeps there. WEngine-Plus **owns and manages exactly these three files**:
+anything else the user keeps there. WEngine-Plus **owns and manages exactly these two files**:
 
 | File | Contents |
 |---|---|
 | `scripts.js` | pristine Wallpaper Engine frontend + the loader appended as the last line |
-| `scripts.js.bak` | byte-exact pristine backup (the base) |
 | `wengine-plus.js` | embedded overlay rendered with the per-install token |
 
 Other files in the scripts directory are not ours: inspection ignores them, a repair never touches
-them and a removal deletes only `scripts.js.bak` and `wengine-plus.js` after the frontend has been
-restored. There is no "extra files are an issue" rule and no legacy-file list; see
+them and a removal deletes only `wengine-plus.js` after the frontend has been restored. There is no
+"extra files are an issue" rule and no legacy-file list; see
 [Old 0.9.x files and foreign files](#old-09x-files-and-foreign-files).
 
 The loader added by `with_overlay_loader` is:
@@ -721,8 +719,6 @@ files and never writes the token) and returns a `PatchInspection`:
 | `FrontendTokenMismatch` | the token embedded in the overlay or `scripts.js` disagrees with a valid `wengine-token`, or `scripts.js` still contains the placeholder |
 | `FrontendOutdated` | the loader occurs exactly once on the last line and stripping it yields a pristine base, but the file is not byte-identical to base + loader (an older loader spelling or stray trailing whitespace) |
 | `FrontendCorrupted` | `scripts.js` is unreadable, empty/whitespace-only/only the placeholder, or contains WEP markers that are not a recoverable pristine base with one trailing loader |
-| `BackupMissing`, `BackupInvalid` | `scripts.js.bak` is absent or not pristine |
-| `BackupMismatch` | the backup differs from the pristine base |
 | `OverlayMissing`, `OverlayOutdated` | `wengine-plus.js` is absent or its bytes differ from the embedded overlay rendered with the installed token. When the data directory has no valid token, an existing overlay cannot match a rendered overlay and is reported outdated |
 | `TokenMissing`, `TokenInvalid` | `<data dir>\wengine-token` is absent or not valid (32–128 ASCII hex) |
 
@@ -730,21 +726,22 @@ Issues are reported in the declaration order above; the launcher renders them as
 (`IssueCode` in `crates/launcher/src/logic.rs`), and `detail` carries optional context. The rules:
 
 - **All-or-nothing.** `Installed` requires a pristine base + loader + matching token in `scripts.js`,
-  a pristine backup equal to the base, an overlay identical to the rendered embedded overlay and a
-  valid data-directory token. Any mismatch sets `RepairRequired` (and `repairable` tells whether a
-  base can be recovered), so the launcher offers **Fix patch** with the list rather than Enable.
-- **Clean off.** `NotInstalled` means pristine `scripts.js`, no WEP artifacts (no backup or overlay)
-  and no issues. A valid or invalid `wengine-token` by itself does not make the state dirty; a
+  an overlay identical to the rendered embedded overlay and a valid data-directory token. Any
+  mismatch sets `RepairRequired` (and `repairable` tells whether a base can be recovered), so the
+  launcher offers **Fix patch** with the list rather than Enable.
+- **Clean off.** `NotInstalled` means pristine `scripts.js`, no WEP artifacts (no overlay) and no
+  issues. A valid or invalid `wengine-token` by itself does not make the state dirty; a
   `wengine-token` left in the data directory by a previous Disable is not an artifact.
-- **Foreign files are ignored.** Anything else in the scripts directory — another mod, a backup
-  tool, or files left by WEngine-Plus 0.9.x — has no effect on the state, neither `Installed` nor
+- **Foreign files are ignored.** Anything else in the scripts directory — another mod's files or
+  files left by WEngine-Plus 0.9.x — has no effect on the state, neither `Installed` nor
   `NotInstalled` nor `RepairRequired`.
-- **Never downgrade.** A pristine `scripts.js` that is newer than the old backup is the new base; the
-  inspection never treats it as a corrupted patch or overwrites it with an older backup.
-- **Repairable** is `false` only when no pristine base can be recovered: the current `scripts.js` is
-  malformed WEP content (or missing/unreadable) and `scripts.js.bak` is missing or invalid. A
-  missing/outdated overlay, an outdated loader or a stale/missing token next to a well-formed patch
-  are repairable.
+- **The current frontend is the only base.** A pristine `scripts.js` (including a newer one
+  installed by a Wallpaper Engine update) is the base a repair re-patches; there is no other copy
+  to fall back to or downgrade to.
+- **Repairable** is `false` only when no pristine base can be recovered from the current
+  `scripts.js`: it is missing, unreadable, malformed WEP content, or carries duplicated or
+  misplaced loader lines. A missing/outdated overlay, a stale/missing/invalid token next to a
+  well-formed patch, and an outdated single trailing loader are repairable.
 
 ### Tokens
 
@@ -770,43 +767,41 @@ Issues are reported in the declaration order above; the launcher renders them as
 
 1. Chooses the pristine base before touching anything. In order: the current `scripts.js` when it
    is pristine (no WEP markers, non-empty, no token placeholder); the base obtained by stripping one
-   trailing loader from a well-formed current patch (even when that patch's layout is outdated); a
-   pristine `scripts.js.bak`. When none yields a base, a `PatchError` is returned and nothing is
-   written (`repairable == false`).
+   trailing loader from a well-formed current patch (even when that patch's layout is outdated).
+   When neither yields a base, a `PatchError` is returned and nothing is written
+   (`repairable == false`).
 2. Ensures the token (`ensure_token(data_dir)`): a valid data token is reused; a missing or invalid
    one is replaced by a freshly generated token. The token embedded in an old overlay or an old
    token file is never adopted.
-3. Writes `scripts.js.bak` = base (unless it already holds those bytes), then `wengine-plus.js` =
-   rendered overlay, then `scripts.js` = base + loader, each only when the bytes differ. Every write
-   goes through a temporary file in the target directory, is flushed, renamed over the target and
-   verified by reading it back, with up to five attempts for transient locks. The backup is written
-   before the scripts so a failure never leaves a patched file without a pristine base.
-   Permission-denied errors set `PatchError.permission_denied = true`.
+3. Writes `wengine-plus.js` = rendered overlay, then `scripts.js` = base + loader, each only when
+   the bytes differ. Every write goes through a temporary file in the target directory, is flushed,
+   renamed over the target and verified by reading it back, with up to five attempts for transient
+   locks. The overlay is written first and `scripts.js` last. Permission-denied errors set
+   `PatchError.permission_denied = true`.
 4. Re-inspects and returns the resulting `PatchInspection`; a repair that does not converge to
    `Installed` is an error (the launcher reports "The patch is still incomplete after the repair."
    when it sees one).
 
 `repair_patch` never touches WE processes, the daemon, autostart, the data directory's user data or
 any other file in the scripts directory; the launcher (or the elevated helper, for the files only)
-coordinates the processes. A repair creates only `scripts.js.bak`, `wengine-plus.js`, `scripts.js`
-and — when missing or invalid — `wengine-token`.
+coordinates the processes. A repair writes only `wengine-plus.js` and `scripts.js` in the scripts
+directory, and creates `wengine-token` in the data directory when it is missing or invalid.
 
 ### Removal
 
 `remove_patch(data_dir, we_dir)` restores the original frontend (the parameter is kept for a uniform
 call signature; the function reads and writes nothing in the data directory):
 
-1. Plan the restore before modifying anything. A pristine current `scripts.js` is kept as the newest
-   original (the backup is just dropped). A modified `scripts.js` is restored from a pristine
-   `scripts.js.bak` when possible. Without a pristine backup, the loader line(s) are stripped from
-   the current file and the result is written only when it is pristine (no WEP markers, non-empty,
-   no token placeholder); otherwise removal fails and nothing is deleted. A missing `scripts.js` is
-   restored from a pristine backup when one exists.
+1. Plan the restore before modifying anything. A pristine current `scripts.js` is kept untouched as
+   the newest original. Otherwise the loader line(s) are stripped from the current file and the
+   result is written only when it is pristine (no WEP markers, non-empty, no token placeholder);
+   otherwise removal fails and nothing is deleted. A missing `scripts.js` leaves nothing to
+   restore.
 2. Write and verify the restored `scripts.js`, when a restore is needed.
 3. Only after the restore has been written and verified — or the current frontend was already
-   pristine, or is missing with no backup to restore: delete `scripts.js.bak` and `wengine-plus.js`.
-   Nothing else is removed. Deletions retry like writes and never follow a reparse point out of the
-   scripts directory.
+   pristine, or is missing with nothing to restore — delete `wengine-plus.js`. Nothing else is
+   removed. Deletions retry like writes and never follow a reparse point out of the scripts
+   directory.
 
 The data directory (token, config, metadata, sessions, accounts, logs, components) is not even read
 by `remove_patch`; `--uninstall` clears it separately. A permission-denied write sets
@@ -819,7 +814,7 @@ has **no migration or compatibility layer** for that layout:
 
 - No token is adopted from an old overlay or from `scripts\wengine-token`; a fresh token is generated
   in `%LOCALAPPDATA%\WEngine-Plus` when needed.
-- `metadata.json`, `steam_session.json`, `download_accounts.json`, `plugins/` and `dotnet/` are not
+- `metadata.json`, `steam-session.json`, `download-accounts.json`, `plugins/` and `dotnet/` are not
   copied, moved or deleted. An old `scripts\wengine-helper.exe*`, `wengine-helper.log` or token file
   stays exactly where it is.
 - There is no `LegacyArtifacts` issue and no `LEGACY_FILES` / `LEGACY_DIRS` cleanup list:
@@ -935,7 +930,7 @@ snapshot fails, detection degrades to "unavailable" rather than guessing.
    `GET /api/ping` in-process: a healthy existing daemon makes this process exit 0 without writing
    metadata, the PID file or anything else; any other listener is logged
    (`address 127.0.0.1:43196 is occupied by another application`) and the process exits with status 1.
-4. Resolve Wallpaper Engine: a valid custom `we_dir` from `wengine-plus.json`, otherwise
+4. Resolve Wallpaper Engine: a valid custom `we_dir` from `config.json`, otherwise
    `discovery::detect_we_dir()`. If neither yields a folder the error is logged and the daemon returns
    an error (no guessed `C:\Program Files` fallback). `scripts_dir = <WE>\ui\dist\scripts`; the WE
    root is used for the version log, metadata pruning, downloads and extraction. A configured but
@@ -946,9 +941,9 @@ snapshot fails, detection degrades to "unavailable" rather than guessing.
    directory.
 6. Write `<data_dir>\wengine-daemon.pid` (best effort), create `<data_dir>\plugins\`, then build the
    state with every path in the data directory except project/extraction outputs:
-   - `AuthManager::new(data_dir, http)` — `steam_session.json`;
+   - `AuthManager::new(data_dir, http)` — `steam-session.json`;
    - `SteamClient::new()` — outbound HTML client for Steam;
-   - `AccountsManager::new(data_dir)` — `download_accounts.json`;
+   - `AccountsManager::new(data_dir)` — `download-accounts.json`;
    - `DownloadManager::new()`, `ExtractManager::new()` — in-memory task registries;
    - `DotnetManager::new(data_dir, http)` — `dotnet/`;
    - `PluginManager::new(plugins_dir, dotnet, http)` — `plugins/`;
@@ -1173,7 +1168,7 @@ Update **checks** are owned by the daemon (`crates/daemon/src/updates.rs`):
   `UpdateInfo`. The daemon only checks; it never calls the download/apply path.
 - **Background thread** `wengine-update-check` (`checker.run_background()`, spawned once by the
   daemon): sleeps `STARTUP_DELAY` = 1.5 s, then loops: re-read `check_updates_on_startup` from
-  `wengine-plus.json`; if enabled and due (no previous check, or `CHECK_INTERVAL` = 6 h since
+  `config.json`; if enabled and due (no previous check, or `CHECK_INTERVAL` = 6 h since
   `last_run`), run `check_now(false)`; then sleep `ENABLED_WAKE` = 60 s while enabled or
   `DISABLED_WAKE` = 2 s while disabled. Automatic checks are therefore gated by the config on every
   wake, start ~1.5 s after the daemon starts, repeat every 6 hours measured from the last completed
@@ -1318,11 +1313,11 @@ permission denied — verifies the result is `Installed`, logs in the `LAUNCHER`
 `Applied frontend patch belongs to a previous version; updating it automatically` and
 `Applied frontend patch updated automatically for this version`, and restarts Wallpaper Engine if
 it was running. No **Fix patch** click is needed after an update. If the patch is not applied
-(`NotInstalled`), nothing happens. Any other issue — `OverlayMissing`, token or backup mismatch,
-`BackupMissing`/`BackupInvalid`/`BackupMismatch`, `FrontendCorrupted`, `FrontendNotPatched`,
-`FrontendLoaderDuplicated`, `ScriptsMissing`, or an unrepairable state — is **not** auto-refreshed
-and remains manual **Fix patch** on Overview; an auto-refresh failure logs a warning and the normal
-snapshot then shows **Fix patch**. The daemon is untouched by this helper; the updater restarts the
+(`NotInstalled`), nothing happens. Any other issue — `OverlayMissing`, a token mismatch,
+`FrontendCorrupted`, `FrontendNotPatched`, `FrontendLoaderDuplicated`, `ScriptsMissing`, or an
+unrepairable state — is **not** auto-refreshed and remains manual **Fix patch** on Overview; an
+auto-refresh failure logs a warning and the normal snapshot then shows **Fix patch**. The daemon is
+untouched by this helper; the updater restarts the
 daemon when it was enabled or running. Runtime data in the data directory — configuration, token,
 metadata, sessions, accounts, plugins and .NET — is kept in both update paths.
 
@@ -1342,11 +1337,11 @@ files; other files there are never touched. The user-facing tables are in the RE
 
 | File / folder | Owner | Write behavior |
 |---|---|---|
-| `wengine-plus.json` | launcher (`config::save(data_dir, config)`) | Pretty JSON, temporary file + rename, retries; missing/corrupt → defaults (system theme, automatic checks on, auto-detect WE, system language, fitted sidebar, expanded); unknown keys tolerated (a legacy `auto_install_updates` key is ignored on load and dropped on save); fields are `we_dir`, `language`, `theme`, `check_updates_on_startup`, `sidebar_width` (`None` fits tab labels, else rem), `sidebar_collapsed`; sidebar changes are saved after a 250 ms trailing debounce and flushed on close |
+| `config.json` | launcher (`config::save(data_dir, config)`) | Pretty JSON, temporary file + rename, retries; missing/corrupt → defaults (system theme, automatic checks on, auto-detect WE, system language, fitted sidebar, expanded); unknown keys tolerated (a legacy `auto_install_updates` key is ignored on load and dropped on save); fields are `we_dir`, `language`, `theme`, `check_updates_on_startup`, `sidebar_width` (`None` fits tab labels, else rem), `sidebar_collapsed`; sidebar changes are saved after a 250 ms trailing debounce and flushed on close |
 | `wengine-token` | `patch::ensure_token(data_dir)` | 32–128 hex (48 generated), checked write, reused until invalid; never logged; only location the daemon reads |
 | `metadata.json` | `MetadataManager` | Pretty JSON through `metadata.json.tmp.<pid>`, `sync_all`, rename |
-| `steam_session.json` | `AuthManager` | Pretty JSON, rewritten on login/QR success, removed on logout |
-| `download_accounts.json` | `AccountsManager` | JSON; custom passwords are `skip_serializing` and never written; Auto is always present |
+| `steam-session.json` | `AuthManager` | Pretty JSON, rewritten on login/QR success, removed on logout |
+| `download-accounts.json` | `AccountsManager` | JSON; custom passwords are `skip_serializing` and never written; Auto is always present |
 | `plugins/` | `PluginManager` | Auto-downloaded DepotDownloaderMod and RePKG |
 | `dotnet/` | `DotnetManager` | Portable .NET runtime only when no compatible system runtime is found |
 | `logs/wengine-plus-YYYY-MM-DD.log` | `logging` (all processes) | Daily file, 7 days kept, 8 MiB ring per day; categories `LAUNCHER`/`DAEMON`/`MAINTENANCE`/`PANIC`; batched 8 KiB / 1 s, ERROR/WARN immediate; `WENGINE_LOG` threshold; named mutex `Local\WEngine-Plus_Log_File`; see [Logging and diagnostics](#logging-and-diagnostics) |
@@ -1369,12 +1364,11 @@ files; other files there are never touched. The user-facing tables are in the RE
 | File | Owner | Write behavior |
 |---|---|---|
 | `scripts.js` | `patch` (via launcher/elevated helper) | Pristine base + one loader line; written last, with retries for locks |
-| `scripts.js.bak` | `patch` | Byte-exact pristine base; written before the overlay/scripts, removed by Disable |
 | `wengine-plus.js` | `patch` | Embedded overlay rendered with the token; removed by Disable |
 
 Registry use is limited to reading Wallpaper Engine's install location and Steam libraries, the
 per-user `HKCU\...\Run\WEngine-Plus` autostart value, and the installer-owned uninstall and
-`App Paths` entries. The launcher is the only writer of `wengine-plus.json`; the daemon's update
+`App Paths` entries. The launcher is the only writer of `config.json`; the daemon's update
 checker is the only writer of `update-state.json` and `update-cache.json`, and the daemon writes
 metadata, sessions and accounts while it runs. The launcher never edits those runtime JSON files
 directly. `--uninstall` clears the data directory
@@ -1514,9 +1508,9 @@ Four Steam login routes exist, driven by the launcher's **Settings → Steam Web
 
 `AuthStatus` (`logged_in`, `is_logging_in`, `steamid`, `persona_name`, `avatar_url`) is polled by the
 launcher. On startup, when no session exists, the daemon spawns one background system-account login.
-`POST /api/auth/logout` removes `steam_session.json`.
+`POST /api/auth/logout` removes `steam-session.json`.
 
-Download accounts are separate from the web session: `download_accounts.json` stores an always
+Download accounts are separate from the web session: `download-accounts.json` stores an always
 present, non-removable `Auto` entry (index 0) plus custom entries with stable indices and a
 `selected_index`. A custom entry with a password is used first; otherwise the built-in pool is
 returned; the last fallback is `anonymous`. Passwords are never serialized back to disk

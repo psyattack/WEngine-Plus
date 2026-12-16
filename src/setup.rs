@@ -17,9 +17,9 @@ fn has_wep_markers(content: &str) -> bool {
     WEP_MARKERS.iter().any(|marker| content.contains(marker))
 }
 
-/// Returns the pristine Wallpaper Engine frontend to patch: the installed
-/// `scripts.js` when a Wallpaper Engine update replaced it, otherwise the
-/// safety backup.
+/// Returns the installed `scripts.js` when it is a pristine Wallpaper Engine
+/// frontend that can be patched. Missing, unreadable or already patched files
+/// cannot be used as a base.
 fn resolve_pristine_base(target_dir: &Path) -> Result<PathBuf, String> {
     let current = target_dir.join("scripts.js");
     match fs::read_to_string(&current) {
@@ -29,16 +29,7 @@ fn resolve_pristine_base(target_dir: &Path) -> Result<PathBuf, String> {
         Err(e) => return Err(format!("cannot read scripts.js: {e}")),
     }
 
-    let backup = target_dir.join("scripts.js.bak");
-    if backup.exists() {
-        if let Ok(content) = fs::read_to_string(&backup) {
-            if !has_wep_markers(&content) {
-                return Ok(backup);
-            }
-        }
-    }
-
-    Err("scripts.js is already patched and no pristine scripts.js.bak is available".to_string())
+    Err("scripts.js is missing or already patched and cannot be used as a pristine base".to_string())
 }
 
 /// Removes the overlay loader (and the newline that separated it from the base)
@@ -613,19 +604,6 @@ pub fn run_setup_mode(silent: bool) {
         println!("[3/3] Installing scripts.js...");
     }
     let target_scripts = target_dir.join("scripts.js");
-    let existing_content = fs::read_to_string(&target_scripts).unwrap_or_default();
-
-    // Create safety backup once if not already present
-    let backup_path = target_scripts.with_file_name("scripts.js.bak");
-    if !backup_path.exists() && !existing_content.is_empty() {
-        if !silent {
-            print!("[*] Creating backup ({}) ... ", backup_path.file_name().unwrap_or_default().to_string_lossy());
-        }
-        let _ = fs::write(&backup_path, existing_content.as_bytes());
-        if !silent {
-            println!("OK");
-        }
-    }
 
     // Write the base and the overlay with the per-install API token (retry loop
     // in case of a brief file lock).
@@ -634,8 +612,8 @@ pub fn run_setup_mode(silent: bool) {
     }
     let api_token = ensure_api_token(&target_dir);
 
-    // The base always comes from the pristine Wallpaper Engine frontend: the
-    // backup created above, or the installed scripts.js when it is untouched.
+    // The base comes from the installed scripts.js when it is a pristine
+    // Wallpaper Engine frontend.
     let base_path = match resolve_pristine_base(&target_dir) {
         Ok(path) => path,
         Err(e) => {
@@ -830,11 +808,9 @@ pub fn run_uninstall(silent: bool) {
 
     kill_other_helper_instances();
 
-    // 1. Restore the pristine frontend. A Wallpaper Engine update replaces
-    // scripts.js with a new pristine file, so prefer stripping our one line over
-    // restoring an older backup.
+    // 1. Restore the pristine frontend by stripping our one loader line from
+    // the current scripts.js.
     let scripts = target_dir.join("scripts.js");
-    let backup = target_dir.join("scripts.js.bak");
     let mut restored = false;
 
     if let Ok(current) = fs::read_to_string(&scripts) {
@@ -853,24 +829,7 @@ pub fn run_uninstall(silent: bool) {
         }
     }
 
-    if !restored && backup.exists() {
-        for _ in 0..15 {
-            if fs::copy(&backup, &scripts).is_ok() {
-                restored = true;
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(200));
-        }
-        if restored && !silent {
-            println!("[+] Restored the original scripts.js");
-        } else if !silent {
-            println!("[-] Could not restore scripts.js (file is locked); backup kept.");
-        }
-    }
-
-    if restored {
-        let _ = fs::remove_file(&backup);
-    } else if !silent {
+    if !restored && !silent {
         println!("[!] Could not determine a pristine scripts.js; leaving the current file untouched.");
     }
 
@@ -883,8 +842,8 @@ pub fn run_uninstall(silent: bool) {
         "wengine-token",
         "wengine-helper.log",
         "metadata.json",
-        "steam_session.json",
-        "download_accounts.json",
+        "steam-session.json",
+        "download-accounts.json",
     ];
     for name in files {
         let path = target_dir.join(name);
@@ -993,21 +952,14 @@ mod tests {
     #[test]
     fn picks_pristine_base() {
         let dir = temp_dir("pristine");
-        // Backup only (upgrade of an already-patched install).
-        fs::write(dir.join("scripts.js.bak"), "pristine").unwrap();
-        assert_eq!(
-            resolve_pristine_base(&dir).unwrap(),
-            dir.join("scripts.js.bak")
-        );
+        // A missing file cannot be used as a base.
+        assert!(resolve_pristine_base(&dir).is_err());
 
-        // A pristine current file wins over the backup: after a Wallpaper
-        // Engine update the installed file is newer than the old backup.
         fs::write(dir.join("scripts.js"), "pristine-new").unwrap();
         assert_eq!(resolve_pristine_base(&dir).unwrap(), dir.join("scripts.js"));
 
-        fs::write(dir.join("scripts.js.bak"), "window.WengineHelper = {}").unwrap();
-        fs::write(dir.join("scripts.js"), "pristine").unwrap();
-        assert_eq!(resolve_pristine_base(&dir).unwrap(), dir.join("scripts.js"));
+        fs::write(dir.join("scripts.js"), "window.WengineHelper = {}").unwrap();
+        assert!(resolve_pristine_base(&dir).is_err());
 
         fs::write(dir.join("scripts.js"), "window.WEP_LOCALES = {}").unwrap();
         assert!(resolve_pristine_base(&dir).is_err());

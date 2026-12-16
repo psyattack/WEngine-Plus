@@ -14,9 +14,6 @@ pub enum IssueCode {
     FrontendTokenMismatch,
     FrontendOutdated,
     FrontendCorrupted,
-    BackupMissing,
-    BackupInvalid,
-    BackupMismatch,
     OverlayMissing,
     OverlayOutdated,
     TokenMissing,
@@ -32,9 +29,6 @@ impl IssueCode {
             PatchIssueKind::FrontendTokenMismatch => IssueCode::FrontendTokenMismatch,
             PatchIssueKind::FrontendOutdated => IssueCode::FrontendOutdated,
             PatchIssueKind::FrontendCorrupted => IssueCode::FrontendCorrupted,
-            PatchIssueKind::BackupMissing => IssueCode::BackupMissing,
-            PatchIssueKind::BackupInvalid => IssueCode::BackupInvalid,
-            PatchIssueKind::BackupMismatch => IssueCode::BackupMismatch,
             PatchIssueKind::OverlayMissing => IssueCode::OverlayMissing,
             PatchIssueKind::OverlayOutdated => IssueCode::OverlayOutdated,
             PatchIssueKind::TokenMissing => IssueCode::TokenMissing,
@@ -50,9 +44,6 @@ impl IssueCode {
             IssueCode::FrontendTokenMismatch => "issue.frontend_token_mismatch",
             IssueCode::FrontendOutdated => "issue.frontend_outdated",
             IssueCode::FrontendCorrupted => "issue.frontend_corrupted",
-            IssueCode::BackupMissing => "issue.backup_missing",
-            IssueCode::BackupInvalid => "issue.backup_invalid",
-            IssueCode::BackupMismatch => "issue.backup_mismatch",
             IssueCode::OverlayMissing => "issue.overlay_missing",
             IssueCode::OverlayOutdated => "issue.overlay_outdated",
             IssueCode::TokenMissing => "issue.token_missing",
@@ -207,7 +198,7 @@ pub fn should_auto_install_after_download(staged: bool, action_busy: bool) -> bo
 /// an applied patch reports only [`IssueCode::OverlayOutdated`] / [`IssueCode::FrontendOutdated`].
 /// When the inspection is repairable and every issue is one of those two stale-version artifacts,
 /// the launcher rewrites the overlay/scripts for the new build without waiting for a **Fix patch**
-/// click. Any other issue (missing overlay, token/backup mismatch, corrupted or unpatched frontend)
+/// click. Any other issue (missing overlay, token mismatch, corrupted or unpatched frontend)
 /// is not treated as a routine refresh and remains a manual repair on Overview.
 pub fn should_auto_refresh_patch(
     state: PatchState,
@@ -579,16 +570,13 @@ mod tests {
             &[IssueCode::FrontendNotPatched],
             true
         ));
-        // Anything beyond a stale version — missing overlay, token/backup mismatch, corruption,
+        // Anything beyond a stale version — missing overlay, token mismatch, corruption,
         // duplicates, missing scripts, unrepairable state — stays a manual Fix patch.
         for issue in [
             IssueCode::OverlayMissing,
             IssueCode::FrontendTokenMismatch,
             IssueCode::TokenMissing,
             IssueCode::TokenInvalid,
-            IssueCode::BackupMissing,
-            IssueCode::BackupInvalid,
-            IssueCode::BackupMismatch,
             IssueCode::FrontendCorrupted,
             IssueCode::FrontendLoaderDuplicated,
             IssueCode::ScriptsMissing,
@@ -658,7 +646,7 @@ mod tests {
     fn non_repairable_patch_disables_fix_with_explanation() {
         let broken = patch(
             PatchStateView::RepairRequired,
-            vec![issue(IssueCode::BackupMissing), issue(IssueCode::FrontendCorrupted)],
+            vec![issue(IssueCode::FrontendCorrupted)],
             false,
         );
         let state = derive_action_state(Some(&broken), &AutostartView::Missing, false);

@@ -1,4 +1,4 @@
-//! Launcher configuration persisted in the per-user data directory (`wengine-plus.json`).
+//! Launcher configuration persisted in the per-user data directory (`config.json`).
 //!
 //! The file is tiny and optional: a missing or corrupt configuration degrades to the defaults
 //! (automatic Wallpaper Engine detection, system language, system theme, automatic update checks
@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 use serde::{Deserialize, Serialize};
 
 /// Configuration file name inside the data directory (`%LOCALAPPDATA%\WEngine-Plus`).
-pub const CONFIG_FILE: &str = "wengine-plus.json";
+pub const CONFIG_FILE: &str = "config.json";
 
 /// User-selected appearance theme.
 ///
@@ -81,7 +81,7 @@ impl Default for LauncherConfig {
     }
 }
 
-/// Loads `<data_dir>/wengine-plus.json`. Returns the defaults when the file is missing, unreadable
+/// Loads `<data_dir>/config.json`. Returns the defaults when the file is missing, unreadable
 /// or not valid configuration.
 pub fn load(data_dir: &Path) -> LauncherConfig {
     let raw = match fs::read(data_dir.join(CONFIG_FILE)) {
@@ -93,7 +93,7 @@ pub fn load(data_dir: &Path) -> LauncherConfig {
 }
 
 /// Saves the configuration through a temporary file in the data directory followed by a rename,
-/// so a crash or a full disk never leaves a truncated `wengine-plus.json` behind. The data
+/// so a crash or a full disk never leaves a truncated `config.json` behind. The data
 /// directory is created when it does not exist yet.
 pub fn save(data_dir: &Path, config: &LauncherConfig) -> Result<(), String> {
     fs::create_dir_all(data_dir)

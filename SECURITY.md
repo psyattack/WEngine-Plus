@@ -85,15 +85,15 @@ Reports are especially useful for:
   reported issue is `OverlayOutdated` or `FrontendOutdated` (a stale overlay/loader from a previous
   WEngine-Plus version); it stops/restarts WE UI as needed and uses the existing elevated
   `--apply-patch` helper when permissions require it. It never touches an unapplied patch, never
-  overwrites pristine `scripts.js`, and never auto-repairs missing overlays, token/backup mismatches,
+  overwrites pristine `scripts.js`, and never auto-repairs missing overlays, token mismatches,
   corrupted frontends or unrepairable states — those stay manual **Fix patch**. All writes still go
-  through `patch::repair_patch` (backup + verified rewrite, no legacy migration);
+  through `patch::repair_patch` (verified atomic rewrite, no legacy migration);
 - the setup log (`WEngine-Plus-update.log`): it records the installer's own steps and must not contain
   tokens, cookies or account data;
 - the logging pipeline: the daily files under `logs\`, the `WENGINE_LOG` switch, the panic hook, the
   cross-process log mutex, and the rule that logs never contain tokens, cookies, passwords, session
   or account data, HTML bodies or file contents;
-- Steam authentication: QR, cookie and credentials flows, `steam_session.json` and download-account
+- Steam authentication: QR, cookie and credentials flows, `steam-session.json` and download-account
   passwords;
 - unintended disclosure of tokens, cookies, passwords or personal paths in logs, errors or API
   responses;

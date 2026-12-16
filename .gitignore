@@ -102,7 +102,6 @@ http-client.private.env.json
 # Local copy of a pristine Wallpaper Engine frontend used for manual testing.
 # The installer patches the copy inside the Wallpaper Engine directory instead.
 /scripts.js
-/scripts.js.bak
 
 # Runtime artifacts, in case the launcher or daemon is started from the repository
 # instead of an installed or extracted directory. Runtime files now live next to the executable,
@@ -111,14 +110,14 @@ http-client.private.env.json
 /wengine-helper.exe.old
 /wengine-helper.exe.update
 /wengine-token
-/wengine-plus.json
+/config.json
 /wengine-daemon.pid
 /wengine-daemon.log
 /wengine-launcher.log
 /WEngine-Plus-update.log
 /metadata.json
-/steam_session.json
-/download_accounts.json
+/steam-session.json
+/download-accounts.json
 /plugins/
 /dotnet/
 /wengine-helper.log

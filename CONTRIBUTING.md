@@ -74,7 +74,7 @@ these steps with care:
    `cargo test -p wengine-core` for the patch lifecycle before touching a real installation.
 2. For a manual flow, prefer a **disposable Windows profile or VM**, or a copy of a Wallpaper Engine
    tree selected through **Change folder…** in the launcher (the custom path is stored in
-   `wengine-plus.json`; `Detect automatically` clears it). Enable still registers autostart and
+   `config.json`; `Detect automatically` clears it). Enable still registers autostart and
    starts the built daemon, so click **Disable WEngine-Plus** afterwards.
 3. `--uninstall` removes the autostart value, restores the Wallpaper Engine frontend, stops the
    daemon and deletes the whole per-user data directory `%LOCALAPPDATA%\WEngine-Plus` (config, token,
@@ -120,7 +120,7 @@ these steps with care:
 | Icon source and raster exports | `assets/logo.svg`, `assets/logo.png`, `assets/logo.ico` |
 | Process entry and mode dispatch (`--daemon`, maintenance flags, launcher) | `src/main.rs` |
 | Program/data/scripts path helpers (`%LOCALAPPDATA%\WEngine-Plus`, logs dir), WE folder normalization, `same_path` | `crates/core/src/paths.rs` |
-| Launcher configuration (`wengine-plus.json` in the data dir: WE folder, language, theme, update preferences, sidebar width/collapsed state) | `crates/core/src/config.rs` |
+| Launcher configuration (`config.json` in the data dir: WE folder, language, theme, update preferences, sidebar width/collapsed state) | `crates/core/src/config.rs` |
 | Version comparison and Wallpaper Engine compatibility | `crates/core/src/version.rs` |
 | Wallpaper Engine discovery (process, registry, Steam libraries, common paths) | `crates/core/src/discovery.rs` |
 | Per-user `HKCU\...\Run` autostart | `crates/core/src/autostart.rs` |
@@ -181,10 +181,10 @@ Adding an overlay bridge method adds a row to the bridge summary in `docs/API.md
   cannot fail.
 - **No secrets in logs or errors.** Log identifiers and outcomes; never tokens, cookies, passwords,
   HTML bodies or file contents.
-- **Atomic writes for user data.** `wengine-plus.json`, `wengine-token` and `update-state.json`
+- **Atomic writes for user data.** `config.json`, `wengine-token` and `update-state.json`
   (`update-state.json.tmp.<pid>`) are written through a temporary file plus rename; metadata uses
   `metadata.json.tmp.<pid>` + `sync_all` + rename; frontend files are written with retries for
-  transient locks and in a safe order (backup first, scripts last). Runtime state belongs in the
+  transient locks and in a safe order (overlay first, scripts last). Runtime state belongs in the
   data directory, not next to the executable: the program folder is read-only for an installed copy.
 - **Logging.** Use the `log_info!` / `log_warn!` / `log_error!` macros (or `logging::debug/trace`);
   every record goes to the daily file under the data directory with the process category

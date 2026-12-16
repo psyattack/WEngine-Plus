@@ -58,7 +58,7 @@ flowchart LR
     end
 
     subgraph Data["%LOCALAPPDATA%\\WEngine-Plus"]
-        Config["wengine-plus.json · token · metadata<br/>sessions · accounts · plugins/ · dotnet/"]
+        Config["config.json · token · metadata<br/>sessions · accounts · plugins/ · dotnet/"]
         Logs["logs\\wengine-plus-YYYY-MM-DD.log"]
         UpdateState["update-state.json + update staging"]
     end
@@ -107,7 +107,7 @@ flowchart LR
   as a small Running/Stopped badge in the page header. The sidebar starts at the smallest width
   that fits its longest tab label. Drag its right edge to resize it; shrinking it past the minimum
   snaps it into a compact icon-only rail, and double-clicking the edge collapses or restores it.
-  The chosen width and collapsed state are saved in `wengine-plus.json` and restored on the next
+  The chosen width and collapsed state are saved in `config.json` and restored on the next
   launch.
 * **Manual downloads from the launcher** — the **Downloads** tab accepts Steam Workshop links and
   numeric IDs in any mix (separated by spaces, commas or new lines) and previews recognized entries,
@@ -127,7 +127,7 @@ flowchart LR
   Engine if it was running. A failed Enable, Fix or Disable tries to reopen Wallpaper Engine when it
   was running and the frontend on disk is still safe to load.
 * **Themes** — **Settings → Appearance** offers **System**, **Dark** and **Light**. System follows the
-  Windows app mode; the choice is saved in `wengine-plus.json`.
+  Windows app mode; the choice is saved in `config.json`.
 * **Runtime components on Overview** — DepotDownloaderMod, RePKG and the .NET runtime have their own
   **Runtime components** card directly below **Service status** on Overview (ready / downloading /
   missing, progress, errors, and a retry/install action). They are downloaded on demand into
@@ -352,7 +352,7 @@ problems are an outdated overlay or an outdated loader (`OverlayOutdated` / `Fro
 they are repairable, it stops Wallpaper Engine, rewrites the patch for its own version (elevated
 `--apply-patch` when needed) and restarts Wallpaper Engine if it was running — no **Fix patch** click
 is required after an update. If the patch is not applied, nothing is changed. Any other patch issue
-(missing overlay, token or backup mismatch, corrupted frontend and so on) is not refreshed
+(missing overlay, token mismatch, corrupted frontend and so on) is not refreshed
 automatically and still shows **Fix patch** with the mismatch list on Overview.
 
 To uninstall an installed copy, use **Settings → Apps → WEngine-Plus → Uninstall** (or the uninstaller
@@ -376,11 +376,11 @@ lives in the per-user **data directory**, `%LOCALAPPDATA%\WEngine-Plus`.
 
 | File / folder | Contents |
 |---|---|
-| `wengine-plus.json` | Launcher configuration: optional custom Wallpaper Engine root, language (`en`/`ru`/`zh`), theme (`system`/`dark`/`light`), automatic update checks (`check_updates_on_startup`, default `true`), sidebar width in rem (`sidebar_width`, omitted when fitted to the tab labels) and collapsed icon rail (`sidebar_collapsed`, default `false`); an obsolete `auto_install_updates` key from an older build is ignored and not written back |
+| `config.json` | Launcher configuration: optional custom Wallpaper Engine root, language (`en`/`ru`/`zh`), theme (`system`/`dark`/`light`), automatic update checks (`check_updates_on_startup`, default `true`), sidebar width in rem (`sidebar_width`, omitted when fitted to the tab labels) and collapsed icon rail (`sidebar_collapsed`, default `false`); an obsolete `auto_install_updates` key from an older build is ignored and not written back |
 | `wengine-token` | Per-install token for the local API |
 | `metadata.json` | Local workshop metadata for installed wallpapers |
-| `steam_session.json` | Saved Steam web session |
-| `download_accounts.json` | Saved download accounts (passwords are never written to disk) |
+| `steam-session.json` | Saved Steam web session |
+| `download-accounts.json` | Saved download accounts (passwords are never written to disk) |
 | `plugins/` | Auto-downloaded DepotDownloaderMod and RePKG |
 | `dotnet/` | Portable .NET runtime, only when no compatible system runtime is available |
 | `logs/wengine-plus-YYYY-MM-DD.log` | Daily log shared by the launcher, the daemon and the maintenance helpers; 7 days kept, each file capped at 8 MiB |
@@ -403,10 +403,9 @@ lives in the per-user **data directory**, `%LOCALAPPDATA%\WEngine-Plus`.
 | File | Contents |
 |---|---|
 | `scripts.js` | Pristine Wallpaper Engine frontend plus the one-line overlay loader |
-| `scripts.js.bak` | Backup of the pristine script |
 | `wengine-plus.js` | WEngine-Plus overlay with the per-install token |
 
-WEngine-Plus manages only these three files in the scripts directory. Anything else there — other
+WEngine-Plus manages only these two files in the scripts directory. Anything else there — other
 mods, tools, or files left by older 0.9.x builds — is ignored, never modified and never deleted, and
 there is no automatic migration or cleanup of old files: an old `wengine-token`, `wengine-helper.exe`,
 logs, metadata or `plugins/`/`dotnet/` folders in the scripts directory are simply unrelated files.
@@ -436,7 +435,7 @@ The API listens on `127.0.0.1:43196` only and requires the per-install token on 
 - **Launcher** — English, Russian and Simplified Chinese. The first launch follows the Windows
   display language (Russian for Russian Windows, Chinese for Chinese Windows, English otherwise); the
   language can be changed in **Settings → Language** and the choice is stored in
-  `wengine-plus.json`.
+  `config.json`.
 - **Overlay** — follows **Settings → General → Language** in Wallpaper Engine and switches without a
   restart. WEngine-Plus strings live in the `ui_wep_*` namespace in `frontend/wengine-plus.js`, with
   complete `en-us`, `ru-ru` and `zh-chs` tables; any other language falls back to English per key.

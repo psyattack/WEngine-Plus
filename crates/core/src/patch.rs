@@ -2,17 +2,14 @@
 //!
 //! # On-disk layout
 //!
-//! The scripts directory (`<WE>\ui\dist\scripts`) holds exactly the three files WEngine-Plus owns:
+//! The scripts directory (`<WE>\ui\dist\scripts`) holds exactly the two files WEngine-Plus owns:
 //!
 //! * `scripts.js` — the pristine Wallpaper Engine frontend with exactly one appended loader line,
 //!   which loads `scripts/wengine-plus.js` before AngularJS bootstraps;
-//! * `scripts.js.bak` — the pristine base `scripts.js` was derived from (the newest pristine
-//!   original is never downgraded to an older backup);
 //! * `wengine-plus.js` — the embedded overlay rendered with the per-install API token.
 //!
 //! Other files in the scripts directory are not ours: inspection ignores them, a repair never
-//! touches them and a removal deletes only `scripts.js.bak` and `wengine-plus.js` after the
-//! frontend has been restored.
+//! touches them and a removal deletes only `wengine-plus.js` after the frontend has been restored.
 //!
 //! All mutable state lives in the per-user data directory (`%LOCALAPPDATA%\WEngine-Plus`), passed
 //! as `data_dir` to every function here. The API token is `wengine-token` inside that directory and
@@ -22,12 +19,12 @@
 //! # Inspection model
 //!
 //! [`inspect_patch`] checks every factor and is all-or-nothing: a clean off state is a pristine
-//! `scripts.js` with no WEP artifacts (backup or overlay) at all; `Installed` means every check
+//! `scripts.js` with no WEP artifacts (overlay) at all; `Installed` means every check
 //! passed; any mismatch is `RepairRequired`. A Wallpaper Engine version mismatch
 //! (`Older`/`Newer`/`Unknown`) is advisory only and never a patch issue. A valid or invalid data
 //! token by itself does not prevent the clean off state.
 //!
-//! WEP artifacts are present when a backup, an overlay or a non-pristine `scripts.js` exist.
+//! WEP artifacts are present when an overlay or a non-pristine `scripts.js` exist.
 //!
 //! * `ScriptsMissing` — `scripts.js` does not exist.
 //! * `FrontendNotPatched` — `scripts.js` is pristine (no WEP markers) but WEP artifacts exist.
@@ -41,8 +38,6 @@
 //!   trailing loader (for example an older inlined patch).
 //! * `FrontendTokenMismatch` — the token embedded in the overlay or `scripts.js` disagrees with a
 //!   valid `wengine-token`, or `scripts.js` still contains the token placeholder.
-//! * `BackupMissing` / `BackupInvalid` / `BackupMismatch` — `scripts.js.bak` is absent, is not a
-//!   pristine frontend, or differs from the pristine base of `scripts.js`.
 //! * `OverlayMissing` / `OverlayOutdated` — `wengine-plus.js` is absent or its bytes differ from
 //!   the embedded overlay rendered with the installed token. When the data directory has no valid
 //!   token an existing overlay cannot match a rendered overlay and is reported outdated.
@@ -50,20 +45,19 @@
 //!
 //! A pristine `scripts.js` has no WEP markers, is not empty and does not contain the token
 //! placeholder. Never treat unpatched content as pristine when WEP markers are present: a
-//! pristine newer `scripts.js` (after a Wallpaper Engine update) is always the base a repair
-//! re-patches, never the older backup.
+//! pristine `scripts.js` (including a newer one installed by a Wallpaper Engine update) is always
+//! the base a repair re-patches.
 //!
 //! # Pristine base selection
 //!
 //! * current `scripts.js` is pristine → it is the base (newest original);
 //! * current `scripts.js` is a well-formed patch (one loader, on the last line, whose removal
 //!   yields a pristine base) → that stripped base, even when its layout is outdated;
-//! * otherwise → a pristine `scripts.js.bak`, if any.
+//! * otherwise → no base is available.
 //!
-//! `repairable` is `false` exactly when none of these yields a base: the current frontend is
-//! malformed WEP content (or missing / unreadable) and `scripts.js.bak` is missing or invalid.
-//! An older overlay, a stale/missing/invalid token, an outdated loader or a missing/invalid backup
-//! next to a well-formed patch are all repairable.
+//! `repairable` is `false` exactly when neither rule yields a base: the current frontend is
+//! malformed WEP content (or missing / unreadable). An older overlay, a stale/missing/invalid
+//! token or an outdated loader next to a well-formed patch are all repairable.
 //!
 //! # Tokens
 //!
@@ -84,10 +78,9 @@
 //! maintenance helper. Removal retries the same way and never follows a reparse point out of the
 //! scripts directory.
 //!
-//! `repair_patch` writes `scripts.js.bak` first, then `wengine-plus.js`, and `scripts.js` last,
-//! so a crash never leaves a patched frontend without its pristine backup. `remove_patch` only
-//! deletes `scripts.js.bak` and `wengine-plus.js` after the pristine frontend has been restored
-//! (or verified to be pristine already).
+//! `repair_patch` writes `wengine-plus.js` first and `scripts.js` last. `remove_patch` only
+//! deletes `wengine-plus.js` after the pristine frontend has been restored (or verified to be
+//! pristine already).
 
 use std::fs;
 use std::io::{self, Write};
@@ -118,9 +111,6 @@ pub const OVERLAY_FILE: &str = "wengine-plus.js";
 
 /// File name of the patched Wallpaper Engine frontend.
 pub const SCRIPTS_FILE: &str = "scripts.js";
-
-/// File name of the pristine frontend backup.
-pub const BACKUP_FILE: &str = "scripts.js.bak";
 
 /// File name of the per-install API token inside the data directory.
 pub const TOKEN_FILE: &str = "wengine-token";
@@ -155,12 +145,6 @@ pub enum PatchIssueKind {
     FrontendOutdated,
     /// The frontend is unreadable or contains WEP content that cannot be explained as a base + loader.
     FrontendCorrupted,
-    /// `scripts.js.bak` is missing.
-    BackupMissing,
-    /// `scripts.js.bak` exists but is not a pristine frontend.
-    BackupInvalid,
-    /// `scripts.js.bak` differs from the pristine base of the installed frontend.
-    BackupMismatch,
     /// `wengine-plus.js` is missing.
     OverlayMissing,
     /// `wengine-plus.js` does not match the embedded overlay for the installed token.
@@ -415,7 +399,6 @@ fn analyze(data_dir: &Path, we_dir: &Path) -> Analysis {
     let compatibility = we_compatibility(we_version.as_deref());
 
     let current_read = read_text_file(&scripts_dir.join(SCRIPTS_FILE));
-    let backup_state = read_backup(&scripts_dir.join(BACKUP_FILE));
     let overlay_read = read_overlay(&scripts_dir.join(OVERLAY_FILE));
     let overlay_text = match &overlay_read {
         OverlayRead::Bytes(bytes) => String::from_utf8(bytes.clone()).ok(),
@@ -430,14 +413,13 @@ fn analyze(data_dir: &Path, we_dir: &Path) -> Analysis {
 
     let mut read_permission_denied = false;
 
-    // Clean off: pristine frontend and no WEP-owned artifacts in the scripts directory. Other
+    // Clean off: pristine frontend and no WEP-owned overlay in the scripts directory. Other
     // files in the scripts directory and the state of the data-directory token are irrelevant.
     let pristine_current = match &current_read {
         TextFile::Text(text) if is_pristine(text) => Some(text.clone()),
         _ => None,
     };
-    let any_artifact = !matches!(backup_state, BackupState::Missing)
-        || !matches!(overlay_read, OverlayRead::Missing);
+    let any_artifact = !matches!(overlay_read, OverlayRead::Missing);
     if let Some(current) = pristine_current.as_ref() {
         if !any_artifact {
             return Analysis {
@@ -549,34 +531,8 @@ fn analyze(data_dir: &Path, we_dir: &Path) -> Analysis {
     }
 
     // --- pristine base selection and repairability
-    let backup_pristine = match &backup_state {
-        BackupState::Pristine(backup) => Some(backup.clone()),
-        BackupState::Missing | BackupState::Invalid { .. } => None,
-    };
-    let selected_base = base_from_current.clone().or(backup_pristine.clone());
+    let selected_base = base_from_current;
     let repairable = selected_base.is_some();
-
-    // --- backup
-    let mut backup_missing = false;
-    let mut backup_invalid: Option<String> = None;
-    let mut backup_mismatch = false;
-    match &backup_state {
-        BackupState::Missing => backup_missing = true,
-        BackupState::Invalid {
-            reason,
-            permission_denied,
-        } => {
-            read_permission_denied |= *permission_denied;
-            backup_invalid = Some(reason.clone());
-        }
-        BackupState::Pristine(backup) => {
-            if let Some(base) = &selected_base {
-                if backup != base {
-                    backup_mismatch = true;
-                }
-            }
-        }
-    }
 
     // --- overlay
     let mut overlay_missing = false;
@@ -651,18 +607,6 @@ fn analyze(data_dir: &Path, we_dir: &Path) -> Analysis {
     if let Some(detail) = frontend_corrupted {
         issues.push(PatchIssue::new(PatchIssueKind::FrontendCorrupted, detail));
     }
-    if backup_missing {
-        issues.push(PatchIssue::bare(PatchIssueKind::BackupMissing));
-    }
-    if let Some(detail) = backup_invalid {
-        issues.push(PatchIssue::new(PatchIssueKind::BackupInvalid, detail));
-    }
-    if backup_mismatch {
-        issues.push(PatchIssue::new(
-            PatchIssueKind::BackupMismatch,
-            "scripts.js.bak differs from the pristine base of scripts.js",
-        ));
-    }
     if overlay_missing {
         issues.push(PatchIssue::bare(PatchIssueKind::OverlayMissing));
     }
@@ -702,8 +646,8 @@ fn analyze(data_dir: &Path, we_dir: &Path) -> Analysis {
 
 /// Inspects a Wallpaper Engine installation against `data_dir`. Read-only: never creates or
 /// modifies files, never writes the token. See the module documentation for the checks and issue
-/// meanings. Files in the scripts directory other than `scripts.js`, `scripts.js.bak` and
-/// `wengine-plus.js` are ignored.
+/// meanings. Files in the scripts directory other than `scripts.js` and `wengine-plus.js` are
+/// ignored.
 pub fn inspect_patch(data_dir: &Path, we_dir: &Path) -> PatchInspection {
     analyze(data_dir, we_dir).inspection
 }
@@ -715,13 +659,12 @@ pub fn inspect_patch(data_dir: &Path, we_dir: &Path) -> PatchInspection {
 /// Installs or repairs the frontend patch.
 ///
 /// The pristine base is chosen before anything is written: current `scripts.js` when pristine, or
-/// the base obtained by stripping one trailing loader from a well-formed current patch, or a
-/// pristine `scripts.js.bak`. With no base the call fails with `PatchError` and nothing is
-/// written. Then the token is ensured (a valid data token is reused; a missing or invalid one is
-/// replaced by a freshly generated token — old tokens in the scripts directory are never adopted),
-/// `scripts.js.bak` is written with the base, `wengine-plus.js` with the rendered overlay, and
-/// `scripts.js` with the base plus loader (backup first, overlay second, scripts last), each write
-/// checked and retried. The inspection is re-run and must report `Installed`.
+/// the base obtained by stripping one trailing loader from a well-formed current patch. With no
+/// base the call fails with `PatchError` and nothing is written. Then the token is ensured (a valid
+/// data token is reused; a missing or invalid one is replaced by a freshly generated token — old
+/// tokens in the scripts directory are never adopted), `wengine-plus.js` is written with the
+/// rendered overlay, and `scripts.js` with the base plus loader (overlay first, scripts last),
+/// each write checked and retried. The inspection is re-run and must report `Installed`.
 ///
 /// The repair never touches Wallpaper Engine processes, the daemon, autostart or unrelated files
 /// in the scripts directory, and never copies or removes any user data.
@@ -730,7 +673,7 @@ pub fn repair_patch(data_dir: &Path, we_dir: &Path) -> Result<PatchInspection, P
     let scripts_dir = analysis.inspection.scripts_dir.clone();
     let Some(base) = analysis.base.clone() else {
         return Err(PatchError::new(
-            "cannot repair the patch: scripts.js is modified and no pristine scripts.js.bak is available to restore it (verify Wallpaper Engine files in Steam and try again)",
+            "cannot repair the patch: scripts.js is missing or damaged and cannot be restored automatically (verify Wallpaper Engine files in Steam and try again)",
             analysis.read_permission_denied,
         ));
     };
@@ -740,15 +683,11 @@ pub fn repair_patch(data_dir: &Path, we_dir: &Path) -> Result<PatchInspection, P
     let overlay = render_overlay(&token);
     let scripts = expected_scripts(&base, &token);
 
-    let backup_path = scripts_dir.join(BACKUP_FILE);
     let overlay_path = scripts_dir.join(OVERLAY_FILE);
     let scripts_path = scripts_dir.join(SCRIPTS_FILE);
 
-    // Backup first, overlay second, scripts.js last: a crash at any point leaves a consistent
-    // state that the next inspection reports as repairable (never a patch without a base).
-    if !fs::read(&backup_path).is_ok_and(|bytes| bytes.as_slice() == base.as_bytes()) {
-        write_file_checked(&backup_path, base.as_bytes())?;
-    }
+    // Overlay first, scripts.js last: a crash at any point leaves the current scripts.js in place
+    // and a state the next inspection can still inspect and, when well-formed, repair.
     if !fs::read(&overlay_path).is_ok_and(|bytes| bytes.as_slice() == overlay.as_bytes()) {
         write_file_checked(&overlay_path, overlay.as_bytes())?;
     }
@@ -775,78 +714,54 @@ pub fn repair_patch(data_dir: &Path, we_dir: &Path) -> Result<PatchInspection, P
 
 /// Restores the original Wallpaper Engine frontend and removes the WEP-owned frontend files.
 ///
-/// * A pristine current `scripts.js` is the newest original and is kept; the backup is dropped.
-/// * A modified `scripts.js` is restored from a pristine `scripts.js.bak` when possible.
-/// * Without a pristine backup, the loader line(s) are stripped from the current file; the result
-///   is written only when it is pristine (no WEP markers, non-empty, no placeholder). Otherwise
-///   the removal fails and nothing is deleted.
-/// * A missing `scripts.js` is restored from a pristine backup when one exists; otherwise only
-///   WEP artifacts are cleaned up.
+/// * A pristine current `scripts.js` is kept untouched as the newest original.
+/// * Otherwise the loader line(s) are stripped from the current file; the result is written only
+///   when it is pristine (no WEP markers, non-empty, no placeholder). If no pristine frontend can
+///   be recovered, the removal fails and nothing is deleted.
+/// * A missing `scripts.js` leaves nothing to restore; only the WEP-owned overlay is removed.
 ///
-/// Only after the frontend is pristine (or there is no WEP frontend content to restore) are
-/// `scripts.js.bak` and `wengine-plus.js` deleted. Other files in the scripts directory — including
-/// old helper binaries, old token/data files or runtime folders — are left untouched, and the data
-/// directory (token, configuration, user data) is never modified or read.
+/// Only after the frontend is pristine (or there is no frontend to restore) is `wengine-plus.js`
+/// deleted. Other files in the scripts directory — including old helper binaries, old token/data
+/// files or runtime folders — are left untouched, and the data directory (token, configuration,
+/// user data) is never modified or read.
 pub fn remove_patch(_data_dir: &Path, we_dir: &Path) -> Result<(), PatchError> {
     let scripts_dir = scripts_dir_for(we_dir);
     let scripts_path = scripts_dir.join(SCRIPTS_FILE);
-    let backup_path = scripts_dir.join(BACKUP_FILE);
     let overlay_path = scripts_dir.join(OVERLAY_FILE);
 
     let current = read_text_file(&scripts_path);
-    let backup = read_backup(&backup_path);
-    let backup_pristine = match &backup {
-        BackupState::Pristine(text) => Some(text.clone()),
-        BackupState::Missing | BackupState::Invalid { .. } => None,
-    };
 
     // Plan the restore before modifying or removing anything.
     let restore: Option<String> = match &current {
-        TextFile::Missing => backup_pristine.clone(),
+        TextFile::Missing => None,
         TextFile::Text(text) if is_pristine(text) => None, // keep the newest original
-        TextFile::Text(text) => match backup_pristine.clone() {
+        TextFile::Text(text) => match strip_current_to_pristine(text) {
             Some(base) => Some(base),
-            None => match strip_current_to_pristine(text) {
-                Some(base) => Some(base),
-                None => {
-                    return Err(PatchError::new(
-                        "cannot remove the patch: scripts.js is modified and no pristine scripts.js.bak is available to restore it",
-                        false,
-                    ));
-                }
-            },
+            None => {
+                return Err(PatchError::new(
+                    "cannot remove the patch: scripts.js is modified and cannot be restored to a pristine frontend automatically (verify Wallpaper Engine files in Steam and try again)",
+                    false,
+                ));
+            }
         },
         TextFile::Unreadable {
             detail,
             permission_denied,
-        } => match backup_pristine.clone() {
-            Some(base) => Some(base),
-            None => {
-                return Err(PatchError::new(
-                    format!("cannot remove the patch: scripts.js cannot be read ({detail}) and no pristine scripts.js.bak is available to restore it"),
-                    *permission_denied,
-                ));
-            }
-        },
+        } => {
+            return Err(PatchError::new(
+                format!("cannot remove the patch: scripts.js cannot be read ({detail}); verify Wallpaper Engine files in Steam and try again"),
+                *permission_denied,
+            ));
+        }
     };
 
     if let Some(restored) = &restore {
         write_file_checked(&scripts_path, restored.as_bytes())?;
     }
 
-    // The frontend is now pristine (or was already); only now remove the two WEP-owned files.
-    let mut first_error: Option<PatchError> = None;
-    for path in [&backup_path, &overlay_path] {
-        if let Err(error) = remove_path_checked(path) {
-            if first_error.is_none() {
-                first_error = Some(error);
-            }
-        }
-    }
-    match first_error {
-        Some(error) => Err(error),
-        None => Ok(()),
-    }
+    // The frontend is now pristine (or was already, or is missing with nothing to restore); only
+    // now remove the WEP-owned overlay.
+    remove_path_checked(&overlay_path)
 }
 
 /// Repeatedly strips the loader line(s); returns the remaining frontend only when it is pristine
@@ -1004,40 +919,6 @@ fn read_text_file(path: &Path) -> TextFile {
     }
 }
 
-enum BackupState {
-    Missing,
-    Invalid {
-        reason: String,
-        permission_denied: bool,
-    },
-    Pristine(String),
-}
-
-fn read_backup(path: &Path) -> BackupState {
-    match fs::read(path) {
-        Err(error) if error.kind() == io::ErrorKind::NotFound => BackupState::Missing,
-        Err(error) => BackupState::Invalid {
-            reason: format!("scripts.js.bak cannot be read: {error}"),
-            permission_denied: is_permission_denied_io(&error),
-        },
-        Ok(bytes) => match String::from_utf8(bytes) {
-            Err(_) => BackupState::Invalid {
-                reason: "scripts.js.bak is not valid UTF-8".to_string(),
-                permission_denied: false,
-            },
-            Ok(text) if is_pristine(&text) => BackupState::Pristine(text),
-            Ok(text) if has_wep_markers(&text) => BackupState::Invalid {
-                reason: "scripts.js.bak contains WEP markers and is not a pristine backup".to_string(),
-                permission_denied: false,
-            },
-            Ok(_) => BackupState::Invalid {
-                reason: "scripts.js.bak is empty or contains the token placeholder".to_string(),
-                permission_denied: false,
-            },
-        },
-    }
-}
-
 enum OverlayRead {
     Missing,
     Unreadable(String),
@@ -1161,10 +1042,6 @@ mod tests {
             fs::write(self.scripts.join(SCRIPTS_FILE), content).unwrap();
         }
 
-        fn write_backup(&self, content: &str) {
-            fs::write(self.scripts.join(BACKUP_FILE), content).unwrap();
-        }
-
         fn write_overlay(&self, content: &str) {
             fs::write(self.scripts.join(OVERLAY_FILE), content).unwrap();
         }
@@ -1189,7 +1066,6 @@ mod tests {
         fn install_valid(&self) {
             self.write_data_token(TOKEN_A);
             self.write_scripts(&expected_scripts(PRISTINE, TOKEN_A));
-            self.write_backup(PRISTINE);
             self.write_overlay(&render_overlay(TOKEN_A));
         }
 
@@ -1207,10 +1083,6 @@ mod tests {
 
         fn scripts_content(&self) -> String {
             fs::read_to_string(self.scripts.join(SCRIPTS_FILE)).unwrap()
-        }
-
-        fn backup_content(&self) -> String {
-            fs::read_to_string(self.scripts.join(BACKUP_FILE)).unwrap()
         }
 
         fn overlay_content(&self) -> String {
@@ -1256,8 +1128,8 @@ mod tests {
                 ("wengine-helper.log", b"old log line\r\n"),
                 ("wengine-token", TOKEN_OLD.as_bytes()),
                 ("metadata.json", b"{\"old_metadata\":true}"),
-                ("steam_session.json", b"{\"old_session\":true}"),
-                ("download_accounts.json", b"[\"old_account\"]"),
+                ("steam-session.json", b"{\"old_session\":true}"),
+                ("download-accounts.json", b"[\"old_account\"]"),
                 ("notes.txt", b"leave me alone"),
             ];
             for (name, bytes) in entries {
@@ -1300,12 +1172,8 @@ mod tests {
         fn assert_only_patch_files(&self) {
             assert_eq!(
                 self.scripts_entries(),
-                vec![
-                    SCRIPTS_FILE.to_string(),
-                    BACKUP_FILE.to_string(),
-                    OVERLAY_FILE.to_string()
-                ],
-                "scripts directory should only hold the three patch files"
+                vec![SCRIPTS_FILE.to_string(), OVERLAY_FILE.to_string()],
+                "scripts directory should only hold the two patch files"
             );
         }
     }
@@ -1364,7 +1232,6 @@ mod tests {
         assert_eq!(OVERLAY_LOADER.trim_end_matches(['\r', '\n']), LOADER_LINE);
         assert_eq!(OVERLAY_FILE, "wengine-plus.js");
         assert_eq!(SCRIPTS_FILE, "scripts.js");
-        assert_eq!(BACKUP_FILE, "scripts.js.bak");
         assert_eq!(TOKEN_FILE, "wengine-token");
         assert_eq!(TOKEN_PLACEHOLDER, "__WEP_TOKEN__");
         assert_eq!(
@@ -1683,26 +1550,26 @@ mod tests {
     // ------------------------------------------------------------------ inspection: frontend problems
 
     #[test]
-    fn missing_scripts_with_valid_backup_is_repairable() {
-        let fixture = Fixture::new("scripts-missing-repairable");
+    fn missing_scripts_in_an_installed_patch_is_unrepairable() {
+        let fixture = Fixture::new("scripts-missing-installed");
         fixture.install_valid();
         fs::remove_file(fixture.scripts.join(SCRIPTS_FILE)).unwrap();
 
         let inspection = fixture.inspect();
         assert_eq!(kinds(&inspection), vec![PatchIssueKind::ScriptsMissing]);
         assert_eq!(inspection.state, PatchState::RepairRequired);
-        assert!(inspection.repairable);
+        assert!(!inspection.repairable);
 
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
-        assert_eq!(fixture.backup_content(), PRISTINE);
+        let error = fixture.repair().unwrap_err();
+        assert!(error.message.contains("cannot repair the patch"), "unexpected error: {error}");
+        assert!(!error.permission_denied);
+        assert!(!fixture.exists_in_scripts(SCRIPTS_FILE));
         assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
         assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
     }
 
     #[test]
-    fn missing_scripts_without_pristine_backup_is_unrepairable() {
+    fn missing_scripts_without_an_install_is_unrepairable() {
         let fixture = Fixture::new("scripts-missing-unrepairable");
 
         let inspection = fixture.inspect();
@@ -1710,7 +1577,6 @@ mod tests {
             kinds(&inspection),
             vec![
                 PatchIssueKind::ScriptsMissing,
-                PatchIssueKind::BackupMissing,
                 PatchIssueKind::OverlayMissing,
                 PatchIssueKind::TokenMissing,
             ]
@@ -1721,7 +1587,6 @@ mod tests {
         let error = fixture.repair().unwrap_err();
         assert!(error.message.contains("cannot repair the patch"), "unexpected error: {error}");
         assert!(!error.permission_denied);
-        assert!(!fixture.exists_in_scripts(BACKUP_FILE));
         assert!(!fixture.exists_in_scripts(OVERLAY_FILE));
         assert!(!fixture.exists_in_scripts(SCRIPTS_FILE));
         assert!(!fixture.data.join(TOKEN_FILE).exists());
@@ -1746,11 +1611,11 @@ mod tests {
         let repaired = fixture.repair().unwrap();
         assert_eq!(repaired.state, PatchState::Installed);
         assert_eq!(fixture.scripts_content(), canonical_scripts());
-        assert_eq!(fixture.backup_content(), PRISTINE);
+        fixture.assert_only_patch_files();
     }
 
     #[test]
-    fn newer_pristine_frontend_is_never_downgraded_to_the_backup() {
+    fn newer_pristine_frontend_becomes_the_new_base() {
         let fixture = Fixture::new("we-update");
         fixture.install_valid();
         // A Wallpaper Engine update replaced scripts.js with a pristine newer frontend.
@@ -1759,29 +1624,27 @@ mod tests {
         let inspection = fixture.inspect();
         assert_eq!(
             kinds(&inspection),
-            vec![
-                PatchIssueKind::FrontendNotPatched,
-                PatchIssueKind::BackupMismatch,
-            ]
+            vec![PatchIssueKind::FrontendNotPatched]
         );
         assert_eq!(inspection.state, PatchState::RepairRequired);
         assert!(inspection.repairable);
 
         let repaired = fixture.repair().unwrap();
         assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.backup_content(), PRISTINE_NEW, "backup must be rebased to the newer pristine frontend");
         assert_eq!(fixture.scripts_content(), expected_scripts(PRISTINE_NEW, TOKEN_A));
         assert!(fixture.scripts_content().contains("window.newBuild = true;"));
         assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
         assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
+        fixture.assert_only_patch_files();
         assert!(fixture.inspect().issues.is_empty());
     }
 
     #[test]
-    fn duplicate_loader_is_repaired_from_a_pristine_backup() {
+    fn duplicate_loader_is_unrepairable_but_removal_strips_all_loaders() {
         let fixture = Fixture::new("duplicate-loader");
         fixture.install_valid();
         fixture.write_scripts(&format!("{}\n{}", canonical_scripts(), LOADER_LINE));
+        let broken = fixture.scripts_content();
 
         let inspection = fixture.inspect();
         assert_eq!(
@@ -1792,48 +1655,27 @@ mod tests {
             .unwrap()
             .contains("2 times"));
         assert_eq!(inspection.state, PatchState::RepairRequired);
-        assert!(inspection.repairable);
-
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
-        assert_eq!(fixture.backup_content(), PRISTINE);
-        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
-    }
-
-    #[test]
-    fn duplicate_loader_without_pristine_backup_is_unrepairable() {
-        let fixture = Fixture::new("duplicate-no-backup");
-        fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
-        let broken = format!("{}\n{}", canonical_scripts(), LOADER_LINE);
-        fixture.write_scripts(&broken);
-
-        let inspection = fixture.inspect();
-        assert_eq!(
-            kinds(&inspection),
-            vec![
-                PatchIssueKind::FrontendLoaderDuplicated,
-                PatchIssueKind::BackupMissing,
-            ]
-        );
         assert!(!inspection.repairable);
 
         let error = fixture.repair().unwrap_err();
         assert!(error.message.contains("cannot repair the patch"));
         assert!(!error.permission_denied);
-        // Nothing was changed by the failed repair.
         assert_eq!(fixture.scripts_content(), broken);
-        assert!(!fixture.exists_in_scripts(BACKUP_FILE));
         assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
+        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
+
+        fixture.remove().unwrap();
+        assert_eq!(fixture.scripts_content(), PRISTINE);
+        assert_eq!(fixture.scripts_entries(), vec![SCRIPTS_FILE.to_string()]);
         assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
     }
 
     #[test]
-    fn loader_that_is_not_the_last_line_is_duplicated_and_repairable_from_backup() {
+    fn loader_that_is_not_the_last_line_is_duplicated_and_unrepairable() {
         let fixture = Fixture::new("loader-not-last");
         fixture.install_valid();
         fixture.write_scripts(&format!("{}\n// appended after the loader\n", canonical_scripts()));
+        let broken = fixture.scripts_content();
 
         let inspection = fixture.inspect();
         assert_eq!(
@@ -1843,34 +1685,31 @@ mod tests {
         assert!(detail(&inspection, PatchIssueKind::FrontendLoaderDuplicated)
             .unwrap()
             .contains("last line"));
-        assert!(inspection.repairable, "pristine backup restores the frontend");
+        assert!(!inspection.repairable);
 
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
+        let error = fixture.repair().unwrap_err();
+        assert!(error.message.contains("cannot repair the patch"));
+        assert_eq!(fixture.scripts_content(), broken);
+        assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
+        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
     }
 
     #[test]
-    fn outdated_loader_layout_is_repairable_even_without_backup() {
+    fn outdated_loader_layout_is_repairable() {
         // Canonical patch plus a stray trailing newline: base + loader is recoverable.
         let fixture = Fixture::new("outdated-newline");
         fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
         fixture.write_scripts(&format!("{}\n", canonical_scripts()));
 
         let inspection = fixture.inspect();
         assert_eq!(
             kinds(&inspection),
-            vec![
-                PatchIssueKind::FrontendOutdated,
-                PatchIssueKind::BackupMissing,
-            ]
+            vec![PatchIssueKind::FrontendOutdated]
         );
         assert!(inspection.repairable);
         let repaired = fixture.repair().unwrap();
         assert_eq!(repaired.state, PatchState::Installed);
         assert_eq!(fixture.scripts_content(), canonical_scripts());
-        assert_eq!(fixture.backup_content(), PRISTINE);
         fixture.assert_only_patch_files();
 
         // An older loader spelling on the last line strips to the pristine base and is rewritten.
@@ -1888,11 +1727,11 @@ mod tests {
         let repaired = fixture.repair().unwrap();
         assert_eq!(repaired.state, PatchState::Installed);
         assert_eq!(fixture.scripts_content(), canonical_scripts());
-        assert_eq!(fixture.backup_content(), PRISTINE);
+        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
     }
 
     #[test]
-    fn malformed_wep_frontend_is_corrupted_and_uses_the_backup() {
+    fn malformed_wep_frontend_is_corrupted_and_unrepairable() {
         let fixture = Fixture::new("corrupted");
         fixture.install_valid();
         let inline = format!(
@@ -1907,31 +1746,6 @@ mod tests {
             "unexpected issues: {:?}",
             inspection.issues
         );
-        assert!(inspection.repairable, "a pristine backup makes the frontend repairable");
-
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
-        assert_eq!(fixture.backup_content(), PRISTINE);
-        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
-    }
-
-    #[test]
-    fn malformed_wep_frontend_without_backup_is_unrepairable() {
-        let fixture = Fixture::new("corrupted-no-backup");
-        fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
-        let inline = "window.WengineHelper = {};\nwindow.WEP_LOCALES = {};\n";
-        fixture.write_scripts(inline);
-
-        let inspection = fixture.inspect();
-        assert_eq!(
-            kinds(&inspection),
-            vec![
-                PatchIssueKind::FrontendCorrupted,
-                PatchIssueKind::BackupMissing,
-            ]
-        );
         assert_eq!(inspection.state, PatchState::RepairRequired);
         assert!(!inspection.repairable);
 
@@ -1939,7 +1753,6 @@ mod tests {
         assert!(error.message.contains("cannot repair the patch"));
         assert!(!error.permission_denied);
         assert_eq!(fixture.scripts_content(), inline);
-        assert!(!fixture.exists_in_scripts(BACKUP_FILE));
         assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
         assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
     }
@@ -1948,29 +1761,18 @@ mod tests {
     fn unreadable_non_utf8_frontend_is_corrupted() {
         let fixture = Fixture::new("non-utf8");
         fixture.install_valid();
-        fixture.write_script_bytes(SCRIPTS_FILE, &[0xff, 0xfe, 0x00, 0x80]);
+        let broken = [0xff, 0xfe, 0x00, 0x80];
+        fixture.write_script_bytes(SCRIPTS_FILE, &broken);
 
-        // With a pristine backup the frontend is restored.
         let inspection = fixture.inspect();
         assert_eq!(kinds(&inspection), vec![PatchIssueKind::FrontendCorrupted]);
-        assert!(inspection.repairable);
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
-
-        // Without a backup it cannot be repaired.
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
-        fixture.write_script_bytes(SCRIPTS_FILE, &[0xff, 0xfe, 0x00, 0x80]);
-        let inspection = fixture.inspect();
-        assert_eq!(
-            kinds(&inspection),
-            vec![
-                PatchIssueKind::FrontendCorrupted,
-                PatchIssueKind::BackupMissing,
-            ]
-        );
         assert!(!inspection.repairable);
-        assert!(fixture.repair().is_err());
+        let error = fixture.repair().unwrap_err();
+        assert!(error.message.contains("cannot repair the patch"));
+        assert!(!error.permission_denied);
+        assert_eq!(fs::read(fixture.scripts.join(SCRIPTS_FILE)).unwrap(), broken);
+        assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
+        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
     }
 
     #[test]
@@ -1983,12 +1785,11 @@ mod tests {
         assert!(detail(&inspection, PatchIssueKind::FrontendCorrupted)
             .unwrap()
             .contains("empty"));
-        assert!(inspection.repairable);
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
+        assert!(!inspection.repairable);
+        assert!(fixture.repair().is_err());
+        assert_eq!(fixture.scripts_content(), "");
 
-        // A scripts.js that only holds the token placeholder is flagged and repairable via backup.
+        // A scripts.js that only holds the token placeholder is flagged as corrupted too.
         fixture.write_scripts(&format!("var token = \"{TOKEN_PLACEHOLDER}\";\n"));
         let inspection = fixture.inspect();
         assert_eq!(
@@ -1998,23 +1799,17 @@ mod tests {
                 PatchIssueKind::FrontendCorrupted,
             ]
         );
-        assert!(inspection.repairable);
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
-
-        // Without a backup an empty frontend is unrepairable.
-        fixture.write_scripts("   \n\t\n");
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
-        let inspection = fixture.inspect();
-        assert_eq!(
-            kinds(&inspection),
-            vec![
-                PatchIssueKind::FrontendCorrupted,
-                PatchIssueKind::BackupMissing,
-            ]
-        );
         assert!(!inspection.repairable);
+        assert!(fixture.repair().is_err());
+        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
+        assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
+
+        // Whitespace-only content is empty for the same purpose.
+        fixture.write_scripts("   \n\t\n");
+        let inspection = fixture.inspect();
+        assert_eq!(kinds(&inspection), vec![PatchIssueKind::FrontendCorrupted]);
+        assert!(!inspection.repairable);
+        assert!(fixture.repair().is_err());
     }
 
     #[test]
@@ -2038,9 +1833,8 @@ mod tests {
         assert!(detail(&inspection, PatchIssueKind::FrontendTokenMismatch)
             .unwrap()
             .contains("scripts.js"));
-        assert!(inspection.repairable);
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
+        assert!(!inspection.repairable);
+        assert!(fixture.repair().is_err());
         assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
         assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
     }
@@ -2170,7 +1964,6 @@ mod tests {
         // The old overlay token was NOT adopted; a fresh token replaces it everywhere.
         assert_eq!(fixture.overlay_content(), render_overlay(&token));
         assert_eq!(fixture.scripts_content(), expected_scripts(PRISTINE, &token));
-        assert_eq!(fixture.backup_content(), PRISTINE);
         assert_eq!(extract_token(&fixture.overlay_content()).as_deref(), Some(token.as_str()));
     }
 
@@ -2224,7 +2017,6 @@ mod tests {
         assert_fresh_token(&generated, &[TOKEN_A, TOKEN_B, TOKEN_OLD]);
         assert_eq!(fixture.overlay_content(), render_overlay(&generated));
         assert_eq!(fixture.scripts_content(), expected_scripts(PRISTINE, &generated));
-        assert_eq!(fixture.backup_content(), PRISTINE);
         fixture.assert_only_patch_files();
     }
 
@@ -2251,82 +2043,6 @@ mod tests {
         assert_eq!(fixture.scripts_content(), expected_scripts(PRISTINE, &generated));
     }
 
-    // ------------------------------------------------------------------ inspection: backup problems
-
-    #[test]
-    fn missing_backup_with_a_valid_patch_is_recreated_from_the_current_base() {
-        let fixture = Fixture::new("backup-missing");
-        fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
-
-        let inspection = fixture.inspect();
-        assert_eq!(kinds(&inspection), vec![PatchIssueKind::BackupMissing]);
-        assert_eq!(inspection.state, PatchState::RepairRequired);
-        assert!(inspection.repairable);
-
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.backup_content(), PRISTINE);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
-        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
-    }
-
-    #[test]
-    fn invalid_backup_is_replaced_by_the_pristine_base() {
-        let fixture = Fixture::new("backup-invalid");
-        fixture.install_valid();
-        fixture.write_backup("window.WengineHelper = {};\n// not pristine\n");
-
-        let inspection = fixture.inspect();
-        assert_eq!(kinds(&inspection), vec![PatchIssueKind::BackupInvalid]);
-        assert!(detail(&inspection, PatchIssueKind::BackupInvalid)
-            .unwrap()
-            .contains("WEP markers"));
-        assert!(inspection.repairable);
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.backup_content(), PRISTINE);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
-
-        // An empty or placeholder-only backup is invalid too.
-        fixture.write_backup("");
-        let inspection = fixture.inspect();
-        assert_eq!(kinds(&inspection), vec![PatchIssueKind::BackupInvalid]);
-        assert!(fixture.repair().is_ok());
-        assert_eq!(fixture.backup_content(), PRISTINE);
-
-        fixture.write_backup(&format!("var token = \"{TOKEN_PLACEHOLDER}\";\n"));
-        let inspection = fixture.inspect();
-        assert_eq!(kinds(&inspection), vec![PatchIssueKind::BackupInvalid]);
-        assert!(fixture.repair().is_ok());
-        assert_eq!(fixture.backup_content(), PRISTINE);
-
-        // Non-UTF-8 backup.
-        fixture.write_script_bytes(BACKUP_FILE, &[0xff, 0xfe]);
-        let inspection = fixture.inspect();
-        assert_eq!(kinds(&inspection), vec![PatchIssueKind::BackupInvalid]);
-        assert!(fixture.repair().is_ok());
-        assert_eq!(fixture.backup_content(), PRISTINE);
-    }
-
-    #[test]
-    fn backup_that_differs_from_the_base_is_a_mismatch() {
-        let fixture = Fixture::new("backup-mismatch");
-        fixture.install_valid();
-        let older = format!("{PRISTINE}// older backup content\n");
-        fixture.write_backup(&older);
-
-        let inspection = fixture.inspect();
-        assert_eq!(kinds(&inspection), vec![PatchIssueKind::BackupMismatch]);
-        assert_eq!(inspection.state, PatchState::RepairRequired);
-        assert!(inspection.repairable);
-
-        let repaired = fixture.repair().unwrap();
-        assert_eq!(repaired.state, PatchState::Installed);
-        assert_eq!(fixture.backup_content(), PRISTINE);
-        assert_eq!(fixture.scripts_content(), canonical_scripts());
-    }
-
     // ------------------------------------------------------------------ repair: clean state and idempotence
 
     #[test]
@@ -2339,7 +2055,6 @@ mod tests {
         let repaired = fixture.repair().unwrap();
         assert_eq!(repaired.state, PatchState::Installed);
         assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
-        assert_eq!(fixture.backup_content(), PRISTINE);
         assert_eq!(fixture.overlay_content(), render_overlay(TOKEN_A));
         assert_eq!(fixture.scripts_content(), canonical_scripts());
         fixture.assert_only_patch_files();
@@ -2355,7 +2070,6 @@ mod tests {
         assert_fresh_token(&token, &[TOKEN_A, TOKEN_B, TOKEN_OLD]);
         assert_eq!(fixture.overlay_content(), render_overlay(&token));
         assert_eq!(fixture.scripts_content(), expected_scripts(PRISTINE, &token));
-        assert_eq!(fixture.backup_content(), PRISTINE);
         fixture.assert_only_patch_files();
         assert_eq!(fixture.data_entries(), vec![TOKEN_FILE.to_string()]);
     }
@@ -2365,13 +2079,11 @@ mod tests {
         let fixture = Fixture::new("repair-idempotent");
         fixture.install_valid();
         let scripts = fixture.scripts_content();
-        let backup = fixture.backup_content();
         let overlay = fixture.overlay_content();
 
         let first = fixture.repair().unwrap();
         assert_eq!(first.state, PatchState::Installed);
         assert_eq!(fixture.scripts_content(), scripts);
-        assert_eq!(fixture.backup_content(), backup);
         assert_eq!(fixture.overlay_content(), overlay);
         fixture.assert_only_patch_files();
 
@@ -2391,29 +2103,28 @@ mod tests {
         let error = repair_patch(&blocked, &fixture.we).unwrap_err();
         assert!(error.message.contains("cannot create directory"), "unexpected error: {error}");
         assert!(!error.permission_denied);
-        // The frontend was not touched: still pristine and no overlay/backup was created.
+        // The frontend was not touched: still pristine and no overlay was created.
         assert_eq!(fixture.scripts_content(), PRISTINE);
-        assert!(!fixture.exists_in_scripts(BACKUP_FILE));
         assert!(!fixture.exists_in_scripts(OVERLAY_FILE));
     }
 
     #[test]
-    fn read_only_backup_write_is_reported_as_permission_denied() {
+    fn read_only_overlay_write_is_reported_as_permission_denied() {
         let fixture = Fixture::new("permission-denied");
         fixture.install_valid();
-        // Make the backup invalid and read-only so the repair has to replace it and the rename
-        // over the read-only target is denied.
-        fixture.write_backup("window.WengineHelper = {};\n");
-        let backup_path = fixture.scripts.join(BACKUP_FILE);
-        let mut permissions = fs::metadata(&backup_path).unwrap().permissions();
+        // Make the overlay stale and read-only so the repair has to replace it and the rename over
+        // the read-only target is denied.
+        fixture.write_overlay("window.WengineHelper = {};\n");
+        let overlay_path = fixture.scripts.join(OVERLAY_FILE);
+        let mut permissions = fs::metadata(&overlay_path).unwrap().permissions();
         permissions.set_readonly(true);
-        fs::set_permissions(&backup_path, permissions).unwrap();
+        fs::set_permissions(&overlay_path, permissions).unwrap();
 
         let error = fixture.repair().unwrap_err();
-        let mut permissions = fs::metadata(&backup_path).unwrap().permissions();
+        let mut permissions = fs::metadata(&overlay_path).unwrap().permissions();
         #[allow(clippy::permissions_set_readonly_false)]
         permissions.set_readonly(false);
-        let _ = fs::set_permissions(&backup_path, permissions);
+        let _ = fs::set_permissions(&overlay_path, permissions);
 
         assert!(
             error.permission_denied,
@@ -2430,7 +2141,7 @@ mod tests {
         fixture.install_valid();
         let entries = fixture.write_unrelated_files();
 
-        // Inspection ignores everything except the three WEP files.
+        // Inspection ignores everything except the two WEP files.
         let inspection = fixture.inspect();
         assert!(inspection.issues.is_empty(), "unexpected issues: {:?}", inspection.issues);
         assert_eq!(inspection.state, PatchState::Installed);
@@ -2440,10 +2151,9 @@ mod tests {
         assert_eq!(repaired.state, PatchState::Installed);
         fixture.assert_unrelated_files_intact(&entries);
 
-        // Removal restores the frontend and removes only the backup and overlay.
+        // Removal restores the frontend and removes only the overlay.
         fixture.remove().unwrap();
         assert_eq!(fixture.scripts_content(), PRISTINE);
-        assert!(!fixture.exists_in_scripts(BACKUP_FILE));
         assert!(!fixture.exists_in_scripts(OVERLAY_FILE));
         fixture.assert_unrelated_files_intact(&entries);
         assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
@@ -2455,10 +2165,9 @@ mod tests {
     #[test]
     fn repair_on_an_old_layout_installs_a_fresh_token_and_leaves_other_files_alone() {
         let fixture = Fixture::new("old-layout");
-        // Old-style scripts directory: patched frontend, pristine backup, old overlay rendered
-        // with an old token, plus old token/data/helper files and runtime folders.
+        // Old-style scripts directory: patched frontend, old overlay rendered with an old token,
+        // plus old token/data/helper files and runtime folders.
         fixture.write_scripts(&expected_scripts(PRISTINE, TOKEN_OLD));
-        fixture.write_backup(PRISTINE);
         fixture.write_overlay(&format!(
             "{}\n// WEngine-Plus 0.9.x embedded overlay\n",
             render_overlay(TOKEN_OLD)
@@ -2487,7 +2196,6 @@ mod tests {
         assert_fresh_token(&token, &[TOKEN_A, TOKEN_B, TOKEN_OLD]);
         assert_eq!(fixture.overlay_content(), render_overlay(&token));
         assert_eq!(fixture.scripts_content(), expected_scripts(PRISTINE, &token));
-        assert_eq!(fixture.backup_content(), PRISTINE);
         // Only the token lives in the data directory; old user data is not copied anywhere.
         assert_eq!(fixture.data_entries(), vec![TOKEN_FILE.to_string()]);
         // All unrelated/old files and folders are still there, unchanged.
@@ -2496,7 +2204,6 @@ mod tests {
         // Removing the patch leaves the unrelated files alone too and keeps the data token.
         fixture.remove().unwrap();
         assert_eq!(fixture.scripts_content(), PRISTINE);
-        assert!(!fixture.exists_in_scripts(BACKUP_FILE));
         assert!(!fixture.exists_in_scripts(OVERLAY_FILE));
         fixture.assert_unrelated_files_intact(&entries);
         assert_eq!(fixture.data_token().as_deref(), Some(token.as_str()));
@@ -2522,7 +2229,7 @@ mod tests {
         assert_eq!(fixture.scripts_content(), expected_scripts(PRISTINE, &token));
         assert_eq!(fixture.overlay_content(), render_overlay(&token));
         fixture.assert_unrelated_files_intact(&entries);
-        for name in [SCRIPTS_FILE, BACKUP_FILE, OVERLAY_FILE] {
+        for name in [SCRIPTS_FILE, OVERLAY_FILE] {
             assert!(fixture.exists_in_scripts(name), "{name} should exist after repair");
         }
     }
@@ -2532,13 +2239,11 @@ mod tests {
         let fixture = Fixture::new("remove-old-layout");
         // Old-style installation without any data directory state.
         fixture.write_scripts(&expected_scripts(PRISTINE, TOKEN_OLD));
-        fixture.write_backup(PRISTINE);
         fixture.write_overlay(&render_overlay(TOKEN_OLD));
         let entries = fixture.write_unrelated_files();
 
         fixture.remove().unwrap();
         assert_eq!(fixture.scripts_content(), PRISTINE);
-        assert!(!fixture.exists_in_scripts(BACKUP_FILE));
         assert!(!fixture.exists_in_scripts(OVERLAY_FILE));
         fixture.assert_unrelated_files_intact(&entries);
         // No token is adopted or generated by a removal; the data directory stays untouched.
@@ -2556,8 +2261,8 @@ mod tests {
         let fixture = Fixture::new("remove-roundtrip");
         fixture.install_valid();
         fixture.write_data_file("metadata.json", "{\"keep\":true}");
-        fixture.write_data_file("steam_session.json", "{\"keep\":true}");
-        fixture.write_data_file("download_accounts.json", "[]");
+        fixture.write_data_file("steam-session.json", "{\"keep\":true}");
+        fixture.write_data_file("download-accounts.json", "[]");
 
         fixture.remove().unwrap();
         assert_eq!(fixture.scripts_content(), PRISTINE);
@@ -2567,8 +2272,8 @@ mod tests {
             fs::read_to_string(fixture.data.join("metadata.json")).unwrap(),
             "{\"keep\":true}"
         );
-        assert!(fixture.data.join("steam_session.json").exists());
-        assert!(fixture.data.join("download_accounts.json").exists());
+        assert!(fixture.data.join("steam-session.json").exists());
+        assert!(fixture.data.join("download-accounts.json").exists());
 
         let inspection = fixture.inspect();
         assert_eq!(inspection.state, PatchState::NotInstalled);
@@ -2597,10 +2302,9 @@ mod tests {
     }
 
     #[test]
-    fn remove_strips_the_loader_when_the_backup_is_missing() {
+    fn remove_strips_the_loader_from_the_current_frontend() {
         let fixture = Fixture::new("remove-strip");
         fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
 
         fixture.remove().unwrap();
         assert_eq!(fixture.scripts_content(), PRISTINE);
@@ -2610,10 +2314,9 @@ mod tests {
     }
 
     #[test]
-    fn remove_strips_duplicated_loaders_and_trailing_newlines_without_a_backup() {
+    fn remove_strips_duplicated_loaders_and_trailing_newlines() {
         let fixture = Fixture::new("remove-strip-duplicate");
         fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
         fixture.write_scripts(&format!("{}\n{}\n", canonical_scripts(), LOADER_LINE));
         fixture.remove().unwrap();
         assert_eq!(fixture.scripts_content(), PRISTINE);
@@ -2622,7 +2325,6 @@ mod tests {
 
         let fixture = Fixture::new("remove-strip-trailing-newline");
         fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
         fixture.write_scripts(&format!("{}\n", canonical_scripts()));
         fixture.remove().unwrap();
         assert_eq!(fixture.scripts_content(), PRISTINE);
@@ -2630,13 +2332,13 @@ mod tests {
     }
 
     #[test]
-    fn remove_prefers_the_pristine_backup_over_the_current_base() {
-        let fixture = Fixture::new("remove-prefer-backup");
+    fn remove_strips_the_loader_and_keeps_the_current_base() {
+        let fixture = Fixture::new("remove-current-base");
         fixture.install_valid();
-        // Current patch sits on a newer frontend, but the backup is the older pristine original.
+        // The current patch sits on a newer frontend than the one used for the initial install.
         fixture.write_scripts(&expected_scripts(PRISTINE_NEW, TOKEN_A));
         fixture.remove().unwrap();
-        assert_eq!(fixture.scripts_content(), PRISTINE);
+        assert_eq!(fixture.scripts_content(), PRISTINE_NEW);
         assert_eq!(fixture.scripts_entries(), vec![SCRIPTS_FILE.to_string()]);
     }
 
@@ -2644,7 +2346,6 @@ mod tests {
     fn remove_refuses_to_delete_artifacts_when_the_frontend_cannot_be_restored() {
         let fixture = Fixture::new("remove-refuse");
         fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
         let inline = "window.WengineHelper = {};\nwindow.WEP_API_TOKEN = \"0123456789abcdef0123456789abcdef\";\nwindow.WEP_LOCALES = {};\n";
         fixture.write_scripts(inline);
         let overlay = fixture.overlay_content();
@@ -2654,66 +2355,43 @@ mod tests {
         assert!(!error.permission_denied);
         assert_eq!(fixture.scripts_content(), inline);
         assert_eq!(fixture.overlay_content(), overlay);
-        assert!(!fixture.exists_in_scripts(BACKUP_FILE));
         assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
     }
 
     #[test]
-    fn remove_restores_an_unreadable_frontend_from_the_backup() {
+    fn remove_refuses_to_delete_artifacts_when_the_frontend_is_unreadable() {
         let fixture = Fixture::new("remove-unreadable");
         fixture.install_valid();
-        fixture.write_script_bytes(SCRIPTS_FILE, &[0xff, 0xfe, 0x00]);
-        fixture.remove().unwrap();
-        assert_eq!(fixture.scripts_content(), PRISTINE);
-        assert_eq!(fixture.scripts_entries(), vec![SCRIPTS_FILE.to_string()]);
-        assert_eq!(fixture.inspect().state, PatchState::NotInstalled);
-
-        // Without a backup an unreadable frontend cannot be verified, so nothing is deleted.
-        let fixture = Fixture::new("remove-unreadable-no-backup");
-        fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
-        fixture.write_script_bytes(SCRIPTS_FILE, &[0xff, 0xfe, 0x00]);
+        let broken = [0xff, 0xfe, 0x00];
+        fixture.write_script_bytes(SCRIPTS_FILE, &broken);
         let error = fixture.remove().unwrap_err();
         assert!(error.message.contains("cannot be read"));
+        assert!(!error.permission_denied);
         assert!(fixture.exists_in_scripts(OVERLAY_FILE));
         // Nothing was restored or deleted; the unreadable frontend is still reported.
+        assert_eq!(fs::read(fixture.scripts.join(SCRIPTS_FILE)).unwrap(), broken);
         let inspection = fixture.inspect();
         assert_eq!(inspection.state, PatchState::RepairRequired);
-        assert_eq!(
-            kinds(&inspection),
-            vec![
-                PatchIssueKind::FrontendCorrupted,
-                PatchIssueKind::BackupMissing,
-            ]
-        );
+        assert_eq!(kinds(&inspection), vec![PatchIssueKind::FrontendCorrupted]);
         assert!(!inspection.repairable);
+        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
     }
 
     #[test]
-    fn remove_handles_missing_scripts_js() {
-        // With a pristine backup, scripts.js is restored.
-        let fixture = Fixture::new("remove-missing-with-backup");
+    fn remove_with_missing_scripts_leaves_it_missing_and_removes_only_the_overlay() {
+        let fixture = Fixture::new("remove-missing");
         fixture.install_valid();
         fs::remove_file(fixture.scripts.join(SCRIPTS_FILE)).unwrap();
-        fixture.remove().unwrap();
-        assert_eq!(fixture.scripts_content(), PRISTINE);
-        assert_eq!(fixture.scripts_entries(), vec![SCRIPTS_FILE.to_string()]);
-        assert_eq!(fixture.inspect().state, PatchState::NotInstalled);
-
-        // Without a backup there is nothing to restore; remaining WEP artifacts are cleaned up.
-        let fixture = Fixture::new("remove-missing-no-backup");
-        fixture.install_valid();
-        fs::remove_file(fixture.scripts.join(SCRIPTS_FILE)).unwrap();
-        fs::remove_file(fixture.scripts.join(BACKUP_FILE)).unwrap();
         fixture.remove().unwrap();
         assert!(!fixture.exists_in_scripts(SCRIPTS_FILE));
         assert!(!fixture.exists_in_scripts(OVERLAY_FILE));
+        assert!(fixture.scripts_entries().is_empty());
+        assert_eq!(fixture.data_token().as_deref(), Some(TOKEN_A));
         let inspection = fixture.inspect();
         assert_eq!(
             kinds(&inspection),
             vec![
                 PatchIssueKind::ScriptsMissing,
-                PatchIssueKind::BackupMissing,
                 PatchIssueKind::OverlayMissing,
             ]
         );

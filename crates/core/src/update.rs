@@ -2450,11 +2450,11 @@ mod tests {
             "the installer must not relax the ACL of the Program Files folder"
         );
         for forbidden in [
-            "{app}\\wengine-plus.json",
+            "{app}\\config.json",
             "{app}\\wengine-token",
             "{app}\\metadata.json",
-            "{app}\\steam_session.json",
-            "{app}\\download_accounts.json",
+            "{app}\\steam-session.json",
+            "{app}\\download-accounts.json",
             "{app}\\wengine-daemon.log",
             "{app}\\wengine-launcher.log",
             "{app}\\WEngine-Plus-update.log",
@@ -3485,11 +3485,11 @@ mod tests {
         let data_kept = [
             "update-state.json",
             "WEngine-Plus-update.log",
-            "wengine-plus.json",
+            "config.json",
             "wengine-token",
             "metadata.json",
-            "steam_session.json",
-            "download_accounts.json",
+            "steam-session.json",
+            "download-accounts.json",
             "notes.txt",
         ];
         for name in data_kept {

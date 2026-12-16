@@ -100,7 +100,7 @@ pub struct AuthManager {
 
 impl AuthManager {
     pub fn new(storage_dir: &Path, http: reqwest::Client) -> Self {
-        let storage_path = storage_dir.join("steam_session.json");
+        let storage_path = storage_dir.join("steam-session.json");
         let initial_session = if storage_path.exists() {
             fs::read_to_string(&storage_path)
                 .ok()

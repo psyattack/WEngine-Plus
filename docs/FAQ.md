@@ -31,12 +31,12 @@ typically under `Program Files`. Autostart is a per-user `HKCU` value and needs 
   `THIRD_PARTY_NOTICES.md`, and for Setup `unins000.exe`) and, briefly during a portable update, the
   rollback images described below.
 - **Data folder:** `%LOCALAPPDATA%\WEngine-Plus` (`C:\Users\<you>\AppData\Local\WEngine-Plus`). It
-  holds everything mutable: `wengine-plus.json`, `wengine-token`, `metadata.json`,
-  `steam_session.json`, `download_accounts.json`, `plugins/`, `dotnet/`, `logs\`, `update-state.json`,
+  holds everything mutable: `config.json`, `wengine-token`, `metadata.json`,
+  `steam-session.json`, `download-accounts.json`, `plugins/`, `dotnet/`, `logs\`, `update-state.json`,
   `WEngine-Plus-update.log`, `wengine-daemon.pid` and update staging files. It is shown in the
   launcher under **About → Data folder**, with an **Open data folder** button.
 - **Wallpaper Engine scripts folder:** `<Wallpaper Engine>\ui\dist\scripts\` holds only the files
-  WEngine-Plus manages there: `scripts.js`, `scripts.js.bak` and `wengine-plus.js`.
+  WEngine-Plus manages there: `scripts.js` and `wengine-plus.js`.
 
 WEngine-Plus creates no other data folders elsewhere; `%LOCALAPPDATA%\WEngine-Plus` is the whole
 runtime state.
@@ -46,7 +46,7 @@ runtime state.
 No. There is no migration or compatibility layer for older layouts. Runtime data from builds that
 stored it next to the executable, and files left in the Wallpaper Engine scripts folder by older
 0.9.x builds (`wengine-helper.exe`, its logs, the old `wengine-token`, `metadata.json`,
-`steam_session.json`, `download_accounts.json`, `plugins/`, `dotnet/`), are not imported, adopted,
+`steam-session.json`, `download-accounts.json`, `plugins/`, `dotnet/`), are not imported, adopted,
 moved or deleted. The first launch starts with a fresh `%LOCALAPPDATA%\WEngine-Plus`: choose the
 Wallpaper Engine folder, sign in or re-add download accounts, and let the daemon download the runtime
 components again. Your old files stay where they are; delete them by hand if you no longer need
@@ -64,9 +64,9 @@ launcher's Disable/Enable service stop and `--uninstall` end it so it cannot int
 ### What does clicking Enable actually change?
 
 **Enable** (or **Fix patch** when something needs repair) closes the Wallpaper Engine UI for a
-moment, writes the frontend files in `<Wallpaper Engine>\ui\dist\scripts` (`scripts.js.bak`,
-`wengine-plus.js` rendered with the per-install token, and `scripts.js` = pristine engine frontend +
-one loader line), registers the `WEngine-Plus` autostart value under
+moment, writes the frontend files in `<Wallpaper Engine>\ui\dist\scripts` (`wengine-plus.js` rendered
+with the per-install token, and `scripts.js` = pristine engine frontend + one loader line), registers
+the `WEngine-Plus` autostart value under
 `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, starts `WEngine-Plus.exe --daemon`, waits for
 it to answer on `127.0.0.1:43196`, and reopens Wallpaper Engine if it was running. It never touches
 other files in the scripts folder. The autostart value runs only the daemon; the launcher is not
@@ -93,9 +93,10 @@ open an issue with your `version.json` and relevant log lines.
 
 A Wallpaper Engine update replaces `scripts.js`, so the loader line disappears and the overlay is no
 longer loaded. Open the launcher and click **Fix patch**. WEngine-Plus treats the new pristine
-`scripts.js` as the base, refreshes the backup, overlay and loader, and leaves the rest of the
-scripts folder alone. If `scripts.js` was damaged and no pristine `scripts.js.bak` exists, Fix is
-disabled with an explanation: verify Wallpaper Engine's files in Steam, then reopen the launcher.
+`scripts.js` as the base, refreshes the overlay and loader, and leaves the rest of the scripts
+folder alone. If `scripts.js` is missing or damaged so that the original frontend can no longer be
+recovered from it, Fix is disabled with an explanation: verify Wallpaper Engine's files in Steam,
+then reopen the launcher.
 
 ### The daemon is stopped, but the patch is installed. What happens?
 
@@ -119,7 +120,7 @@ disabled with an explanation: verify Wallpaper Engine's files in Steam, then reo
   right edge to resize it. Shrinking it below the minimum snaps it into a compact rail showing
   icons only; drag the rail's edge right again to bring the labels back, or double-click the edge
   to collapse/restore the last expanded width. The width and collapsed state are saved in
-  `wengine-plus.json` and restored on the next launch; without a saved width the sidebar fits the
+  `config.json` and restored on the next launch; without a saved width the sidebar fits the
   labels for the current language again.
   The app version and the guaranteed-support line ("Guaranteed support: Wallpaper Engine 2.9.23")
   are on **About**; the same wording appears in the Older/Newer compatibility notices.
@@ -130,9 +131,9 @@ disabled with an explanation: verify Wallpaper Engine's files in Steam, then reo
   is known, a link-styled **Open Wallpaper Engine** button sits next to these actions and launches
   the Wallpaper Engine UI without changing the patch, autostart or daemon; it is disabled while
   Enable/Fix/Disable is running, and launch errors are shown inline on Overview.
-- **Patch mismatches** (when Fix is offered) list every inconsistency: missing/damaged backup,
-  outdated overlay, token mismatch, outdated loader, and so on. **Fix patch** rebuilds the files from
-  the pristine base.
+- **Patch mismatches** (when Fix is offered) list every inconsistency: missing or damaged frontend,
+  outdated overlay, token mismatch, outdated loader, and so on. **Fix patch** recovers the pristine
+  base from `scripts.js` and rewrites the overlay and loader.
 - **Runtime components** have their own card directly below **Service status** on Overview
   (DepotDownloaderMod, RePKG, .NET runtime). They show Ready, Downloading or Missing; a missing
   component can be retried there, and they are managed automatically when the daemon runs. When the
@@ -142,8 +143,8 @@ disabled with an explanation: verify Wallpaper Engine's files in Steam, then reo
 ### How do I stop or disable WEngine-Plus?
 
 **Disable WEngine-Plus** on Overview stops the daemon, removes the autostart value, restores the
-original `scripts.js` and deletes `wengine-plus.js` and `scripts.js.bak`, then restarts Wallpaper
-Engine if it was running. It keeps your data folder — configuration, token, metadata, sessions,
+original `scripts.js` and deletes `wengine-plus.js`, then restarts Wallpaper Engine if it was
+running. It keeps your data folder — configuration, token, metadata, sessions,
 accounts, plugins, .NET and logs — so you can enable again later. Files in the scripts folder that
 WEngine-Plus does not own are left untouched.
 
@@ -160,7 +161,7 @@ known and is disabled while Enable/Fix/Disable is running.
 
 **Settings → Appearance** offers **System**, **Dark** and **Light**. System follows the Windows app
 mode and updates when Windows switches; Dark and Light are fixed. The choice is stored in
-`wengine-plus.json` as `theme` (`system`, `dark` or `light`, default `system`) and applies
+`config.json` as `theme` (`system`, `dark` or `light`, default `system`) and applies
 immediately. The buttons use the same style as Language: the selected theme is a filled primary
 button and the others are quiet ghost buttons with labels only. Appearance, Language and Updates
 are always available on Settings, even when the daemon is stopped.
@@ -169,7 +170,7 @@ are always available on Settings, even when the daemon is stopped.
 
 **Settings → Language** has English, Русский and 中文. On first launch the launcher follows the
 Windows display language; an explicit choice is stored as `language` (`en`, `ru` or `zh`) in
-`wengine-plus.json`. The overlay is separate: it follows Wallpaper Engine's own language setting and
+`config.json`. The overlay is separate: it follows Wallpaper Engine's own language setting and
 its WEngine+ strings come from complete `en-us`, `ru-ru` and `zh-chs` tables with English fallback.
 
 ### Where are the runtime components?
@@ -202,7 +203,7 @@ Open **Settings → Steam Web Session → Sign in** and choose one of four modes
 - **System account** — use the built-in account; no password is needed.
 
 The sign-in dialog has no footer **Close** button; press Esc to close it. The session is saved in
-`steam_session.json` in the data folder; **Sign out** clears it. The daemon also tries the built-in
+`steam-session.json` in the data folder; **Sign out** clears it. The daemon also tries the built-in
 system account once in the background at startup when no session exists.
 
 ### How do download accounts work?
@@ -330,7 +331,7 @@ new launcher detects that the only issues are an outdated overlay or loader
 (`OverlayOutdated`/`FrontendOutdated`) on an applied, repairable patch and refreshes it
 **automatically**: it closes Wallpaper Engine, rewrites the patch (elevated `--apply-patch` when
 needed) and reopens Wallpaper Engine if it was running. No click is required. If the patch is not
-applied, nothing is changed. Other problems — a missing overlay, token or backup mismatch, a
+applied, nothing is changed. Other problems — a missing overlay, token mismatch, a
 corrupted frontend and so on — are not refreshed automatically and still show **Fix patch** on
 Overview for you to review and click. Your data — config, token, metadata, sessions, accounts,
 plugins and .NET — is kept in the data folder.
@@ -438,8 +439,8 @@ not started while it is closed. The queue itself is not persisted between launch
 
 Use **Settings → Apps → WEngine-Plus → Uninstall** (or the Start Menu uninstaller). Before removing
 files, the uninstaller runs `WEngine-Plus.exe --uninstall`, which stops the daemon, removes the
-`WEngine-Plus` autostart value, restores the original Wallpaper Engine frontend (removing
-`wengine-plus.js` and `scripts.js.bak`; other files in the scripts folder are untouched), and clears
+`WEngine-Plus` autostart value, restores the original Wallpaper Engine frontend by removing the
+loader line (other files in the scripts folder are untouched), deletes `wengine-plus.js`, and clears
 `%LOCALAPPDATA%\WEngine-Plus`. Then the installed files are removed. The uninstaller also removes
 the data folder as a fallback if `--uninstall` could not run; it never deletes anything inside the
 Wallpaper Engine folder itself.
@@ -460,7 +461,7 @@ WEngine-Plus again from the launcher. That removes configuration, token, metadat
 accounts, plugins, .NET, logs, update state and the installer log; the next Enable generates a new
 token and writes a fresh overlay with it. If the frontend is currently patched, the old overlay
 carries the old token and will report a mismatch; **Fix patch** rewrites it with the new token, or
-run `--uninstall` first for a clean removal. Alternatively delete only `wengine-plus.json` to reset
+run `--uninstall` first for a clean removal. Alternatively delete only `config.json` to reset
 the launcher preferences while keeping accounts and components. If the daemon still answers after
 closing the launcher, stop it with Disable or the authenticated `POST /api/shutdown`.
 

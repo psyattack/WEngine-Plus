@@ -40,7 +40,7 @@
 ;
 ; Uninstall: `[UninstallRun]` executes `{app}\WEngine-Plus.exe --uninstall` before any files are
 ; removed. That maintenance command stops the daemon, removes the autostart value, restores
-; Wallpaper Engine's scripts.js from the pristine backup (and removes the overlay) and deletes the
+; original Wallpaper Engine frontend by removing the loader line (and removes the overlay) and deletes the
 ; AppData runtime data directory. `[UninstallDelete]` removes `{localappdata}\WEngine-Plus` as a
 ; fallback in case `--uninstall` could not run. The uninstaller then deletes the installed files.
 ; The Wallpaper Engine scripts directory is never touched by `[UninstallDelete]`.
@@ -131,7 +131,7 @@ Filename: "{app}\WEngine-Plus.exe"; Description: "{cm:LaunchProgram,{#AppName}}"
 
 [UninstallRun]
 ; Inno runs [UninstallRun] before removing any files. `--uninstall` is the app's maintenance
-; command: it stops the daemon, restores Wallpaper Engine's scripts.js from the pristine backup,
+; command: it stops the daemon, restores Wallpaper Engine's scripts.js by removing the loader line,
 ; removes the overlay, removes autostart and deletes the AppData runtime data directory. It runs
 ; elevated like the uninstaller itself, which is what restoring files under Program Files needs;
 ; the uninstaller then deletes the installed files below.
@@ -144,7 +144,7 @@ Filename: "{app}\WEngine-Plus.exe"; Parameters: "--uninstall"; Flags: runhidden 
 ; catches whatever it could not remove, for example when the executable was missing or damaged.
 ; Only the app's own per-user data directory is deleted here. The Wallpaper Engine scripts
 ; directory is never touched by the uninstaller: only the app knows where it is and how to restore
-; the pristine backup.
+; the original frontend.
 Type: filesandordirs; Name: "{localappdata}\WEngine-Plus"
 
 [Code]

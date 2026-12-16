@@ -1,6 +1,6 @@
 //! Daemon-owned update checking: a shared [`UpdateChecker`] behind the manual
 //! `POST /api/app/check-update` route and one detached background thread that
-//! performs automatic checks according to `wengine-plus.json`.
+//! performs automatic checks according to `config.json`.
 //!
 //! The daemon only *checks*. Downloading and applying an update stays with the
 //! updater API used by the launcher; a check never downloads or installs

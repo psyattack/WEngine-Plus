@@ -392,7 +392,7 @@ fn load_settings(data_dir: &Path) -> SettingsSnapshot {
 /// [`logic::should_auto_refresh_patch`]), the new launcher rewrites the patch for its own version
 /// during startup — no **Fix patch** click. Wallpaper Engine is closed first and reopened after,
 /// exactly like a manual Fix, so the new overlay is what it loads. Any other issue (missing
-/// overlay, token/backup mismatch, corruption, unpatched frontend) is left for the manual Fix patch
+/// overlay, token mismatch, corruption, unpatched frontend) is left for the manual Fix patch
 /// flow on Overview. Best-effort: failures are logged and the normal snapshot shows the issue.
 fn auto_refresh_applied_patch(env: &LauncherEnv, we_dir: Option<&Path>) {
     let Some(we_dir) = we_dir else {
@@ -669,7 +669,7 @@ pub(crate) struct Launcher {
     sidebar_grab_offset_rems: f32,
     /// Monotonic token for the debounced sidebar preference save.
     sidebar_save_generation: u64,
-    /// A sidebar width/collapse change has not yet been written to `wengine-plus.json`.
+    /// A sidebar width/collapse change has not yet been written to `config.json`.
     sidebar_dirty: bool,
     /// `checked_at` of the `update-cache.json` last hydrated into `update_info`; `None` when never
     /// hydrated, `Some(None)` when hydrated from a cache without a timestamp.
@@ -1064,7 +1064,7 @@ impl Launcher {
         cx.notify();
     }
 
-    /// Persists the launcher configuration (`wengine-plus.json` in the data directory).
+    /// Persists the launcher configuration (`config.json` in the data directory).
     fn persist_config(&mut self) -> bool {
         match config::save(&self.env.data_dir, &self.config) {
             Ok(()) => {

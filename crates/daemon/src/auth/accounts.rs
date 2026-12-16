@@ -79,7 +79,7 @@ pub struct AccountsManager {
 
 impl AccountsManager {
     pub fn new(storage_dir: &Path) -> Self {
-        let storage_path = storage_dir.join("download_accounts.json");
+        let storage_path = storage_dir.join("download-accounts.json");
         let mut initial_data = if storage_path.exists() {
             fs::read_to_string(&storage_path)
                 .ok()

@@ -54,7 +54,7 @@ flowchart LR
     end
 
     subgraph Data["%LOCALAPPDATA%\\WEngine-Plus"]
-        Config["wengine-plus.json · token · metadata<br/>sessions · accounts · plugins/ · dotnet/"]
+        Config["config.json · token · metadata<br/>sessions · accounts · plugins/ · dotnet/"]
         Logs["logs\\wengine-plus-YYYY-MM-DD.log"]
         UpdateState["update-state.json + update staging"]
     end
@@ -100,7 +100,7 @@ flowchart LR
   2.9.23”）位于**关于**页面，同一说明也出现在“较旧/较新”兼容性提示中。守护进程状态显示在概览页的
   **服务状态**卡片中，以及页面右上角的小型“运行中/已停止”徽标上。默认情况下，侧边栏取刚好容纳最长
   标签文字的最小宽度。拖动右边缘可调整宽度；缩到足够窄时会折叠为仅显示图标的紧凑栏，双击右边缘
-  可折叠或恢复。所选宽度和折叠状态保存在 `wengine-plus.json` 中，并在下次启动时恢复。
+  可折叠或恢复。所选宽度和折叠状态保存在 `config.json` 中，并在下次启动时恢复。
 * **从启动器手动下载** — **下载**标签页可接受任意混合的 Steam 创意工坊链接和数字 ID（以空格、逗号或
   换行分隔），并预览可识别的条目、重复项和无法识别的片段。支持的链接包括
   `steamcommunity.com/sharedfiles/filedetails/?id=…`、`/workshop/filedetails/` 形式以及
@@ -115,7 +115,7 @@ flowchart LR
   启用、修复或停用失败时，只要磁盘上的前端仍然可以安全加载且 Wallpaper Engine 原本在运行，启动器会
   尝试重新打开它。
 * **主题** — **设置 → 外观**提供**跟随系统**、**深色**和**浅色**。跟随系统会随 Windows 应用模式
-  变化；选择保存在 `wengine-plus.json` 中。
+  变化；选择保存在 `config.json` 中。
 * **概览页上的运行时组件** — DepotDownloaderMod、RePKG 和 .NET 运行时位于概览页**服务状态**卡片正下方的
   独立**运行组件**卡片中（就绪 / 下载中 / 缺失、进度、错误以及重试/安装操作）。它们按需下载到
   `%LOCALAPPDATA%\WEngine-Plus`。
@@ -289,8 +289,8 @@ WEngine-Plus 将重新启动。”，随后启动器重新启动（若守护进�
 已应用的前端补丁会随应用自动更新：启动时新的启动器会检查补丁，如果唯一的问题是过时的覆盖层或过时的
 加载器（`OverlayOutdated` / `FrontendOutdated`）且可以修复，它会停止 Wallpaper Engine，把补丁重写为
 自己的版本（需要时通过提权的 `--apply-patch`），并在 Wallpaper Engine 原本运行时重新启动它——更新后
-无需点击**修复补丁**。如果补丁未应用，则不会做任何更改。其他任何补丁问题（覆盖层缺失、令牌或备份不
-匹配、前端损坏等）都不会自动刷新，概览页仍会显示**修复补丁**及不匹配列表。
+无需点击**修复补丁**。如果补丁未应用，则不会做任何更改。其他任何补丁问题（覆盖层缺失、令牌不匹配、
+前端损坏等）都不会自动刷新，概览页仍会显示**修复补丁**及不匹配列表。
 
 卸载安装版：使用 **设置 → 应用 → WEngine-Plus → 卸载**（或开始菜单中的卸载程序）。它会运行
 `WEngine-Plus.exe --uninstall`，停止守护进程、移除自动启动项、恢复 Wallpaper Engine 原始前端并清空
@@ -309,11 +309,11 @@ WEngine-Plus 将程序文件与运行时状态分开存放。**程序目录**（
 
 | 文件 / 文件夹 | 内容 |
 |---|---|
-| `wengine-plus.json` | 启动器配置：可选的 Wallpaper Engine 自定义根目录、语言（`en`/`ru`/`zh`）、主题（`system`/`dark`/`light`）、自动检查更新（`check_updates_on_startup`，默认 `true`）、侧边栏宽度（`sidebar_width`，单位为 rem，按标签文字自适应时省略）和折叠为图标栏状态（`sidebar_collapsed`，默认 `false`）；旧版本遗留的 `auto_install_updates` 键会被忽略，且不会写回 |
+| `config.json` | 启动器配置：可选的 Wallpaper Engine 自定义根目录、语言（`en`/`ru`/`zh`）、主题（`system`/`dark`/`light`）、自动检查更新（`check_updates_on_startup`，默认 `true`）、侧边栏宽度（`sidebar_width`，单位为 rem，按标签文字自适应时省略）和折叠为图标栏状态（`sidebar_collapsed`，默认 `false`）；旧版本遗留的 `auto_install_updates` 键会被忽略，且不会写回 |
 | `wengine-token` | 用于本地 API 的每安装令牌 |
 | `metadata.json` | 已安装壁纸的本地创意工坊元数据 |
-| `steam_session.json` | 保存的 Steam 网页会话 |
-| `download_accounts.json` | 保存的下载账号（密码永远不会写入磁盘） |
+| `steam-session.json` | 保存的 Steam 网页会话 |
+| `download-accounts.json` | 保存的下载账号（密码永远不会写入磁盘） |
 | `plugins/` | 自动下载的 DepotDownloaderMod 和 RePKG |
 | `dotnet/` | 便携版 .NET 运行时，仅在找不到兼容的系统运行时时使用 |
 | `logs/wengine-plus-YYYY-MM-DD.log` | 启动器、守护进程和维护辅助命令共用的每日日志；保留 7 天，每个文件上限 8 MiB |
@@ -336,10 +336,9 @@ WEngine-Plus 将程序文件与运行时状态分开存放。**程序目录**（
 | 文件 | 内容 |
 |---|---|
 | `scripts.js` | 原始 Wallpaper Engine 前端加上一行覆盖层加载脚本 |
-| `scripts.js.bak` | 原始脚本的备份 |
 | `wengine-plus.js` | 带有每安装令牌的 WEngine-Plus 覆盖层 |
 
-WEngine-Plus 只管理脚本目录中的这三个文件。目录中的其他内容——其他模组、工具或旧版 WEngine-Plus 0.9.x
+WEngine-Plus 只管理脚本目录中的这两个文件。目录中的其他内容——其他模组、工具或旧版 WEngine-Plus 0.9.x
 留下的文件——都会被忽略，永远不会被修改或删除；不会自动迁移或清理旧文件：脚本目录中旧的 `wengine-token`、
 `wengine-helper.exe`、日志、元数据或 `plugins/`、`dotnet/` 文件夹都只是无关文件。旧版本保存在可执行文件旁边
 的运行时数据同样不会被导入；此版本首次启动时会从全新的 `%LOCALAPPDATA%\WEngine-Plus` 开始。
@@ -361,7 +360,7 @@ API 仅监听 `127.0.0.1:43196`，除 `GET /api/ping` 外每个路由都要求�
 ## 本地化
 
 - **启动器** — 英语、俄语和简体中文。首次启动时跟随 Windows 显示语言（俄语 Windows 用俄语，中文 Windows 用
-  中文，其他用英语）；可在**设置 → 语言**中更改语言，选择保存在 `wengine-plus.json`。
+  中文，其他用英语）；可在**设置 → 语言**中更改语言，选择保存在 `config.json`。
 - **覆盖层** — 跟随 Wallpaper Engine 的**设置 → 通用 → 语言**，无需重启即可切换。WEngine-Plus 的字符串位于
   `frontend/wengine-plus.js` 的 `ui_wep_*` 命名空间，包含完整的 `en-us`、`ru-ru` 和 `zh-chs` 表；任何其他
   语言都会逐键回退到英语。

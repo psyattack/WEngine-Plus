@@ -77,7 +77,7 @@ needs an extraction destination.
 bar and the launcher (details below).
 
 **Update checks belong to the daemon; downloads and installation belong to the launcher.** While
-the daemon runs it performs automatic checks according to `wengine-plus.json`
+the daemon runs it performs automatic checks according to `config.json`
 (`check_updates_on_startup`, default `true`): about 1.5 s after startup, then every 6 hours measured
 from the last completed check. `POST /api/app/check-update` runs a check immediately through the
 same shared checker; manual checks are always allowed (even when automatic checks are off) and
@@ -218,7 +218,7 @@ keeps the small subset used by `/api/app/status`; both are described in
 | `POST` | `/api/auth/qr/poll` | `{ "client_id": "…", "request_id": "…" }` | `QrPoll` |
 | `POST` | `/api/auth/cookie` | `{ "steamid": "…", "steam_login_secure": "…", "persona_name": "…"? }` | `{ "ok": true, "session": AuthStatus }` or `{ "ok": false, "error": … }` |
 | `POST` | `/api/auth/login` | `{ "username": "…", "password": "…" }` | `{ "ok": true, "status": AuthStatus }` or `{ "ok": false, "error": … }` |
-| `POST` | `/api/auth/logout` | — | `{ "ok": true }` (removes `steam_session.json`) |
+| `POST` | `/api/auth/logout` | — | `{ "ok": true }` (removes `steam-session.json`) |
 | `POST` | `/api/steam/login/system` | — | `{ "ok": true, "status": AuthStatus }` or `{ "ok": false, "error": … }` |
 
 `GET /api/auth/status` also reports `is_logging_in` while a credentials login is in flight.
