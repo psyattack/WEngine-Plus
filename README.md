@@ -299,8 +299,10 @@ automatic. The Updates page is deliberately compact: it shows the current and la
 (an up-to-date check simply shows both versions, without a separate "up to date" tag), any error or
 notice lines, and the action buttons for the current state. When an update is available those are
 **Check for updates**, **Download update** and — when the release has a page — **Open release page**.
-There is no "Update available" tag or description, no release name and no release-notes preview on
-the page; the notes are shown only in the download confirmation dialog.
+While a check is running, the **Check for updates** button itself shows the progress spinner and
+the **Checking for updates…** label instead of adding a separate status line. There is no "Update
+available" tag or description, no release name and no release-notes preview on the page; the notes
+are shown only in the download confirmation dialog.
 
 **Download update** opens a **Download update** confirmation dialog showing the release name, the
 version transition `v<current> → v<latest>`, a **Before you download** warning, and the release

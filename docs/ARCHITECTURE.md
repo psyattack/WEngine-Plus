@@ -439,7 +439,7 @@ while Starting/Running, its own progress bar for those phases, and a trailing Ca
 button. Failed rows show the error inline in the danger color. Poll/action alerts appear at the top
 of the queue card while online. Footer buttons are **Retry failed** (only with failed rows while
 online) and **Clear finished** (when any terminal row exists). Progress elements carry localized
-accessible labels. All copy lives in the launcher's EN/RU/ZH table (282 keys).
+accessible labels. All copy lives in the launcher's EN/RU/ZH table (279 keys).
 
 ### Settings
 
@@ -529,7 +529,12 @@ release notes appear only inside the download confirmation dialog.
   returned error instead of hydrating stale data over it. Errors are shown as "Update failed: …"
   and in the daily log. In `WENGINE_MOCK_UPDATE` mode the launcher checks its local synthetic
   release instead (`check_for_updates(force, true)`) and never calls the daemon or reads
-  `update-cache.json`.
+  `update-cache.json`. While a check is in flight (`self.update_checking` or
+  `info.status == Checking`), the Check button itself carries the state: its icon becomes the
+  loading spinner, its label switches from `updates.check` to `updates.checking`, and it is
+  disabled. No separate checking status row is rendered, and status info from the previous result
+  stays hidden until the check finishes; the **Download update** button is also disabled while the
+  check is running.
 - **Daemon stopped** — the updates card shows the localized notice `updates.daemon_required`
   ("Update checks are performed by the WEngine-Plus service. Enable it to check for updates."), the
   Check button is disabled, and no check is attempted (a `service::ping()` failure is reported as
@@ -592,8 +597,10 @@ release notes appear only inside the download confirmation dialog.
   release has a URL). There is no "Update available" tag or description, no release name or
   release-notes preview (notes live only in the dialog), and no up-to-date row or tag: when the
   latest version is installed the page shows only the current/latest version row and the Check
-  button. The launcher table holds 282 keys, including `updates.waiting_install` and
-  `updates.daemon_required`. The idle hint shown before any result stays.
+  button. There is no separate check-status row: the Check button shows `updates.checking` with
+  its loading spinner while a check runs. The launcher table holds 279 keys, including
+  `updates.waiting_install` and `updates.daemon_required`. The idle hint shown before any result
+  stays.
 
 ### Automatic update checks
 
@@ -1830,7 +1837,7 @@ and `zh-chs` each hold the same **126 keys** in the same order; `zh-cht` falls b
 `ui_wep_update_available` (`New version {{version}} available` / `Доступна новая версия
 {{version}}` / `发现新版本 {{version}}`) is the first key, immediately followed by
 `ui_wep_daemon_offline` ("Daemon is not responding" / «Демон не отвечает» / «守护进程无响应») for
-the badge's warning chip. The launcher's own table holds 282 keys.
+the badge's warning chip. The launcher's own table holds 279 keys.
 
 Workshop tag labels are resolved by the overlay, not the daemon: a tag maps to
 `ui_workshop_tags_<normalized tag>`, age ratings map to `ui_workshop_tags_rating_*`, and the tags the

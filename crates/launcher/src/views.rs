@@ -1995,84 +1995,80 @@ impl Launcher {
                 .child(Alert::warning("update-notice", t(lang, key)).into_any_element());
         }
 
-        if checking {
-            content = content.child(
-                h_flex()
-                    .gap_2()
-                    .items_center()
-                    .child(Spinner::new().small().color(theme.primary))
-                    .child(div().text_sm().text_color(theme.muted_foreground).child(t(lang, "updates.checking"))),
-            );
-        } else if let Some(info) = info {
-            match &info.status {
-                UpdateStatus::Downloading => {
-                    let progress = logic::clamp_progress(info.progress);
-                    content = content.child(
-                        v_flex()
-                            .w_full()
-                            .gap(rems(0.5))
-                            .child(
-                                Progress::new("update-progress")
-                                    .value(progress)
-                                    .color(theme.primary)
-                                    .w_full(),
+        // An in-flight check is carried by the Check button itself (label + spinner), so no
+        // separate status row is rendered and stale info from the previous result stays hidden.
+        if !checking {
+            if let Some(info) = info {
+                match &info.status {
+                    UpdateStatus::Downloading => {
+                        let progress = logic::clamp_progress(info.progress);
+                        content = content.child(
+                            v_flex()
+                                .w_full()
+                                .gap(rems(0.5))
+                                .child(
+                                    Progress::new("update-progress")
+                                        .value(progress)
+                                        .color(theme.primary)
+                                        .w_full(),
+                                )
+                                .child(
+                                    div()
+                                        .text_sm()
+                                        .text_color(theme.muted_foreground)
+                                        .child(fmt(
+                                            lang,
+                                            "updates.downloading",
+                                            &[("progress", &format!("{}", progress.round() as i32))],
+                                        )),
+                                ),
+                        );
+                    }
+                    UpdateStatus::ReadyToInstall => {
+                        // The download is complete and the install follows automatically; this
+                        // state is only visible while another launcher action (Enable / Fix /
+                        // Disable) is still finishing.
+                        content = content.child(
+                            h_flex()
+                                .gap_2()
+                                .items_center()
+                                .child(Spinner::new().small().color(theme.primary))
+                                .child(
+                                    div()
+                                        .text_sm()
+                                        .text_color(theme.muted_foreground)
+                                        .child(t(lang, "updates.waiting_install")),
+                                ),
+                        );
+                    }
+                    UpdateStatus::Installing => {
+                        content = content.child(
+                            h_flex()
+                                .gap_2()
+                                .items_center()
+                                .child(Spinner::new().small().color(theme.primary))
+                                .child(div().text_sm().text_color(theme.muted_foreground).child(t(lang, "updates.installing"))),
+                        );
+                    }
+                    UpdateStatus::Error => {
+                        let error = info
+                            .error
+                            .clone()
+                            .unwrap_or_else(|| t(lang, "common.error_generic").to_string());
+                        content = content.child(
+                            Alert::error(
+                                "update-error-status",
+                                fmt(lang, "updates.error", &[("error", &error)]),
                             )
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .text_color(theme.muted_foreground)
-                                    .child(fmt(
-                                        lang,
-                                        "updates.downloading",
-                                        &[("progress", &format!("{}", progress.round() as i32))],
-                                    )),
-                            ),
-                    );
+                            .into_any_element(),
+                        );
+                    }
+                    UpdateStatus::Checking => {}
+                    UpdateStatus::Idle => {}
                 }
-                UpdateStatus::ReadyToInstall => {
-                    // The download is complete and the install follows automatically; this state
-                    // is only visible while another launcher action (Enable / Fix / Disable) is
-                    // still finishing.
-                    content = content.child(
-                        h_flex()
-                            .gap_2()
-                            .items_center()
-                            .child(Spinner::new().small().color(theme.primary))
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .text_color(theme.muted_foreground)
-                                    .child(t(lang, "updates.waiting_install")),
-                            ),
-                    );
-                }
-                UpdateStatus::Installing => {
-                    content = content.child(
-                        h_flex()
-                            .gap_2()
-                            .items_center()
-                            .child(Spinner::new().small().color(theme.primary))
-                            .child(div().text_sm().text_color(theme.muted_foreground).child(t(lang, "updates.installing"))),
-                    );
-                }
-                UpdateStatus::Error => {
-                    let error = info
-                        .error
-                        .clone()
-                        .unwrap_or_else(|| t(lang, "common.error_generic").to_string());
-                    content = content.child(
-                        Alert::error(
-                            "update-error-status",
-                            fmt(lang, "updates.error", &[("error", &error)]),
-                        )
-                        .into_any_element(),
-                    );
-                }
-                UpdateStatus::Checking => {}
-                UpdateStatus::Idle => {}
+            } else {
+                content = content.child(muted(theme, t(lang, "updates.idle")));
             }
-        } else {
-            content = content.child(muted(theme, t(lang, "updates.idle")));
         }
 
         // Action buttons.
@@ -2083,14 +2079,17 @@ impl Launcher {
         );
         // Checks need the daemon (except mock mode), and a new check must not discard a staged
         // update or disturb a running download/install.
-        let check_disabled =
-            self.update_checking || self.update_polling || installing || daemon_off || staged;
+        let check_disabled = checking || self.update_polling || installing || daemon_off || staged;
         actions = actions.child(
             Button::new("update-check")
                 .outline()
                 .icon(IconName::RefreshCw)
-                .label(t(lang, "updates.check"))
-                .loading(self.update_checking)
+                .label(if checking {
+                    t(lang, "updates.checking")
+                } else {
+                    t(lang, "updates.check")
+                })
+                .loading(checking)
                 .disabled(check_disabled)
                 .on_click(cx.listener(|this, _, _, cx| this.check_updates_async(true, cx))),
         );
@@ -2102,7 +2101,7 @@ impl Launcher {
                         .icon(IconName::ArrowDown)
                         .label(t(lang, "updates.download"))
                         .loading(self.update_polling && downloading)
-                        .disabled(self.update_polling || self.update_checking)
+                        .disabled(self.update_polling || checking)
                         .on_click(
                             cx.listener(|this, _, window, cx| this.start_download_update(window, cx)),
                         ),

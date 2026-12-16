@@ -310,7 +310,7 @@ or real user files, and must never require a network connection.
   not staged or busy → false), `should_auto_refresh_patch` matrix (only outdated overlay/loader on
   a repairable applied patch; any other issue, empty list, `NotInstalled` or unrepairable → false),
   download-dialog gating, cookie parsing, QR matrix, issue codes), the Markdown parser/renderer in
-  `markdown.rs`, i18n key/placeholder parity across EN/RU/ZH (282 keys per table), API DTO parsing,
+  `markdown.rs`, i18n key/placeholder parity across EN/RU/ZH (279 keys per table), API DTO parsing,
   manual download parsing (mixed links/IDs, dedup, caps, rejected lookalike links), queue
   dedup/reuse, bounded-slot stats/progress, stale task-map and missing-task handling, hydration
   and daemon-offline interruption, plus sidebar fit formula, width quantization/icon-rail

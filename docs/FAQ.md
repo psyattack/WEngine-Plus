@@ -277,6 +277,8 @@ The Updates page itself is compact: when an update is available it shows the cur
 row, any error or notice lines, and the buttons **Check for updates**, **Download update** and (when
 the release has a page) **Open release page**. There is no "Update available" tag or description and
 no release name or notes preview on the page; the release notes appear only in the download dialog.
+While a check is running, the **Check for updates** button itself shows a spinner and the
+**Checking for updates…** label; no separate status row is added to the page.
 
 The daemon only checks — it never downloads or installs. **Check for updates** asks the daemon to
 check now (`POST /api/app/check-update`) and gets the result from it. If the daemon is stopped, the
