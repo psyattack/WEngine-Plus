@@ -1545,11 +1545,11 @@ The run block replaces six templates:
 | Template | Surface |
 |---|---|
 | `views/templates/titlebar.html` | restored WEngine+ title bar: the upstream titlebar copy with the native Steam status pill replaced by the WEngine+ badge container. The `.browseWallpaperVersionContainer` holds `<wep-version-badge>` outside the drag region, followed by the Steam status separator and window controls; window identity, controls and dialog title are preserved. There is no gear/settings opener or update check/download button. |
-| `views/views/browsewallpapers.html` | browse view: sources (Installed, Workshop, Collections), filters, native author-style collection alert, collection item search/sort/filters, download/extract/delete actions, plugin progress alert, collections list in wallpaper details, and the service-unavailable fallback copy |
-| `views/templates/workshopauthordynamic.html` | author block while the author resolves |
-| `views/templates/workshopauthorstatic.html` | author block, static variant |
-| `views/templates/workshopratingscore.html` | rating percentage row |
-| `views/templates/workshopratingstars.html` | rating stars row |
+| `views/views/browsewallpapers.html` | browse view: sources (Installed, Workshop, Collections), filters, native author-style collection alert, collection item search/sort/filters, download/extract/delete actions, plugin progress alert, and the service-unavailable fallback copy. The details panel uses the current native composition: `.browseWallpaperDetailView` with `browse-wallpaper-details-scroll-state`, the `.previewContainer > .browseWallpaperDetailsViewInner` artwork, `.info.browseWallpaperDetailsMetadata` title/author/fact row/genre pills, and native `.detailButtons` with `.browseWallpaperDetailsWorkshopControls`, `.browseWallpaperDetailsSubscriptionAction` and hover/focus classes. The installed panel also renders type/resolution/size in the native fact row and genres in the native pills row, shows the static star rating above the WEP actions in the native rating row, and keeps WEP spacing between the extract/delete and local open-in-editor buttons. WEP inserts its download/progress/cancel controls and source-installed extract/delete and multi-selection actions into those native rows, keeps `.browseWallpaperDetailsProperties`/`.browseWallpaperDetailsHeader` sections for installed author/dates metadata and collections membership (metadata before collections), and keeps the native settings/reset/presets configuration block for installed wallpapers. |
+| `views/templates/workshopauthordynamic.html` | native author block while the author resolves; the author name and the browse-by-author button both call `waBrowseAuthor` (no Steam profile handler) |
+| `views/templates/workshopauthorstatic.html` | native author block, static variant |
+| `views/templates/workshopratingscore.html` | native percentage rating row, static: vote buttons, hover swap and favorite heart removed |
+| `views/templates/workshopratingstars.html` | native star rating row, static: vote buttons, hover swap and favorite heart removed; WEP CSS keeps stars visible on hover |
 
 Only these six templates are overridden. `steamloginmodal`, `addaccountmodal`, the editor asset
 picker (`queryworkshopmodal.html`) and the first-run wizard (`welcome.html`) use the upstream
