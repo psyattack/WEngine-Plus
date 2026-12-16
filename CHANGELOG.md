@@ -1,5 +1,39 @@
 # Changelog
 
+## [0.10.0](https://github.com/psyattack/WEngine-Plus/compare/v0.9.0...v0.10.0) - 2026-12-16
+
+**Upgrading from 0.9.0:** download this release manually. The old `wengine-helper.exe` is replaced by `WEngine-Plus.exe`, which now opens a desktop launcher. Version 0.10.0 does not migrate settings, sessions, accounts or downloaded components from older builds and leaves the files those builds created untouched. On first launch, check the detected Wallpaper Engine folder in Overview, sign in or re-add your download accounts, and let the runtime components download again. Files left in the Wallpaper Engine scripts folder or next to the old executable can be deleted by hand.
+
+WEngine-Plus now has a native desktop launcher, a background service and a slimmer in-game overlay. The move to a separate launcher is required because the new Wallpaper Engine update blocks launching executable files from inside the game. The launcher manages your installation, settings and updates, while the overlay keeps Workshop browsing, downloads and extraction.
+
+### Added
+- A native desktop launcher with Overview, Settings, Updates and About. Overview finds Wallpaper Engine automatically or lets you choose its folder, shows the patch, service and autostart state, and offers Enable, Fix patch or Disable. The launcher is available in English, Russian and Simplified Chinese, with System, Dark and Light themes.
+- Runtime components on Overview: DepotDownloaderMod, RePKG and the .NET runtime show whether they are ready, downloading or missing, with progress, errors and Retry/Install actions.
+- Settings in the launcher for a Steam web session (QR code, password, cookie or system account) and download accounts (Auto, custom accounts added manually or by QR code).
+- A confirmation dialog before downloading an update, with a compatibility warning and formatted release notes. One confirmation covers everything: after the download finishes, the update installs automatically, WEngine-Plus restarts, and an applied frontend patch refreshes automatically. While the background service runs, automatic update checks happen shortly after it starts and every 6 hours.
+- A Windows Setup installer alongside the portable archive, both shipping `WEngine-Plus.exe`, `LICENSE` and `THIRD_PARTY_NOTICES.md`. Setup installs to `Program Files\WEngine-Plus` with a Start Menu entry, optional desktop shortcut, App Paths entry and uninstaller. Updates pick the right package for the installed or portable copy.
+- A clickable WEngine+ badge in Wallpaper Engine's title bar that asks the running background service to open or foreground the launcher. It shows a green chip when an update is available and an amber warning when the service is not responding.
+
+### Changed
+- Guaranteed support now targets Wallpaper Engine 2.9.23. Other versions are not blocked; the launcher shows a non-blocking notice that some features may behave unexpectedly.
+- The program is now `WEngine-Plus.exe`: without arguments it opens the launcher, and `--daemon` runs the background service. The service keeps running after Wallpaper Engine closes until you disable it, shut it down or sign out of Windows.
+- The overlay no longer has its own settings page, Steam sign-in or download-account screens, update controls or helper launcher. It keeps Workshop browsing, collections, downloads, extraction, safe deletion, offline metadata, runtime readiness prompts and the title-bar badge; settings and updates live in the launcher.
+- All runtime data moved to `%LOCALAPPDATA%\WEngine-Plus` (configuration, logs, token, metadata, sessions, accounts, components and update files), so the portable folder can stay read-only and be moved without losing your settings.
+- Logs are now one daily file per local day, `logs\wengine-plus-YYYY-MM-DD.log`, shared by the launcher, service and maintenance helpers, keeping 7 days with each day capped at 8 MiB.
+
+<details><summary>Detailed Changelog</summary>
+
+### Added
+- add GPUI launcher and split project into workspace crates (by @psyattack in 4b8fba4)
+- **overlay:** support Wallpaper Engine 2.9.23 (by @psyattack in 05b9019)
+
+### Changed
+- **deps:** update crates (by @psyattack in c827e2a)
+- remove Dependabot configuration (by @psyattack in 582966e)
+
+</details>
+
+
 ## [0.9.0] - 2026-12-15
 
 **Upgrading from the old numbering:** download `WEngine-Plus-v0.9.0-Windows-x64.zip`, extract it and run `wengine-helper.exe` once. Versions 1.x and 2.x see 0.9.0 as an older version and cannot update to it automatically.
