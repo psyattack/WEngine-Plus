@@ -26,6 +26,7 @@ mod downloads;
 mod i18n;
 mod logic;
 mod markdown;
+mod sidebar;
 mod views;
 
 /// Runs the GPUI launcher until the window is closed. `version` is the application version passed

@@ -104,7 +104,11 @@ flowchart LR
   no logo, branding, app version or daemon indicator; the version and guaranteed-support line
   ("Guaranteed support: Wallpaper Engine 2.9.23") are on **About**, and the same line appears in the
   Older/Newer compatibility notices. Daemon state is shown in Overview's **Service status** card and
-  as a small Running/Stopped badge in the page header.
+  as a small Running/Stopped badge in the page header. The sidebar starts at the smallest width
+  that fits its longest tab label. Drag its right edge to resize it; shrinking it past the minimum
+  snaps it into a compact icon-only rail, and double-clicking the edge collapses or restores it.
+  The chosen width and collapsed state are saved in `wengine-plus.json` and restored on the next
+  launch.
 * **Manual downloads from the launcher** — the **Downloads** tab accepts Steam Workshop links and
   numeric IDs in any mix (separated by spaces, commas or new lines) and previews recognized entries,
   duplicates and invalid fragments. Supported links include
@@ -372,7 +376,7 @@ lives in the per-user **data directory**, `%LOCALAPPDATA%\WEngine-Plus`.
 
 | File / folder | Contents |
 |---|---|
-| `wengine-plus.json` | Launcher configuration: optional custom Wallpaper Engine root, language (`en`/`ru`/`zh`), theme (`system`/`dark`/`light`), automatic update checks (`check_updates_on_startup`, default `true`); an obsolete `auto_install_updates` key from an older build is ignored and not written back |
+| `wengine-plus.json` | Launcher configuration: optional custom Wallpaper Engine root, language (`en`/`ru`/`zh`), theme (`system`/`dark`/`light`), automatic update checks (`check_updates_on_startup`, default `true`), sidebar width in rem (`sidebar_width`, omitted when fitted to the tab labels) and collapsed icon rail (`sidebar_collapsed`, default `false`); an obsolete `auto_install_updates` key from an older build is ignored and not written back |
 | `wengine-token` | Per-install token for the local API |
 | `metadata.json` | Local workshop metadata for installed wallpapers |
 | `steam_session.json` | Saved Steam web session |

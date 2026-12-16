@@ -38,10 +38,11 @@ fn default_check_updates_on_startup() -> bool {
 /// User-editable launcher configuration.
 ///
 /// The manual [`Default`] is also the per-field serde default for missing keys:
-/// `theme = System`, `check_updates_on_startup = true`, `we_dir = None`, `language = None`.
-/// Unknown fields in the file are ignored, so a legacy `auto_install_updates` key from an older
-/// build loads cleanly and is dropped on the next save.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// `theme = System`, `check_updates_on_startup = true`, `we_dir = None`, `language = None`,
+/// `sidebar_width = None`, `sidebar_collapsed = false`. Unknown fields in the file are ignored,
+/// so a legacy `auto_install_updates` key from an older build loads cleanly and is dropped on the
+/// next save.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct LauncherConfig {
     /// Custom Wallpaper Engine root; `None` means detect automatically.
     #[serde(default)]
@@ -57,6 +58,14 @@ pub struct LauncherConfig {
     /// are always manual in the launcher either way.
     #[serde(default = "default_check_updates_on_startup")]
     pub check_updates_on_startup: bool,
+    /// User-chosen expanded sidebar width in rem. `None` fits the widest localized tab label
+    /// (the default); dragging the sidebar handle stores an explicit width and persists it here.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sidebar_width: Option<f32>,
+    /// Whether the sidebar is collapsed to the compact icon-only rail. The chosen
+    /// [`Self::sidebar_width`] is kept while collapsed so double-click can restore it.
+    #[serde(default)]
+    pub sidebar_collapsed: bool,
 }
 
 impl Default for LauncherConfig {
@@ -66,6 +75,8 @@ impl Default for LauncherConfig {
             language: None,
             theme: ThemePreference::System,
             check_updates_on_startup: true,
+            sidebar_width: None,
+            sidebar_collapsed: false,
         }
     }
 }
@@ -147,7 +158,12 @@ mod tests {
         assert_eq!(config.language, None);
         assert_eq!(config.theme, ThemePreference::System);
         assert!(config.check_updates_on_startup);
+        assert_eq!(config.sidebar_width, None);
+        assert!(!config.sidebar_collapsed);
         assert_eq!(ThemePreference::default(), ThemePreference::System);
+        let serialized = serde_json::to_value(LauncherConfig::default()).unwrap();
+        assert!(serialized.get("sidebar_width").is_none());
+        assert_eq!(serialized["sidebar_collapsed"], false);
     }
 
     #[test]
@@ -187,6 +203,8 @@ mod tests {
         assert_eq!(config.language, None);
         assert_eq!(config.theme, ThemePreference::System);
         assert!(config.check_updates_on_startup, "missing flag must default to true");
+        assert_eq!(config.sidebar_width, None);
+        assert!(!config.sidebar_collapsed);
 
         // Empty object = full defaults.
         fs::write(dir.join(CONFIG_FILE), "{}").unwrap();
@@ -245,6 +263,8 @@ mod tests {
             language: Some("ru".to_string()),
             theme: ThemePreference::Light,
             check_updates_on_startup: false,
+            sidebar_width: Some(17.5),
+            sidebar_collapsed: true,
         };
         save(&dir, &config).unwrap();
         assert_eq!(load(&dir), config);
@@ -253,6 +273,8 @@ mod tests {
             serde_json::from_slice(&fs::read(dir.join(CONFIG_FILE)).unwrap()).unwrap();
         assert_eq!(json["theme"], "light");
         assert_eq!(json["check_updates_on_startup"], false);
+        assert_eq!(json["sidebar_width"], 17.5);
+        assert_eq!(json["sidebar_collapsed"], true);
         assert!(
             json.get("auto_install_updates").is_none(),
             "automatic updates were removed; config must not carry the old key: {json}"
@@ -281,6 +303,8 @@ mod tests {
             language: Some("zh".to_string()),
             theme: ThemePreference::Dark,
             check_updates_on_startup: true,
+            sidebar_width: None,
+            sidebar_collapsed: false,
         };
         save(&nested, &config).unwrap();
         assert_eq!(load(&nested), config);

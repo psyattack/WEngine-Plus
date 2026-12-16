@@ -115,8 +115,55 @@ configured appearance preference (`theme`: `system`, `dark` or `light`, default 
 when the window is created; `System` follows the Windows app mode and is re-synced when the window
 appearance changes.
 
+**Resizable sidebar and icon rail.** The sidebar's right edge is GPUI Kit's standalone
+`component::resizable::resize_handle("sidebar-resize-handle", Axis::Horizontal)`, placed
+`.inside(HandleEdge::Trailing)`. The kit owns the 5 px grab band, resize cursor, occlusion,
+hitbox-based hover/pressed/drag tracking and painted hairline/pill: at rest it draws the 1 px
+`theme.border` divider; the muted-foreground pill grows and fades through `Transition` on hover
+(20 px), press (28 px) and drag (44 px), so crossing the boundary or dragging off the narrow band
+does not make the handle blink out abruptly. The sidebar does not draw its own right border or
+hover background. `sidebar.rs::SidebarState` owns the width in rem so it follows text scaling. With no saved
+preference (`sidebar_width = None`) the expanded width is the fitted minimum: `measure_sidebar_fit_rems`
+shapes all five localized tab labels with the window UI font at `text_sm` (0.875 rem) and semibold
+weight (the active label weight), takes the widest, and adds the sidebar padding (2×1.25 rem), nav
+item padding (2×0.75 rem), icon-label gap (0.5 rem), the default icon size from the window text
+style and a 1 px guard. The result is rounded up to `WIDTH_QUANTUM_REMS = 0.125` and capped at
+`MAX_WIDTH_REMS = 20.0`; `DEFAULT_WIDTH_REMS = 15.0` is only the fallback if no measurement is
+available. The fit is recomputed on render for the current language, so switching languages while
+auto-fitted changes the width to fit the new labels. An explicit saved width is also raised to the
+fitted minimum when a longer translation would not fit, without overwriting the saved preference.
+Expanded widths are quantized to 1/8 rem; collapsed width is fixed at `COLLAPSED_WIDTH_REMS = 4.5`.
+
+The handle's inherent `on_drag` starts a GPUI active drag carrying `SidebarResizeDrag`. On mouse down
+`Launcher::begin_sidebar_drag` stores `pointer_x / window.rem_size() - effective_width`, so the
+edge does not jump to the pointer; the launcher root's `on_drag_move` listener subtracts that grab
+offset from the window-relative pointer X (the sidebar starts at the window's left edge) and calls
+`SidebarState::drag_to(requested, fit)`. While expanded, a requested width below
+`fit - COLLAPSE_OVERSHOOT_REMS` (1.0 rem) marks the sidebar collapsed; within that slack zone the
+minimum fitted width is held. While collapsed, the pointer must exceed
+`fit + EXPAND_OVERSHOOT_REMS` (0.5 rem) to expand again, then the width follows the pointer clamped
+to the fitted minimum and maximum. The gap between the two thresholds is deliberate hysteresis so
+fine pointer jitter cannot flicker the labels. An auto-fitted sidebar stays `None` until a drag
+actually requests more than the fitted width. Double-clicking the handle (`MouseButton::Left`,
+`click_count == 2`) toggles the compact rail and the previous expanded width (or fitted default)
+via `SidebarState::toggle_collapsed`. `render_sidebar` uses `effective_width_rems(fit)` and narrows
+horizontal padding on the rail. `nav_item` keeps the same click targets and selected/hover pill
+geometry: when collapsed it renders only the centered tab icon with no label element; when expanded
+it renders the icon, localized label and gap as before. The page content stays
+`flex_1().min_w_0()` and takes the freed space.
+
+The preference persists in `wengine-plus.json`: `sidebar_width: Option<f32>` (expanded width in
+rem; `None` means fit labels) and `sidebar_collapsed: bool` (default `false`). `Launcher::new`
+restores `SidebarState::from_preference(config.sidebar_width, config.sidebar_collapsed)`; non-finite
+or non-positive widths fall back to fitted mode and excessive widths are clamped. Each width or
+collapse change mirrors the preference into the in-memory config, marks it dirty and resets a
+250 ms trailing timer keyed by a generation counter, so continuous drag moves only write the final
+width. A successful config save clears the dirty flag; closing the window flushes a still-dirty
+preference. Double-click toggles use the same trailing save. No locale string or daemon route is
+involved.
+
 Rendering lives in `views.rs`, dialog content in `dialogs.rs`, manual download parsing/queue logic in
-`downloads.rs`, release-notes markdown rendering in `markdown.rs`; `app.rs` owns the view state,
+`downloads.rs`, sidebar width/collapse state in `sidebar.rs`, release-notes markdown rendering in `markdown.rs`; `app.rs` owns the view state,
 background orchestration and the GPUI bootstrap. No blocking work runs on the UI thread: patch,
 autostart, process, service and update calls and the launcher's blocking HTTP client all run in
 `cx.background_spawn` tasks whose results are applied back on the UI thread. There is no Tokio
@@ -1295,7 +1342,7 @@ files; other files there are never touched. The user-facing tables are in the RE
 
 | File / folder | Owner | Write behavior |
 |---|---|---|
-| `wengine-plus.json` | launcher (`config::save(data_dir, config)`) | Pretty JSON, temporary file + rename, retries; missing/corrupt → defaults (system theme, automatic checks on, auto-detect WE, system language); unknown keys tolerated (a legacy `auto_install_updates` key is ignored on load and dropped on save); fields are `we_dir`, `language`, `theme`, `check_updates_on_startup` |
+| `wengine-plus.json` | launcher (`config::save(data_dir, config)`) | Pretty JSON, temporary file + rename, retries; missing/corrupt → defaults (system theme, automatic checks on, auto-detect WE, system language, fitted sidebar, expanded); unknown keys tolerated (a legacy `auto_install_updates` key is ignored on load and dropped on save); fields are `we_dir`, `language`, `theme`, `check_updates_on_startup`, `sidebar_width` (`None` fits tab labels, else rem), `sidebar_collapsed`; sidebar changes are saved after a 250 ms trailing debounce and flushed on close |
 | `wengine-token` | `patch::ensure_token(data_dir)` | 32–128 hex (48 generated), checked write, reused until invalid; never logged; only location the daemon reads |
 | `metadata.json` | `MetadataManager` | Pretty JSON through `metadata.json.tmp.<pid>`, `sync_all`, rename |
 | `steam_session.json` | `AuthManager` | Pretty JSON, rewritten on login/QR success, removed on logout |

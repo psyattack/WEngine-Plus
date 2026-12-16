@@ -9,6 +9,7 @@ use gpui_kit::component::{
     input::Textarea,
     label::Label,
     progress::Progress,
+    resizable::{HandleEdge, resize_handle},
     spinner::Spinner,
     switch::Switch,
     tag::Tag,
@@ -36,6 +37,7 @@ use crate::logic::{
     self, AutostartView, CompatView, HeroStatus, IssueView, PatchStateView, PrimaryAction,
 };
 use crate::markdown;
+use crate::sidebar::{SidebarResizeDrag, measure_sidebar_fit_rems};
 
 // ── Small presentation helpers ───────────────────────────────────────────────────────────────
 
@@ -165,24 +167,47 @@ fn lang_button_id(lang: Lang) -> &'static str {
 // ── Shell ────────────────────────────────────────────────────────────────────────────────────
 
 impl Launcher {
-    pub(crate) fn render_sidebar(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+    pub(crate) fn render_sidebar(
+        &self,
+        theme: &Theme,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let collapsed = self.sidebar.is_collapsed();
+        let fit = measure_sidebar_fit_rems(window, self.lang);
         v_flex()
-            .w(rems(15.0))
+            .relative()
+            .w(rems(self.sidebar.effective_width_rems(fit)))
             .h_full()
             .flex_none()
-            .p(rems(1.25))
+            .pt(rems(1.25))
+            .pb(rems(1.25))
+            .when(collapsed, |this| this.px(rems(0.75)))
+            .when(!collapsed, |this| this.px(rems(1.25)))
             .gap(rems(0.625))
             .bg(theme.sidebar)
-            .border_r_1()
-            .border_color(theme.border)
             .child(
                 v_flex()
                     .gap(rems(0.25))
-                    .child(self.nav_item(Page::Overview, "nav.overview", IconName::LayoutDashboard, theme, cx))
-                    .child(self.nav_item(Page::Downloads, "nav.downloads", IconName::ArrowDown, theme, cx))
-                    .child(self.nav_item(Page::Settings, "nav.settings", IconName::Settings, theme, cx))
-                    .child(self.nav_item(Page::Updates, "nav.updates", IconName::RefreshCw, theme, cx))
-                    .child(self.nav_item(Page::About, "nav.about", IconName::Info, theme, cx)),
+                    .child(self.nav_item(Page::Overview, IconName::LayoutDashboard, theme, cx))
+                    .child(self.nav_item(Page::Downloads, IconName::ArrowDown, theme, cx))
+                    .child(self.nav_item(Page::Settings, IconName::Settings, theme, cx))
+                    .child(self.nav_item(Page::Updates, IconName::RefreshCw, theme, cx))
+                    .child(self.nav_item(Page::About, IconName::Info, theme, cx)),
+            )
+            .child(
+                resize_handle("sidebar-resize-handle", Axis::Horizontal)
+                    .inside(HandleEdge::Trailing)
+                    .on_drag(SidebarResizeDrag, |_, _, _, cx| cx.new(|_| Empty))
+                    .on_mouse_down(
+                        MouseButton::Left,
+                        cx.listener(|this, event: &MouseDownEvent, window, cx| {
+                            this.begin_sidebar_drag(event.position.x, window);
+                            if event.click_count == 2 {
+                                this.toggle_sidebar_collapsed(cx);
+                            }
+                        }),
+                    ),
             )
             .into_any_element()
     }
@@ -190,13 +215,13 @@ impl Launcher {
     fn nav_item(
         &self,
         page: Page,
-        label_key: &'static str,
         icon: IconName,
         theme: &Theme,
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let lang = self.lang;
         let active = self.page == page;
+        let collapsed = self.sidebar.is_collapsed();
         let id = match page {
             Page::Overview => "nav-overview",
             Page::Downloads => "nav-downloads",
@@ -212,23 +237,26 @@ impl Launcher {
         h_flex()
             .id(id)
             .w_full()
-            .gap_2()
-            .px(rems(0.75))
-            .py(rems(0.5))
+            .h(rems(2.25))
+            .items_center()
             .rounded(theme.radius)
             .cursor_pointer()
+            .when(collapsed, |this| this.justify_center())
+            .when(!collapsed, |this| this.gap_2().px(rems(0.75)))
             .when(active, |this| this.bg(theme.sidebar_accent))
             .when(!active, |this| {
                 this.hover(|style| style.bg(theme.sidebar_accent.opacity(0.55)))
             })
             .child(Icon::new(icon).text_color(fg))
-            .child(
-                div()
-                    .text_sm()
-                    .text_color(fg)
-                    .when(active, |this| this.font_semibold())
-                    .child(t(lang, label_key)),
-            )
+            .when(!collapsed, |this| {
+                this.child(
+                    div()
+                        .text_sm()
+                        .text_color(fg)
+                        .when(active, |this| this.font_semibold())
+                        .child(t(lang, page.nav_key())),
+                )
+            })
             .on_click(cx.listener(move |this, _, _, cx| this.set_page(page, cx)))
             .into_any_element()
     }

@@ -34,6 +34,7 @@ use crate::i18n::{fmt, t, Lang};
 use crate::logic::{
     self, ActionState, AutostartView, CompatView, IssueView, PatchStateView, PatchView,
 };
+use crate::sidebar::{SidebarResizeDrag, SidebarState, measure_sidebar_fit_rems};
 
 pub(crate) const APP_IDENTITY: &str = "com.psyattack.wengine-plus";
 pub(crate) const REPO_URL: &str = "https://github.com/psyattack/WEngine-Plus";
@@ -72,6 +73,24 @@ pub(crate) enum Page {
 }
 
 impl Page {
+    pub(crate) const ALL: [Page; 5] = [
+        Page::Overview,
+        Page::Downloads,
+        Page::Settings,
+        Page::Updates,
+        Page::About,
+    ];
+
+    pub(crate) fn nav_key(self) -> &'static str {
+        match self {
+            Page::Overview => "nav.overview",
+            Page::Downloads => "nav.downloads",
+            Page::Settings => "nav.settings",
+            Page::Updates => "nav.updates",
+            Page::About => "nav.about",
+        }
+    }
+
     pub(crate) fn title_key(self) -> &'static str {
         match self {
             Page::Overview => "page.overview.title",
@@ -644,6 +663,14 @@ pub(crate) struct Launcher {
     pub(crate) downloads: DownloadsState,
     pub(crate) downloads_input: Entity<TextareaState>,
     _downloads_input_subscription: Subscription,
+    pub(crate) sidebar: SidebarState,
+    /// Rem distance between the resize-handle pointer and the sidebar's right edge, captured on
+    /// mouse down so the edge does not jump to the pointer on the first drag move.
+    sidebar_grab_offset_rems: f32,
+    /// Monotonic token for the debounced sidebar preference save.
+    sidebar_save_generation: u64,
+    /// A sidebar width/collapse change has not yet been written to `wengine-plus.json`.
+    sidebar_dirty: bool,
     /// `checked_at` of the `update-cache.json` last hydrated into `update_info`; `None` when never
     /// hydrated, `Some(None)` when hydrated from a cache without a timestamp.
     last_cache_stamp: Option<Option<u64>>,
@@ -672,6 +699,8 @@ impl Launcher {
                 }
             },
         );
+        let sidebar =
+            SidebarState::from_preference(config.sidebar_width, config.sidebar_collapsed);
         let mut this = Self {
             env,
             lang,
@@ -699,6 +728,10 @@ impl Launcher {
             downloads: DownloadsState::default(),
             downloads_input,
             _downloads_input_subscription: downloads_input_subscription,
+            sidebar,
+            sidebar_grab_offset_rems: 0.0,
+            sidebar_save_generation: 0,
+            sidebar_dirty: false,
             last_cache_stamp: None,
             _appearance_subscription: appearance_subscription,
         };
@@ -707,6 +740,9 @@ impl Launcher {
         let weak = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_window, cx| {
             weak.update(cx, |this, _| {
+                if this.sidebar_dirty {
+                    let _ = this.persist_config();
+                }
                 if this.action_busy.is_some() {
                     log_info!("Close request ignored while an action is in progress");
                     false
@@ -951,6 +987,65 @@ impl Launcher {
         }
     }
 
+    /// Records where along the resize handle the pointer grabbed the sidebar. The handle sits
+    /// inside the right edge, so subtracting this offset keeps the border under the same grip.
+    pub(crate) fn begin_sidebar_drag(&mut self, pointer_x: Pixels, window: &Window) {
+        let rem_size = window.rem_size();
+        if rem_size <= px(0.0) {
+            return;
+        }
+        let fit = measure_sidebar_fit_rems(window, self.lang);
+        self.sidebar_grab_offset_rems =
+            pointer_x.as_f32() / rem_size.as_f32() - self.sidebar.effective_width_rems(fit);
+    }
+
+    /// Applies a resize-handle drag using the pointer's window-relative horizontal position.
+    /// The sidebar starts at the window's left edge; the measured grab offset keeps the dragged
+    /// edge aligned with the pointer while the fitted label width sets the minimum expanded size.
+    pub(crate) fn drag_sidebar_to_pointer(
+        &mut self,
+        pointer_x: Pixels,
+        window: &Window,
+        cx: &mut Context<Self>,
+    ) {
+        let rem_size = window.rem_size();
+        if rem_size <= px(0.0) {
+            return;
+        }
+        let fit = measure_sidebar_fit_rems(window, self.lang);
+        let requested = pointer_x.as_f32() / rem_size.as_f32() - self.sidebar_grab_offset_rems;
+        if self.sidebar.drag_to(requested, fit) {
+            self.sidebar_state_changed(cx);
+        }
+    }
+
+    pub(crate) fn toggle_sidebar_collapsed(&mut self, cx: &mut Context<Self>) {
+        self.sidebar.toggle_collapsed();
+        self.sidebar_state_changed(cx);
+    }
+
+    /// Mirrors the sidebar preference into the config and writes it after a short idle period.
+    /// Continuous drag moves reset the timer, so only the final width reaches the disk.
+    fn sidebar_state_changed(&mut self, cx: &mut Context<Self>) {
+        self.config.sidebar_width = self.sidebar.explicit_width_rems();
+        self.config.sidebar_collapsed = self.sidebar.is_collapsed();
+        self.sidebar_dirty = true;
+        self.sidebar_save_generation = self.sidebar_save_generation.wrapping_add(1);
+        let generation = self.sidebar_save_generation;
+        cx.notify();
+        cx.spawn(async move |this, cx| {
+            cx.background_executor()
+                .timer(Duration::from_millis(250))
+                .await;
+            let _ = this.update(cx, |this, _| {
+                if this.sidebar_save_generation == generation && this.sidebar_dirty {
+                    let _ = this.persist_config();
+                }
+            });
+        })
+        .detach();
+    }
+
     pub(crate) fn set_language(
         &mut self,
         lang: Lang,
@@ -972,7 +1067,10 @@ impl Launcher {
     /// Persists the launcher configuration (`wengine-plus.json` in the data directory).
     fn persist_config(&mut self) -> bool {
         match config::save(&self.env.data_dir, &self.config) {
-            Ok(()) => true,
+            Ok(()) => {
+                self.sidebar_dirty = false;
+                true
+            }
             Err(error) => {
                 log_error!("Couldn't save the launcher config: {error}");
                 false
@@ -1727,7 +1825,7 @@ impl Launcher {
 }
 
 impl Render for Launcher {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let theme = cx.theme().clone();
         let page = self.page;
         h_flex()
@@ -1735,7 +1833,12 @@ impl Render for Launcher {
             .items_stretch()
             .bg(theme.background)
             .text_color(theme.foreground)
-            .child(self.render_sidebar(&theme, cx))
+            .on_drag_move(cx.listener(
+                |this, event: &DragMoveEvent<SidebarResizeDrag>, window, cx| {
+                    this.drag_sidebar_to_pointer(event.event.position.x, window, cx);
+                },
+            ))
+            .child(self.render_sidebar(&theme, window, cx))
             .child(
                 v_flex()
                     .flex_1()

@@ -115,6 +115,12 @@ disabled with an explanation: verify Wallpaper Engine's files in Steam, then reo
   good state. The page header (top-right, next to the user icon) repeats the daemon state as a green
   **Running** or neutral **Stopped** badge. The sidebar contains only the five navigation tabs
   (Overview, Downloads, Settings, Updates, About) — no app version, guaranteed-support line or daemon indicator.
+  By default the sidebar is only as wide as its longest localized tab label requires. Drag its
+  right edge to resize it. Shrinking it below the minimum snaps it into a compact rail showing
+  icons only; drag the rail's edge right again to bring the labels back, or double-click the edge
+  to collapse/restore the last expanded width. The width and collapsed state are saved in
+  `wengine-plus.json` and restored on the next launch; without a saved width the sidebar fits the
+  labels for the current language again.
   The app version and the guaranteed-support line ("Guaranteed support: Wallpaper Engine 2.9.23")
   are on **About**; the same wording appears in the Older/Newer compatibility notices.
 - The **hero** on Overview shows one icon, a heading and a sentence, with no separate "Active" badge:

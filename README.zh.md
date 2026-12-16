@@ -98,7 +98,9 @@ flowchart LR
   导航标签，
   没有徽标、品牌、应用版本或守护进程指示；版本和保证支持说明（“保证支持：Wallpaper Engine
   2.9.23”）位于**关于**页面，同一说明也出现在“较旧/较新”兼容性提示中。守护进程状态显示在概览页的
-  **服务状态**卡片中，以及页面右上角的小型“运行中/已停止”徽标上。
+  **服务状态**卡片中，以及页面右上角的小型“运行中/已停止”徽标上。默认情况下，侧边栏取刚好容纳最长
+  标签文字的最小宽度。拖动右边缘可调整宽度；缩到足够窄时会折叠为仅显示图标的紧凑栏，双击右边缘
+  可折叠或恢复。所选宽度和折叠状态保存在 `wengine-plus.json` 中，并在下次启动时恢复。
 * **从启动器手动下载** — **下载**标签页可接受任意混合的 Steam 创意工坊链接和数字 ID（以空格、逗号或
   换行分隔），并预览可识别的条目、重复项和无法识别的片段。支持的链接包括
   `steamcommunity.com/sharedfiles/filedetails/?id=…`、`/workshop/filedetails/` 形式以及
@@ -307,7 +309,7 @@ WEngine-Plus 将程序文件与运行时状态分开存放。**程序目录**（
 
 | 文件 / 文件夹 | 内容 |
 |---|---|
-| `wengine-plus.json` | 启动器配置：可选的 Wallpaper Engine 自定义根目录、语言（`en`/`ru`/`zh`）、主题（`system`/`dark`/`light`）、自动检查更新（`check_updates_on_startup`，默认 `true`）；旧版本遗留的 `auto_install_updates` 键会被忽略，且不会写回 |
+| `wengine-plus.json` | 启动器配置：可选的 Wallpaper Engine 自定义根目录、语言（`en`/`ru`/`zh`）、主题（`system`/`dark`/`light`）、自动检查更新（`check_updates_on_startup`，默认 `true`）、侧边栏宽度（`sidebar_width`，单位为 rem，按标签文字自适应时省略）和折叠为图标栏状态（`sidebar_collapsed`，默认 `false`）；旧版本遗留的 `auto_install_updates` 键会被忽略，且不会写回 |
 | `wengine-token` | 用于本地 API 的每安装令牌 |
 | `metadata.json` | 已安装壁纸的本地创意工坊元数据 |
 | `steam_session.json` | 保存的 Steam 网页会话 |

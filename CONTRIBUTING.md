@@ -120,7 +120,7 @@ these steps with care:
 | Icon source and raster exports | `assets/logo.svg`, `assets/logo.png`, `assets/logo.ico` |
 | Process entry and mode dispatch (`--daemon`, maintenance flags, launcher) | `src/main.rs` |
 | Program/data/scripts path helpers (`%LOCALAPPDATA%\WEngine-Plus`, logs dir), WE folder normalization, `same_path` | `crates/core/src/paths.rs` |
-| Launcher configuration (`wengine-plus.json` in the data dir: WE folder, language, theme, update preferences) | `crates/core/src/config.rs` |
+| Launcher configuration (`wengine-plus.json` in the data dir: WE folder, language, theme, update preferences, sidebar width/collapsed state) | `crates/core/src/config.rs` |
 | Version comparison and Wallpaper Engine compatibility | `crates/core/src/version.rs` |
 | Wallpaper Engine discovery (process, registry, Steam libraries, common paths) | `crates/core/src/discovery.rs` |
 | Per-user `HKCU\...\Run` autostart | `crates/core/src/autostart.rs` |
@@ -155,7 +155,8 @@ these steps with care:
 | Workshop URL and filter construction | `crates/daemon/src/steam/url_builder.rs` |
 | Launcher UI: root view, Enable/Fix/Disable orchestration, polling, theme application, startup `auto_refresh_applied_patch`, update hydration/poll, `api::check_update`, download flow with confirmation dialog and automatic install, GPUI bootstrap | `crates/launcher/src/app.rs` |
 | Launcher manual downloads: link/ID parsing (`url` link extraction only, no fetching), preview counts, bounded parallel queue (3 at once, 200 IDs per batch), 700 ms task-map polling with stale-response guards, daemon-offline interruption, cancel/retry/clear state | `crates/launcher/src/downloads.rs` |
-| Launcher rendering: sidebar shell (five tabs only, no logo/branding block or footer), page-header daemon badge, Overview with Runtime components card and guaranteed-support wording, Downloads form/queue/status rows, Settings (Appearance → Language → Updates → Steam → Accounts; daemon-off notice with no Enable button, Go to Overview only when the WE folder is unknown), compact Updates page (versions row, errors/notices, action buttons; no available tag, release name or notes preview), About | `crates/launcher/src/views.rs` |
+| Launcher sidebar sizing: fit-to-longest-label measurement at `text_sm` semibold, rem-based quantized width state, fitted-minimum expanded floor, collapse/expand hysteresis, double-click restore, persisted width/collapsed preference validation, pure measurement/clamping/toggle tests | `crates/launcher/src/sidebar.rs` |
+| Launcher rendering: resizable/collapsible sidebar shell (five tabs only, no logo/branding block or footer), fitted default, GPUI Kit standalone `resize_handle` trailing hairline/animated hover-press-drag pill, resize-handle drag wiring/grab offset and icon-only rail, debounced sidebar config save with close flush, page-header daemon badge, Overview with Runtime components card and guaranteed-support wording, Downloads form/queue/status rows, Settings (Appearance → Language → Updates → Steam → Accounts; daemon-off notice with no Enable button, Go to Overview only when the WE folder is unknown), compact Updates page (versions row, errors/notices, action buttons; no available tag, release name or notes preview), About | `crates/launcher/src/views.rs`, `crates/launcher/src/app.rs` |
 | Launcher dialogs: download-update confirmation (warning Alert, scrollable notes, footer with Open release page left, Cancel / primary Download update right), Steam sign-in and add-account views, QR polling | `crates/launcher/src/dialogs.rs`, `crates/launcher/src/views.rs` (`render_download_dialog`) |
 | Release-notes formatter: dependency-free Markdown parser + GPUI renderer (headings, paragraphs, emphasis, inline code, links, nested/ordered lists, blockquotes, fenced code, thematic breaks, `<details>`/`<summary>`) | `crates/launcher/src/markdown.rs` |
 | Launcher daemon client (blocking HTTP + token, request/response DTOs) | `crates/launcher/src/api.rs` |
@@ -312,12 +313,15 @@ or real user files, and must never require a network connection.
   `markdown.rs`, i18n key/placeholder parity across EN/RU/ZH (282 keys per table), API DTO parsing,
   manual download parsing (mixed links/IDs, dedup, caps, rejected lookalike links), queue
   dedup/reuse, bounded-slot stats/progress, stale task-map and missing-task handling, hydration
-  and daemon-offline interruption.
+  and daemon-offline interruption, plus sidebar fit formula, width quantization/icon-rail
+  clamping, collapse hysteresis, double-click restore and persisted preference validation in
+  `sidebar.rs`. Core config tests round-trip `sidebar_width`/`sidebar_collapsed` and check
+  omission/defaults for older config files.
   In `core`, process tests cover the pure `is_focusable_launcher_window` predicate (only visible +
   titled + unowned windows of candidate launcher PIDs; daemon/helper/foreign/empty candidate lists →
   false). The GUI is not started in tests.
 
-Current test totals: **308** — core **181**, daemon **69**, launcher **58**. The overlay has 126
+Current test totals: **317** — core **181**, daemon **69**, launcher **67**. The overlay has 126
 locale keys per table, six template `put`s, and is 731,270 bytes / 15,558 lines (title-bar template
 length 82,847).
 
