@@ -1,6 +1,6 @@
 [workspace]
-members = [".", "crates/core", "crates/daemon", "crates/launcher"]
-default-members = [".", "crates/core", "crates/daemon", "crates/launcher"]
+members = [".", "crates/core", "crates/daemon", "crates/services", "crates/launcher"]
+default-members = [".", "crates/core", "crates/daemon", "crates/services", "crates/launcher"]
 resolver = "2"
 
 # Single version source for the whole workspace (same approach as Synector): the root package and

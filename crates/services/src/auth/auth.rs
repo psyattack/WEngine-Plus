@@ -6,7 +6,6 @@ use std::time::Duration;
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
-use parking_lot::RwLock;
 use qrcode::render::svg;
 use qrcode::QrCode;
 use rand::distr::Alphanumeric;
@@ -16,8 +15,9 @@ use serde::{Deserialize, Serialize};
 
 use once_cell::sync::Lazy;
 
-static RE_STEAM_ID_CDATA: Lazy<regex::Regex> =
-    Lazy::new(|| regex::Regex::new(r"<steamID><!\[CDATA\[(.*?)\]\]></steamID>").expect("steamID regex"));
+static RE_STEAM_ID_CDATA: Lazy<regex::Regex> = Lazy::new(|| {
+    regex::Regex::new(r"<steamID><!\[CDATA\[(.*?)\]\]></steamID>").expect("steamID regex")
+});
 static RE_AVATAR_CDATA: Lazy<regex::Regex> = Lazy::new(|| {
     regex::Regex::new(r"<avatarMedium><!\[CDATA\[(.*?)\]\]></avatarMedium>").expect("avatar regex")
 });
@@ -67,7 +67,7 @@ pub struct AuthSession {
     pub avatar_url: Option<String>,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct AuthStatus {
     pub logged_in: bool,
     pub is_logging_in: bool,
@@ -92,7 +92,6 @@ pub struct QrPollResult {
 }
 
 pub struct AuthManager {
-    session: Arc<RwLock<Option<AuthSession>>>,
     storage_path: PathBuf,
     is_logging_in: Arc<AtomicBool>,
     http: reqwest::Client,
@@ -101,26 +100,26 @@ pub struct AuthManager {
 impl AuthManager {
     pub fn new(storage_dir: &Path, http: reqwest::Client) -> Self {
         let storage_path = storage_dir.join("steam-session.json");
-        let initial_session = if storage_path.exists() {
-            fs::read_to_string(&storage_path)
-                .ok()
-                .and_then(|data| serde_json::from_str::<AuthSession>(&data).ok())
-        } else {
-            None
-        };
-
         Self {
-            session: Arc::new(RwLock::new(initial_session)),
             storage_path,
             is_logging_in: Arc::new(AtomicBool::new(false)),
             http,
         }
     }
 
+    fn read_session(&self) -> Option<AuthSession> {
+        serde_json::from_slice(&fs::read(&self.storage_path).ok()?).ok()
+    }
+
+    fn save_session(&self, session: &AuthSession) -> anyhow::Result<()> {
+        let _lock = crate::lock(self.storage_path.parent().unwrap(), "session", true)?;
+        crate::replace(&self.storage_path, session)
+    }
+
     pub fn get_status(&self) -> AuthStatus {
         let is_logging_in = self.is_logging_in.load(Ordering::SeqCst);
-        let guard = self.session.read();
-        if let Some(ref s) = *guard {
+        let guard = self.read_session();
+        if let Some(ref s) = guard {
             AuthStatus {
                 logged_in: true,
                 is_logging_in,
@@ -141,8 +140,8 @@ impl AuthManager {
 
     pub fn get_cookie_header(&self) -> String {
         let mut cookies = "Steam_Language=english; mature_content=1; wants_mature_content=1; birthtime=283996801; lastagecheckage=1-0-1990; ".to_string();
-        let guard = self.session.read();
-        if let Some(ref s) = *guard {
+        let guard = self.read_session();
+        if let Some(ref s) = guard {
             cookies.push_str(&format!(
                 "steamLoginSecure={}; sessionid={}; ",
                 s.steam_login_secure, s.sessionid
@@ -186,10 +185,7 @@ impl AuthManager {
 
         let qr = QrCode::new(challenge_url.as_bytes())
             .map_err(|e| anyhow::anyhow!("Failed to build the QR code: {e:?}"))?;
-        let qr_svg = qr
-            .render::<svg::Color>()
-            .min_dimensions(220, 220)
-            .build();
+        let qr_svg = qr.render::<svg::Color>().min_dimensions(220, 220).build();
 
         Ok(QrBeginResult {
             client_id,
@@ -326,12 +322,13 @@ impl AuthManager {
                 avatar_url: avatar_url.clone(),
             };
 
-            // Save to disk
-            if let Ok(serialized) = serde_json::to_string_pretty(&new_session) {
-                let _ = fs::write(&self.storage_path, serialized);
+            if self.save_session(&new_session).is_err() {
+                return QrPollResult {
+                    status: "error".into(),
+                    session: None,
+                    error: Some("Could not save session".into()),
+                };
             }
-
-            *self.session.write() = Some(new_session);
 
             QrPollResult {
                 status: "success".to_string(),
@@ -376,11 +373,7 @@ impl AuthManager {
             avatar_url: None,
         };
 
-        if let Ok(serialized) = serde_json::to_string_pretty(&new_session) {
-            let _ = fs::write(&self.storage_path, serialized);
-        }
-
-        *self.session.write() = Some(new_session);
+        self.save_session(&new_session)?;
 
         Ok(AuthStatus {
             logged_in: true,
@@ -391,19 +384,30 @@ impl AuthManager {
         })
     }
 
-    pub fn logout(&self) {
-        *self.session.write() = None;
-        let _ = fs::remove_file(&self.storage_path);
+    pub fn logout(&self) -> std::io::Result<()> {
+        let _lock = crate::lock(self.storage_path.parent().unwrap(), "session", true)?;
+        match fs::remove_file(&self.storage_path) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+            result => result,
+        }
     }
 
-    pub async fn login_credentials(&self, username: &str, password: &str) -> anyhow::Result<AuthStatus> {
+    pub async fn login_credentials(
+        &self,
+        username: &str,
+        password: &str,
+    ) -> anyhow::Result<AuthStatus> {
         self.is_logging_in.store(true, Ordering::SeqCst);
         let res = self.login_credentials_inner(username, password).await;
         self.is_logging_in.store(false, Ordering::SeqCst);
         res
     }
 
-    async fn login_credentials_inner(&self, username: &str, password: &str) -> anyhow::Result<AuthStatus> {
+    async fn login_credentials_inner(
+        &self,
+        username: &str,
+        password: &str,
+    ) -> anyhow::Result<AuthStatus> {
         let key_url = format!(
             "https://api.steampowered.com/IAuthenticationService/GetPasswordRSAPublicKey/v1/?account_name={}",
             username
@@ -432,8 +436,8 @@ impl AuthManager {
             .and_then(|v| v.as_str())
             .ok_or_else(|| anyhow::anyhow!("Missing timestamp"))?;
 
-        let n = hex_to_boxed_uint(mod_hex)
-            .ok_or_else(|| anyhow::anyhow!("Invalid RSA modulus hex"))?;
+        let n =
+            hex_to_boxed_uint(mod_hex).ok_or_else(|| anyhow::anyhow!("Invalid RSA modulus hex"))?;
         let e = hex_to_boxed_uint(exp_hex)
             .ok_or_else(|| anyhow::anyhow!("Invalid RSA exponent hex"))?;
         let pub_key = PublicKey::new(n, e)?;
@@ -486,6 +490,17 @@ impl AuthManager {
 
     pub async fn login_system_account(&self) -> anyhow::Result<AuthStatus> {
         let bundle = super::accounts::load_builtin_bundle().map_err(|e| anyhow::anyhow!(e))?;
-        self.login_credentials(&bundle.parser.0, &bundle.parser.1).await
+        self.login_credentials(&bundle.parser.0, &bundle.parser.1)
+            .await
+    }
+}
+
+impl AuthStatus {
+    /// Best available human label for the signed-in account.
+    pub fn display_name(&self) -> Option<String> {
+        self.persona_name
+            .clone()
+            .filter(|name| !name.trim().is_empty())
+            .or_else(|| self.steamid.clone().filter(|id| !id.trim().is_empty()))
     }
 }

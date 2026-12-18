@@ -1,28 +1,26 @@
 //! Manual Workshop downloads in the launcher.
 //!
-//! The daemon remains the single owner of actual downloads: this module turns mixed user input
-//! (numeric published-file ids and Steam Community Workshop links) into a local queue, sends at
-//! most [`MAX_PARALLEL_DOWNLOADS`] `POST /api/workshop/download` requests at once and follows the
-//! daemon's existing per-id task map. No download URL is fetched here; a link is only parsed for a
-//! Wallpaper Engine Workshop id.
+//! Parse Workshop links into IDs and schedule a bounded queue on the local manager.
+//! Only the launcher owns these rows. Overlay downloads have their own task map.
 
 use std::collections::{HashMap, HashSet};
 use std::time::Duration;
 
 use gpui_kit::{AppContext as _, Context, Window};
 use url::Url;
+use wengine_services::sanitize_pubfileid as valid_workshop_id;
 
 use crate::api::{self, DownloadTaskPhase, DownloadTaskStatus};
 use crate::app::{Launcher, Page};
 use crate::i18n::{fmt, t, Lang};
 
-/// Keep a manual batch from presenting as a browser-style mass downloader. The daemon already
+/// Keep a manual batch from presenting as a browser-style mass downloader. The manager
 /// accepts one `DepotDownloaderMod` child per id; three concurrent children is a practical balance
 /// for Steam, disk and the account pool.
 pub(crate) const MAX_PARALLEL_DOWNLOADS: usize = 3;
 /// Upper bound of unique ids accepted from one submission. Extra valid ids are reported as skipped.
 pub(crate) const MAX_BATCH_ITEMS: usize = 200;
-/// Poll cadence for daemon download status while the page is visible or work is still in flight.
+/// Poll cadence for local download status while the page is visible or work is still in flight.
 const DOWNLOAD_POLL_MS: u64 = 700;
 const MAX_INVALID_SHOWN: usize = 8;
 const MAX_INVALID_TOKEN_CHARS: usize = 72;
@@ -103,14 +101,6 @@ fn trim_wrapped(mut token: &str) -> &str {
         }
         token = next;
     }
-}
-
-fn valid_workshop_id(value: &str) -> Option<String> {
-    let value = value.trim();
-    if value.is_empty() || value.len() > 20 || !value.bytes().all(|byte| byte.is_ascii_digit()) {
-        return None;
-    }
-    Some(value.to_string())
 }
 
 fn parse_entry(raw: &str) -> Option<String> {
@@ -249,9 +239,9 @@ impl DownloadNotice {
 pub(crate) enum DownloadPhase {
     /// In the launcher queue, waiting for one of the parallel slots.
     Pending,
-    /// `POST /api/workshop/download` is in flight.
+    /// The local manager is starting the job.
     Launching,
-    /// Accepted by the daemon; waiting for the first task-map poll.
+    /// Accepted by the manager; waiting for the first task-map poll.
     Queued,
     Starting,
     Running,
@@ -274,7 +264,7 @@ pub(crate) struct DownloadItem {
     /// Only task-map snapshots requested after the launch was accepted may describe this run.
     poll_after_seq: u64,
     /// Consecutive task-map polls after acceptance that no longer contained this id. Three misses
-    /// mean the daemon lost its in-memory task (for example after a fast restart).
+    /// mean the manager lost its in-memory task (for example after a fast restart).
     missing_polls: u8,
 }
 
@@ -311,7 +301,7 @@ impl DownloadItem {
         self.phase = DownloadPhase::Launching;
     }
 
-    /// Phases that occupy one of the limiter's parallel slots until the daemon reports a terminal
+    /// Phases that occupy one of the limiter's parallel slots until the manager reports a terminal
     /// state (or the start request itself fails).
     pub(crate) fn is_slot_active(&self) -> bool {
         matches!(
@@ -342,7 +332,7 @@ impl DownloadItem {
         hasher.finish()
     }
 
-    /// Applies a daemon task-map entry. Snapshots requested before this run was accepted are
+    /// Applies a local task-map entry. Snapshots requested before this run was accepted are
     /// ignored, and a terminal local result (for example an optimistic confirmed cancel) is never
     /// revived by a stale "running" entry.
     fn apply_task(&mut self, task: &DownloadTaskStatus, seq: u64) -> bool {
@@ -351,9 +341,6 @@ impl DownloadItem {
             DownloadPhase::Queued | DownloadPhase::Starting | DownloadPhase::Running
         ) || seq <= self.poll_after_seq
         {
-            return false;
-        }
-        if task.phase == DownloadTaskPhase::Unknown {
             return false;
         }
         self.missing_polls = 0;
@@ -393,14 +380,13 @@ impl DownloadItem {
                 self.error = None;
                 self.cancel_requested = false;
             }
-            DownloadTaskPhase::Unknown => unreachable!("unknown phase returned above"),
         }
         true
     }
 
     /// Records a poll that no longer contains an accepted task. Missing data is retried briefly so
     /// a transiently inconsistent snapshot cannot fail an active download; after three polls the
-    /// task is treated like a daemon interruption and becomes retryable.
+    /// task is treated like an interruption and becomes retryable.
     fn note_missing_task(&mut self, seq: u64) -> bool {
         if !matches!(
             self.phase,
@@ -487,7 +473,6 @@ pub(crate) struct DownloadsState {
     pub(crate) action_error: Option<String>,
     pub(crate) poll_error: Option<String>,
     pub(crate) polling: bool,
-    pub(crate) history_imported: bool,
     poll_seq: u64,
     next_attempt: u64,
 }
@@ -528,59 +513,7 @@ impl DownloadsState {
         (queued, skipped)
     }
 
-    /// The daemon's task map is in-memory only. On the first successful poll after the page opens,
-    /// adopt tasks that are already running (for example from the overlay or from before this
-    /// launcher window was opened). Old terminal records are not replayed as this tab's history.
-    fn hydrate_active_tasks(&mut self, tasks: &HashMap<String, DownloadTaskStatus>) -> bool {
-        let mut incoming: Vec<(&String, &DownloadTaskStatus)> = tasks
-            .iter()
-            .filter(|(_, task)| {
-                matches!(
-                    task.phase,
-                    DownloadTaskPhase::Starting | DownloadTaskPhase::Running
-                )
-            })
-            .filter(|(id, _)| !self.items.iter().any(|item| &item.id == *id))
-            .collect();
-        incoming.sort_by(|left, right| left.0.cmp(right.0));
-        let mut changed = false;
-        for (id, task) in incoming {
-            let attempt = self.allocate_attempt();
-            let mut item = DownloadItem::pending(id.clone(), attempt);
-            item.phase = DownloadPhase::Queued;
-            if item.apply_task(task, 1) {
-                self.items.push(item);
-                changed = true;
-            }
-        }
-        changed
-    }
 
-    /// Stops every unfinished row from waiting on a daemon that is no longer running. Active child
-    /// processes are terminated by the daemon itself on shutdown, so these rows become retryable
-    /// failures; attempts are invalidated to ignore late network responses from the old session.
-    pub(crate) fn interrupt_unfinished(&mut self) -> bool {
-        if !self.has_work() {
-            return false;
-        }
-        let invalidated = self.allocate_attempt();
-        for item in &mut self.items {
-            if item.is_unfinished() {
-                item.phase = DownloadPhase::Failed;
-                item.status_text.clear();
-                item.progress = None;
-                item.account = None;
-                item.error = Some(DownloadError::Interrupted);
-                item.cancel_requested = false;
-                item.attempt = invalidated;
-                item.missing_polls = 0;
-            }
-        }
-        self.poll_error = None;
-        self.action_error = None;
-        self.notice = None;
-        true
-    }
 }
 
 /// Cancellation result for a single row, applied after the borrow of the row ends.
@@ -605,8 +538,7 @@ impl Launcher {
                 .await;
             let Some((seq, data_dir)) = this
                 .update(cx, |this, _| {
-                    let should_poll = this.snapshot.daemon_running
-                        && !this.downloads.polling
+                    let should_poll = !this.downloads.polling
                         && (this.page == Page::Downloads || this.downloads.has_work());
                     if !should_poll {
                         return None;
@@ -649,20 +581,11 @@ impl Launcher {
             Ok(tasks) => {
                 let had_error = self.downloads.poll_error.take().is_some();
                 let mut changed = false;
-                if self.page == Page::Downloads
-                    && !self.downloads.history_imported
-                    && self.snapshot.daemon_running
-                {
-                    self.downloads.history_imported = true;
-                    changed |= self.downloads.hydrate_active_tasks(&tasks);
-                }
-                if self.snapshot.daemon_running {
-                    for item in &mut self.downloads.items {
-                        if let Some(task) = tasks.get(&item.id) {
-                            changed |= item.apply_task(task, seq);
-                        } else {
-                            changed |= item.note_missing_task(seq);
-                        }
+                for item in &mut self.downloads.items {
+                    if let Some(task) = tasks.get(&item.id) {
+                        changed |= item.apply_task(task, seq);
+                    } else {
+                        changed |= item.note_missing_task(seq);
                     }
                 }
                 let launched = self.pump_download_queue(cx);
@@ -671,19 +594,17 @@ impl Launcher {
                 }
             }
             Err(error) => {
-                if self.snapshot.daemon_running {
-                    let changed = self.downloads.poll_error.as_deref() != Some(error.as_str());
-                    self.downloads.poll_error = Some(error);
-                    if changed && self.page == Page::Downloads {
-                        cx.notify();
-                    }
+                let changed = self.downloads.poll_error.as_deref() != Some(error.as_str());
+                self.downloads.poll_error = Some(error);
+                if changed && self.page == Page::Downloads {
+                    cx.notify();
                 }
             }
         }
     }
 
     pub(crate) fn submit_downloads(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !self.snapshot.daemon_running {
+        if self.we_dir.is_none() {
             return;
         }
         let raw = self.downloads_input.read(cx).value().to_string();
@@ -717,7 +638,7 @@ impl Launcher {
     /// Fills available parallel slots from the head of the local pending queue.
     fn pump_download_queue(&mut self, cx: &mut Context<Self>) -> bool {
         let mut launched = false;
-        while self.snapshot.daemon_running {
+        while let Some(we_dir) = self.we_dir.clone() {
             let active = self
                 .downloads
                 .items
@@ -740,9 +661,10 @@ impl Launcher {
             let item_id = self.downloads.items[index].id.clone();
             let data_dir = self.env.data_dir.clone();
             let request_id = item_id.clone();
+            let lang = self.lang;
             cx.spawn(async move |this, cx| {
                 let result = cx
-                    .background_spawn(async move { api::download_start(&data_dir, &request_id) })
+                    .background_spawn(async move { api::download_start(&data_dir, &we_dir, &request_id, lang) })
                     .await;
                 let _ = this.update(cx, |this, cx| {
                     this.finish_download_launch(item_id, attempt, result, cx)
@@ -807,7 +729,7 @@ impl Launcher {
                 return;
             }
             DownloadPhase::Queued | DownloadPhase::Starting | DownloadPhase::Running => {}
-            // A launch request is short-lived; it cannot be cancelled reliably until the daemon
+            // A launch request is short-lived; it cannot be cancelled reliably until the manager
             // has registered the task and the queued/starting state has been observed.
             DownloadPhase::Launching
             | DownloadPhase::Completed
@@ -886,7 +808,7 @@ impl Launcher {
     }
 
     pub(crate) fn retry_download(&mut self, id: &str, cx: &mut Context<Self>) {
-        if !self.snapshot.daemon_running {
+        if self.we_dir.is_none() {
             return;
         }
         let Some(index) = self.downloads.items.iter().position(|item| item.id == id) else {
@@ -907,7 +829,7 @@ impl Launcher {
     }
 
     pub(crate) fn retry_failed_downloads(&mut self, cx: &mut Context<Self>) {
-        if !self.snapshot.daemon_running {
+        if self.we_dir.is_none() {
             return;
         }
         let mut changed = false;
@@ -998,7 +920,7 @@ mod tests {
             .iter()
             .any(|token| token.contains("filedetails/?id=123abc")));
 
-        // Leading zeros are kept verbatim, like the daemon's existing pubfile id sanitizer.
+        // Leading zeros are kept verbatim, like the manager's existing pubfile id sanitizer.
         let numeric = parse_download_input("000123");
         assert_eq!(numeric.ids, vec!["000123"]);
     }
@@ -1090,46 +1012,6 @@ mod tests {
         let progress = stats.overall_progress(&items);
         let expected = (1.0 + 0.5 * 0.99) / 4.0 * 100.0;
         assert!((progress - expected).abs() < 0.001);
-    }
-
-    #[test]
-    fn hydrates_only_active_daemon_tasks_once_and_interrupts_unfinished() {
-        let mut tasks = HashMap::new();
-        tasks.insert(
-            "100".to_string(),
-            status("100", DownloadTaskPhase::Running, Some(40.0)),
-        );
-        tasks.insert(
-            "200".to_string(),
-            status("200", DownloadTaskPhase::Completed, Some(100.0)),
-        );
-        tasks.insert(
-            "300".to_string(),
-            status("300", DownloadTaskPhase::Starting, Some(0.0)),
-        );
-        let mut state = DownloadsState::default();
-        assert!(state.hydrate_active_tasks(&tasks));
-        assert_eq!(state.items.len(), 2);
-        assert_eq!(state.items[0].id, "100");
-        assert_eq!(state.items[0].phase, DownloadPhase::Running);
-        assert_eq!(state.items[1].id, "300");
-        assert!(!state.hydrate_active_tasks(&tasks));
-        assert_eq!(
-            state
-                .items
-                .iter()
-                .filter(|item| item.is_slot_active())
-                .count(),
-            2
-        );
-        assert!(state.interrupt_unfinished());
-        assert!(state
-            .items
-            .iter()
-            .all(|item| item.phase == DownloadPhase::Failed
-                && item.error == Some(DownloadError::Interrupted)));
-        assert!(!state.has_work());
-        assert!(!state.interrupt_unfinished());
     }
 
     #[test]

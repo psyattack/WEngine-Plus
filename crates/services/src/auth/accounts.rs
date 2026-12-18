@@ -1,12 +1,11 @@
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use aes_gcm::aead::{Aead, KeyInit, Nonce};
 use aes_gcm::Aes256Gcm;
 use base64::{engine::general_purpose, Engine as _};
-use parking_lot::RwLock;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 const BUILTIN_ACCOUNT_BUNDLE_KEY: &[u8] = b"WegineHelper Steam accounts bundle";
 const BUILTIN_ACCOUNT_BUNDLE: &str = concat!(
@@ -73,20 +72,28 @@ impl Default for AccountsData {
 }
 
 pub struct AccountsManager {
-    data: Arc<RwLock<AccountsData>>,
     storage_path: PathBuf,
 }
 
 impl AccountsManager {
     pub fn new(storage_dir: &Path) -> Self {
         let storage_path = storage_dir.join("download-accounts.json");
-        let mut initial_data = if storage_path.exists() {
-            fs::read_to_string(&storage_path)
-                .ok()
-                .and_then(|d| serde_json::from_str::<AccountsData>(&d).ok())
-                .unwrap_or_default()
-        } else {
-            AccountsData::default()
+        Self { storage_path }
+    }
+
+    pub(crate) fn data_dir(&self) -> &Path {
+        self.storage_path.parent().unwrap()
+    }
+
+    pub fn list(&self) -> AccountsData {
+        self.read_accounts().unwrap_or_default()
+    }
+
+    fn read_accounts(&self) -> anyhow::Result<AccountsData> {
+        let mut initial_data = match fs::read(&self.storage_path) {
+            Ok(bytes) => serde_json::from_slice::<AccountsData>(&bytes)?,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => AccountsData::default(),
+            Err(error) => return Err(error.into()),
         };
 
         // Normalize and ensure Auto account is present and index 0 is valid
@@ -116,29 +123,31 @@ impl AccountsManager {
             }
         }
 
-        Self {
-            data: Arc::new(RwLock::new(initial_data)),
-            storage_path,
-        }
-    }
-
-    pub fn list(&self) -> AccountsData {
-        self.data.read().clone()
+        Ok(initial_data)
     }
 
     pub fn select(&self, index: usize) -> bool {
-        let mut guard = self.data.write();
+        let Ok(_lock) = crate::lock(self.data_dir(), "accounts", true) else {
+            return false;
+        };
+        let Ok(mut guard) = self.read_accounts() else {
+            return false;
+        };
         if guard.accounts.iter().any(|a| a.index == index) {
             guard.selected_index = index;
-            let _ = self.save(&guard);
-            true
+            crate::replace(&self.storage_path, &guard).is_ok()
         } else {
             false
         }
     }
 
-    pub fn add_custom(&self, username: String, password: Option<String>) -> AccountItem {
-        let mut guard = self.data.write();
+    pub fn add_custom(
+        &self,
+        username: String,
+        password: Option<String>,
+    ) -> anyhow::Result<AccountItem> {
+        let _lock = crate::lock(self.data_dir(), "accounts", true)?;
+        let mut guard = self.read_accounts()?;
         let next_index = guard.accounts.iter().map(|a| a.index).max().unwrap_or(0) + 1;
         let item = AccountItem {
             index: next_index,
@@ -148,15 +157,20 @@ impl AccountsManager {
             password,
         };
         guard.accounts.push(item.clone());
-        let _ = self.save(&guard);
-        item
+        crate::replace(&self.storage_path, &guard)?;
+        Ok(item)
     }
 
     pub fn remove_custom(&self, username: &str) -> bool {
         if username.eq_ignore_ascii_case("auto") {
             return false;
         }
-        let mut guard = self.data.write();
+        let Ok(_lock) = crate::lock(self.data_dir(), "accounts", true) else {
+            return false;
+        };
+        let Ok(mut guard) = self.read_accounts() else {
+            return false;
+        };
         let orig_len = guard.accounts.len();
         guard.accounts.retain(|a| {
             if !a.is_custom || a.is_auto || a.username == "Auto" {
@@ -166,19 +180,25 @@ impl AccountsManager {
             }
         });
         if guard.accounts.len() < orig_len {
-            if !guard.accounts.iter().any(|a| a.index == guard.selected_index) {
+            if !guard
+                .accounts
+                .iter()
+                .any(|a| a.index == guard.selected_index)
+            {
                 guard.selected_index = 0;
             }
-            let _ = self.save(&guard);
-            true
+            crate::replace(&self.storage_path, &guard).is_ok()
         } else {
             false
         }
     }
 
     pub fn get_credentials_for_active_selection(&self) -> Vec<(String, String)> {
-        let guard = self.data.read();
-        let selected_opt = guard.accounts.iter().find(|a| a.index == guard.selected_index);
+        let guard = self.list();
+        let selected_opt = guard
+            .accounts
+            .iter()
+            .find(|a| a.index == guard.selected_index);
         if let Some(acc) = selected_opt {
             if acc.is_custom && !acc.is_auto {
                 return vec![(
@@ -196,12 +216,6 @@ impl AccountsManager {
         }
 
         vec![("anonymous".to_string(), "".to_string())]
-    }
-
-    fn save(&self, data: &AccountsData) -> anyhow::Result<()> {
-        let json = serde_json::to_string_pretty(data)?;
-        fs::write(&self.storage_path, json)?;
-        Ok(())
     }
 }
 
@@ -246,6 +260,12 @@ pub struct QrDownloadAuthManager {
     status: Arc<parking_lot::Mutex<QrDownloadStatus>>,
 }
 
+impl Default for QrDownloadAuthManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl QrDownloadAuthManager {
     pub fn new() -> Self {
         Self {
@@ -281,7 +301,10 @@ impl QrDownloadAuthManager {
         self.cancel().await;
 
         if !depot_exe.exists() {
-            anyhow::bail!("DepotDownloaderMod.exe not found at {}", depot_exe.display());
+            anyhow::bail!(
+                "DepotDownloaderMod.exe not found at {}",
+                depot_exe.display()
+            );
         }
 
         let mut cmd = Command::new(&depot_exe);
@@ -294,16 +317,11 @@ impl QrDownloadAuthManager {
                 cmd.env("PATH", new_path);
             }
         }
-        cmd.args([
-            "-app", "730",
-            "-depot", "0",
-            "-remember-password",
-            "-qr",
-        ])
-        .stdin(Stdio::null())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .kill_on_drop(true);
+        cmd.args(["-app", "730", "-depot", "0", "-remember-password", "-qr"])
+            .stdin(Stdio::null())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .kill_on_drop(true);
 
         #[cfg(windows)]
         {
@@ -329,18 +347,24 @@ impl QrDownloadAuthManager {
                 let mut buf = [0u8; 1024];
                 let mut pending: Vec<u8> = Vec::new();
                 while let Ok(n) = out.read(&mut buf).await {
-                    if n == 0 { break; }
+                    if n == 0 {
+                        break;
+                    }
                     pending.extend_from_slice(&buf[..n]);
                     while let Some(pos) = pending.iter().position(|&b| b == b'\n') {
                         let mut line_bytes: Vec<u8> = pending.drain(..=pos).collect();
                         line_bytes.pop();
-                        if line_bytes.last() == Some(&b'\r') { line_bytes.pop(); }
+                        if line_bytes.last() == Some(&b'\r') {
+                            line_bytes.pop();
+                        }
                         let line = String::from_utf8_lossy(&line_bytes).into_owned();
                         let _ = tx.send(line).await;
                     }
                 }
                 if !pending.is_empty() {
-                    if pending.last() == Some(&b'\r') { pending.pop(); }
+                    if pending.last() == Some(&b'\r') {
+                        pending.pop();
+                    }
                     let line = String::from_utf8_lossy(&pending).into_owned();
                     let _ = tx.send(line).await;
                 }
@@ -354,7 +378,9 @@ impl QrDownloadAuthManager {
                 let mut reader = tokio::io::BufReader::new(err);
                 let mut line = String::new();
                 while let Ok(n) = reader.read_line(&mut line).await {
-                    if n == 0 { break; }
+                    if n == 0 {
+                        break;
+                    }
                     let trimmed = line.trim().to_string();
                     if !trimmed.is_empty() {
                         let _ = tx.send(trimmed).await;
@@ -381,7 +407,10 @@ impl QrDownloadAuthManager {
                     Ok(Some(line)) => line,
                     Ok(None) => break,
                     Err(_) => {
-                        if capturing_qr && !qr_emitted && (qr_data.contains('\u{2588}') || qr_data.contains('█')) {
+                        if capturing_qr
+                            && !qr_emitted
+                            && (qr_data.contains('\u{2588}') || qr_data.contains('█'))
+                        {
                             let mut s = status_arc.lock();
                             s.status = "waiting_qr".to_string();
                             s.qr_data = Some(qr_data.clone());
@@ -411,14 +440,21 @@ impl QrDownloadAuthManager {
                 }
 
                 if lower.contains("licenses for account") {
-                    let _ = accounts.add_custom(qr_username.clone(), None);
+                    if accounts.add_custom(qr_username.clone(), None).is_err() {
+                        let mut status = status_arc.lock();
+                        status.status = "failed".into();
+                        status.error = Some("Could not save account".into());
+                        break;
+                    }
                     let mut s = status_arc.lock();
                     s.status = "success".to_string();
                     s.username = Some(qr_username.clone());
                     break;
                 }
 
-                if lower.contains("failed to authenticate") || lower.contains("authentication failed") {
+                if lower.contains("failed to authenticate")
+                    || lower.contains("authentication failed")
+                {
                     let mut s = status_arc.lock();
                     s.status = "failed".to_string();
                     s.error = Some("Authentication failed".to_string());
@@ -427,7 +463,10 @@ impl QrDownloadAuthManager {
 
                 if capturing_qr {
                     let is_empty_or_spaces = line.chars().all(|ch| ch == ' ');
-                    let has_blocks = line.contains('█') || line.contains('▄') || line.contains('▀') || line.contains('\u{FFFD}');
+                    let has_blocks = line.contains('█')
+                        || line.contains('▄')
+                        || line.contains('▀')
+                        || line.contains('\u{FFFD}');
 
                     if is_empty_or_spaces || has_blocks {
                         let fixed_line = line.replace('\u{FFFD}', "\u{2588}");
@@ -435,7 +474,10 @@ impl QrDownloadAuthManager {
                         qr_data.push('\n');
 
                         if is_empty_or_spaces && !has_blocks {
-                            if qr_data.contains('█') || qr_data.contains('\u{FFFD}') || qr_data.contains('\u{2588}') {
+                            if qr_data.contains('█')
+                                || qr_data.contains('\u{FFFD}')
+                                || qr_data.contains('\u{2588}')
+                            {
                                 empty_line_count += 1;
                                 if empty_line_count >= 2 && !qr_emitted {
                                     let mut s = status_arc.lock();
@@ -449,14 +491,20 @@ impl QrDownloadAuthManager {
                         }
                     } else {
                         capturing_qr = false;
-                        if !qr_emitted && (qr_data.contains('█') || qr_data.contains('\u{FFFD}') || qr_data.contains('\u{2588}')) {
+                        if !qr_emitted
+                            && (qr_data.contains('█')
+                                || qr_data.contains('\u{FFFD}')
+                                || qr_data.contains('\u{2588}'))
+                        {
                             let mut s = status_arc.lock();
                             s.status = "waiting_qr".to_string();
                             s.qr_data = Some(qr_data.clone());
                             qr_emitted = true;
                         }
                     }
-                } else if lower.contains("with this qr code:") || lower.contains("qr code has changed:") {
+                } else if lower.contains("with this qr code:")
+                    || lower.contains("qr code has changed:")
+                {
                     capturing_qr = true;
                     qr_data.clear();
                     empty_line_count = 0;
@@ -477,5 +525,13 @@ impl QrDownloadAuthManager {
         });
 
         Ok(())
+    }
+}
+
+impl QrDownloadStatus {
+    pub fn qr_block(&self) -> Option<&str> {
+        self.qr_data
+            .as_deref()
+            .filter(|data| !data.trim().is_empty())
     }
 }

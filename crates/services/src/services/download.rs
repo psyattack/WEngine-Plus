@@ -40,15 +40,28 @@ pub enum Phase {
 type ChildHandle = Arc<AsyncMutex<Option<Child>>>;
 type HandleMap = HashMap<String, ChildHandle>;
 
+struct DownloadLease {
+    folder: PathBuf,
+    _lock: std::fs::File,
+}
+
 pub struct DownloadManager {
+    leases: Mutex<HashMap<String, std::sync::Weak<DownloadLease>>>,
     tasks: Arc<Mutex<HashMap<String, TaskStatus>>>,
     handles: Arc<Mutex<HandleMap>>,
     cancelled: Arc<Mutex<HashSet<String>>>,
 }
 
+impl Default for DownloadManager {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl DownloadManager {
     pub fn new() -> Self {
         Self {
+            leases: Mutex::default(),
             tasks: Arc::new(Mutex::new(HashMap::new())),
             handles: Arc::new(Mutex::new(HashMap::new())),
             cancelled: Arc::new(Mutex::new(HashSet::new())),
@@ -93,7 +106,7 @@ impl DownloadManager {
         plugin_path: PathBuf,
         dotnet_root: Option<PathBuf>,
     ) -> anyhow::Result<()> {
-        let pubfileid = crate::api_security::sanitize_pubfileid(&pubfileid)
+        let pubfileid = crate::sanitize_pubfileid(&pubfileid)
             .ok_or_else(|| anyhow::anyhow!("Invalid pubfileid"))?;
 
         // Check if already downloading
@@ -103,15 +116,21 @@ impl DownloadManager {
             }
         }
 
+        let output_dir = we_dir.join("projects").join("myprojects").join(&pubfileid);
+
+        let lease = Arc::new(DownloadLease {
+            folder: output_dir.clone(),
+            _lock: crate::lock(accounts.data_dir(), &format!("download-{pubfileid}"), false)?,
+        });
+        self.leases
+            .lock()
+            .insert(pubfileid.clone(), Arc::downgrade(&lease));
         self.cancelled.lock().remove(&pubfileid);
-
-        let output_dir = we_dir
-            .join("projects")
-            .join("myprojects")
-            .join(&pubfileid);
-
         let creds_list = accounts.get_credentials_for_active_selection();
-        let first_user = creds_list.first().map(|c| c.0.clone()).unwrap_or_else(|| "Auto".to_string());
+        let first_user = creds_list
+            .first()
+            .map(|c| c.0.clone())
+            .unwrap_or_else(|| "Auto".to_string());
 
         let initial_status = TaskStatus {
             pubfileid: pubfileid.clone(),
@@ -129,6 +148,7 @@ impl DownloadManager {
         let output_dir_str = output_dir.to_string_lossy().to_string();
 
         tokio::spawn(async move {
+            let _lease = lease;
             let pubfileid = pubfileid_owned;
             let mut creds_idx = 0;
             let total_creds = creds_list.len().max(1);
@@ -213,7 +233,9 @@ impl DownloadManager {
                 let stderr = child.stderr.take();
 
                 let child_holder = Arc::new(AsyncMutex::new(Some(child)));
-                handles.lock().insert(pubfileid.clone(), child_holder.clone());
+                handles
+                    .lock()
+                    .insert(pubfileid.clone(), child_holder.clone());
 
                 let (tx, mut rx) = tokio::sync::mpsc::channel::<String>(100);
 
@@ -380,11 +402,19 @@ impl DownloadManager {
         Ok(())
     }
 
-    pub async fn cancel(&self, pubfileid: &str, we_dir: &Path) -> bool {
-        let Some(pubfileid) = crate::api_security::sanitize_pubfileid(pubfileid) else {
+    pub async fn cancel(&self, pubfileid: &str) -> bool {
+        let Some(pubfileid) = crate::sanitize_pubfileid(pubfileid) else {
             return false;
         };
 
+        let Some(lease) = self
+            .leases
+            .lock()
+            .get(&pubfileid)
+            .and_then(|lease| lease.upgrade())
+        else {
+            return false;
+        };
         let was_active = self
             .tasks
             .lock()
@@ -414,8 +444,7 @@ impl DownloadManager {
         // Remove only the partial download this call actually cancelled: a
         // cancel for a finished/installed wallpaper must never delete it.
         if was_active || had_handle {
-            let folder = we_dir.join("projects").join("myprojects").join(&pubfileid);
-            remove_partial_folder(&folder).await;
+            remove_partial_folder(&lease.folder).await;
         }
 
         was_active || had_handle

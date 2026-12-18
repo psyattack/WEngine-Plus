@@ -230,7 +230,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
 
     // ── Overview: runtime components (moved from Settings) ────────────────────────────────
     ("overview.runtime.title", "Runtime components", "Компоненты среды выполнения", "运行组件"),
-    ("overview.runtime.offline", "Enable WEngine-Plus to view runtime components.", "Включите WEngine-Plus, чтобы просматривать компоненты среды выполнения.", "启用 WEngine-Plus 后即可查看运行组件。"),
     ("overview.runtime.depot", "DepotDownloaderMod", "DepotDownloaderMod", "DepotDownloaderMod"),
     ("overview.runtime.repkg", "RePKG", "RePKG", "RePKG"),
     ("overview.runtime.dotnet", ".NET Runtime", ".NET Runtime", ".NET 运行时"),
@@ -255,7 +254,9 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("issue.token_invalid", "The API token is invalid.", "API-токен некорректен.", "API 令牌无效。"),
 
     // ── Downloads ──────────────────────────────────────────────────────────────────────────
-    ("downloads.daemon_required", "Manual downloads are handled by the WEngine-Plus daemon. Enable it to paste links or IDs and download wallpapers.", "Ручные загрузки выполняет демон WEngine-Plus. Включите его, чтобы указывать ссылки или ID и загружать обои.", "手动下载由 WEngine-Plus 守护进程处理。启用后即可粘贴链接或 ID 并下载壁纸。"),
+    ("overview.runtime.required", "Wait for the runtime components to finish installing on Overview, then retry.", "Дождитесь установки компонентов на вкладке «Обзор» и повторите попытку.", "请等待“概览”中的运行组件安装完成，然后重试。"),
+    ("settings.accounts.change_failed", "Couldn’t change the download account. Check the account list and try again.", "Не удалось изменить аккаунт для загрузок. Проверьте список аккаунтов и повторите попытку.", "无法更改下载账户。请检查账户列表后重试。"),
+    ("downloads.folder_required", "Choose the Wallpaper Engine folder on Overview to download wallpapers.", "Чтобы скачивать обои, выберите папку Wallpaper Engine на вкладке «Обзор».", "请在“概览”中选择 Wallpaper Engine 文件夹以下载壁纸。"),
     ("downloads.form.title", "Add wallpapers", "Добавить обои", "添加壁纸"),
     ("downloads.form.desc", "Download wallpapers straight to Wallpaper Engine's local projects folder using your selected download account, just like regular Workshop downloads.", "Загружайте обои напрямую в локальную папку проектов Wallpaper Engine с выбранным аккаунтом для загрузок — так же, как при обычной загрузке из Мастерской.", "使用所选下载账户将壁纸直接下载到 Wallpaper Engine 的本地项目文件夹，与常规创意工坊下载相同。"),
     ("downloads.input.label", "Workshop links or IDs", "Ссылки или ID из Мастерской", "创意工坊链接或 ID"),
@@ -282,9 +283,9 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("downloads.queue.poll_error", "Couldn't refresh download statuses: {error}", "Не удалось обновить статусы загрузок: {error}", "无法刷新下载状态：{error}"),
     ("downloads.queue.action_error", "Couldn't cancel the download: {error}", "Не удалось отменить загрузку: {error}", "无法取消下载：{error}"),
     ("downloads.account", "Account: {account}", "Аккаунт: {account}", "账户：{account}"),
-    ("downloads.error.interrupted", "Interrupted because the daemon stopped.", "Загрузка прервана, потому что демон был остановлен.", "守护进程已停止，下载被中断。"),
+    ("downloads.error.interrupted", "Download interrupted.", "Загрузка прервана.", "下载已中断。"),
     ("downloads.error.rejected", "Couldn't start: {error}", "Не удалось запустить: {error}", "无法启动：{error}"),
-    ("downloads.error.daemon_failed", "The daemon couldn't download this wallpaper. Check the logs or try another download account.", "Демону не удалось загрузить эти обои. Проверьте журналы или попробуйте другой аккаунт для загрузок.", "守护进程未能下载此壁纸。请查看日志或尝试其他下载账户。"),
+    ("downloads.error.failed", "Download failed. Try another download account.", "Не удалось загрузить обои. Попробуйте другой аккаунт для загрузок.", "下载失败。请尝试其他下载账户。"),
     ("downloads.phase.queued", "Queued", "В очереди", "排队中"),
     ("downloads.phase.starting", "Starting", "Запуск", "正在启动"),
     ("downloads.phase.running", "Downloading", "Загрузка", "下载中"),
@@ -302,10 +303,7 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("language.en", "English", "English", "English"),
     ("language.ru", "Русский", "Русский", "Русский"),
     ("language.zh", "中文", "中文", "中文"),
-    ("settings.daemon_off.title", "Daemon is not running", "Демон не запущен", "守护进程未运行"),
-    ("settings.daemon_off.body", "Sign-in and download accounts are managed by the local service. Enable WEngine-Plus to use them.", "Вход в Steam и аккаунты для загрузок обслуживаются локальным демоном. Включите WEngine-Plus, чтобы использовать их.", "登录和下载账户由本地服务管理。启用 WEngine-Plus 后即可使用。"),
-    ("settings.daemon_off.overview", "Go to Overview", "Перейти в «Обзор»", "前往概览"),
-    ("settings.loading", "Reading settings from the daemon…", "Загрузка настроек из демона…", "正在从守护进程读取设置…"),
+    ("settings.loading", "Loading settings…", "Загрузка настроек…", "正在加载设置…"),
     ("settings.action_error", "Action failed: {error}", "Действие не выполнено: {error}", "操作失败：{error}"),
 
     // ── Settings: appearance ───────────────────────────────────────────────────────────────
@@ -402,7 +400,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("updates.download_dialog.warning", "A newer WEngine-Plus release may ship an overlay whose guaranteed support targets a newer Wallpaper Engine version. Your WE version may fall outside that guaranteed support, so the update could be unstable or break the interface on your specific configuration. Read the release notes below carefully. After the download finishes, the update is installed automatically and WEngine-Plus restarts. If the frontend patch is applied, it is updated automatically as well.", "Более новая версия WEngine-Plus может поставляться с оверлеем, для которого гарантирована поддержка более свежей версии Wallpaper Engine. Ваша версия WE может оказаться вне гарантированной поддержки: обновление способно работать нестабильно или сломать интерфейс именно на вашей конфигурации. Внимательно изучите список изменений ниже. После завершения загрузки обновление установится автоматически, а WEngine-Plus перезапустится. Если патч применён, он также обновится автоматически.", "较新的 WEngine-Plus 版本可能附带针对更新版 Wallpaper Engine 提供保证支持的覆盖层。您的 WE 版本可能不在保证支持范围内，因此更新在您的具体配置上可能不稳定或破坏界面。请仔细阅读下方的更新说明。下载完成后会自动安装更新并重新启动 WEngine-Plus。如果已应用前端补丁，补丁也会自动更新。"),
     ("updates.download_dialog.confirm", "Download update", "Скачать обновление", "下载更新"),
     ("updates.download_dialog.no_notes", "No release notes were provided for this version.", "Для этой версии не указан список изменений.", "此版本未提供更新说明。"),
-    ("updates.daemon_required", "Update checks are performed by the WEngine-Plus service. Enable it to check for updates.", "Проверка обновлений выполняется службой WEngine-Plus. Включите её, чтобы проверять обновления.", "更新检查由 WEngine-Plus 服务执行。启用该服务后即可检查更新。"),
 
     // ── About ──────────────────────────────────────────────────────────────────────────────
     ("about.description", "Native desktop launcher for WEngine-Plus: patches the Wallpaper Engine frontend, runs the local service, and manages updates, Steam sessions and download accounts.", "Настольный лаунчер WEngine-Plus: патчит интерфейс Wallpaper Engine, запускает локальную службу и управляет обновлениями, сессиями Steam и аккаунтами для загрузок.", "WEngine-Plus 的原生桌面启动器：为 Wallpaper Engine 前端应用补丁、运行本地服务，并管理更新、Steam 会话和下载账户。"),

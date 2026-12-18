@@ -8347,29 +8347,21 @@ dependencies = [
 name = "wengine-daemon"
 version = "0.11.0"
 dependencies = [
- "aes-gcm",
  "anyhow",
  "axum",
- "base64 0.23.1",
  "once_cell",
  "parking_lot 0.13.0",
- "qrcode",
- "rand 0.10.5",
  "regex",
  "reqwest 0.13.5",
- "rsa",
  "scraper",
  "serde",
  "serde_json",
- "sha2",
  "tokio",
  "tower",
  "tower-http 0.7.1",
- "unrar",
  "url",
  "wengine-core",
- "windows-sys 0.101.0",
- "zip",
+ "wengine-services",
 ]
 
 [[package]]
@@ -8378,11 +8370,10 @@ version = "0.11.0"
 dependencies = [
  "gpui-kit",
  "qrcode",
- "reqwest 0.13.5",
- "serde",
- "serde_json",
+ "tokio",
  "url",
  "wengine-core",
+ "wengine-services",
  "windows-sys 0.101.0",
 ]
 
@@ -8394,6 +8385,28 @@ dependencies = [
  "wengine-daemon",
  "wengine-launcher",
  "winres",
+]
+
+[[package]]
+name = "wengine-services"
+version = "0.11.0"
+dependencies = [
+ "aes-gcm",
+ "anyhow",
+ "base64 0.23.1",
+ "once_cell",
+ "parking_lot 0.13.0",
+ "qrcode",
+ "rand 0.10.5",
+ "regex",
+ "reqwest 0.13.5",
+ "rsa",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tokio",
+ "unrar",
+ "zip",
 ]
 
 [[package]]

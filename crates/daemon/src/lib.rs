@@ -22,8 +22,7 @@
 //!   autostart until an authenticated `POST /api/shutdown` or an external kill.
 
 mod api_security;
-mod auth;
-mod http;
+use wengine_services::auth;
 mod launcher_open;
 mod server;
 mod services;
@@ -36,13 +35,8 @@ use std::sync::Arc;
 
 use wengine_core::{log_error, log_info, log_warn};
 
-use auth::accounts::{self, AccountsManager};
-use auth::auth::AuthManager;
-use services::download::DownloadManager;
-use services::dotnet::DotnetManager;
 use services::extract::ExtractManager;
 use services::metadata::MetadataManager;
-use services::plugins::PluginManager;
 use steam::client::SteamClient;
 
 /// Local API address. Loopback only and not configurable.
@@ -198,19 +192,10 @@ async fn async_main(
         log_warn!("could not create {}: {e}", plugins_dir.display());
     }
 
-    let http = http::build_client(version)?;
-    let auth = Arc::new(AuthManager::new(&data_dir, http.clone()));
+    let wengine_services::Managers { auth, accounts, download, plugins, dotnet, qr_download } =
+        wengine_services::Managers::new(&data_dir, version)?;
     let client = Arc::new(SteamClient::new());
-    let accounts = Arc::new(AccountsManager::new(&data_dir));
-    let download = Arc::new(DownloadManager::new());
     let extract = Arc::new(ExtractManager::new());
-    let dotnet = Arc::new(DotnetManager::new(data_dir.clone(), http.clone()));
-    let plugins = Arc::new(PluginManager::new(
-        plugins_dir,
-        Arc::clone(&dotnet),
-        http.clone(),
-    ));
-    let qr_download = Arc::new(accounts::QrDownloadAuthManager::new());
     let metadata = Arc::new(MetadataManager::new(&data_dir));
     metadata.clean_uninstalled(&we_dir);
 

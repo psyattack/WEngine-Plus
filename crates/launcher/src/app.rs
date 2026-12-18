@@ -223,30 +223,12 @@ enum UpdatePoll {
     Install,
 }
 
-/// Extra update-related message shown on the Updates page. `Key` holds a localised i18n key (for
-/// example when the daemon required for update checks is not running); `Detail` wraps an updater
-/// or daemon error in the localised "Update failed: …" alert.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) enum UpdateUiError {
-    Key(&'static str),
-    Detail(String),
-}
-
+pub(crate) struct UpdateUiError(String);
 impl UpdateUiError {
     pub(crate) fn text(&self, lang: Lang) -> String {
-        match self {
-            UpdateUiError::Key(key) => t(lang, key).to_string(),
-            UpdateUiError::Detail(error) => fmt(lang, "updates.error", &[("error", error)]),
-        }
+        fmt(lang, "updates.error", &[("error", &self.0)])
     }
-}
-
-/// Result of a release check started from the launcher: either new updater state (from the local
-/// mock or hydrated from the daemon-written cache), a stopped daemon, or a daemon error.
-enum UpdateCheckOutcome {
-    Info(UpdateInfo),
-    DaemonOffline,
-    Failed(String),
 }
 
 /// Snapshot passed to the download confirmation dialog renderer (owned so the dialog builder can be
@@ -739,7 +721,15 @@ impl Launcher {
         // An Enable / Fix / Disable action must not be aborted by closing the window mid-way.
         let weak = cx.entity().downgrade();
         window.on_window_should_close(cx, move |_window, cx| {
-            weak.update(cx, |this, _| {
+            weak.update(cx, |this, cx| {
+                if this.downloads.has_work() {
+                    this.set_page(Page::Downloads, cx);
+                    return false;
+                }
+                if api::installing_components() || this.settings_busy == Some(SettingsBusy::Components) {
+                    this.set_page(Page::Overview, cx);
+                    return false;
+                }
                 if this.sidebar_dirty {
                     let _ = this.persist_config();
                 }
@@ -805,7 +795,7 @@ impl Launcher {
         self.start_downloads_poll_loop(cx);
     }
 
-    /// Every ~2 s: refresh health, and when Settings is visible and the daemon runs, refresh
+    /// Every ~2 s: refresh health, and when Overview or Settings is visible, refresh
     /// session/accounts/runtime data. Skipped while a primary action is in flight.
     fn start_poll_loop(&mut self, cx: &mut Context<Self>) {
         let env = self.env.clone();
@@ -846,7 +836,6 @@ impl Launcher {
                         }
                         this.apply_snapshot(snapshot, cx);
                         if matches!(this.page, Page::Overview | Page::Settings)
-                            && this.snapshot.daemon_running
                             && this.action_busy.is_none()
                         {
                             this.refresh_settings_async(cx);
@@ -865,25 +854,10 @@ impl Launcher {
     pub(crate) fn apply_snapshot(&mut self, snapshot: Snapshot, cx: &mut Context<Self>) {
         let changed = snapshot != self.snapshot;
         self.snapshot = snapshot;
-        // A stale "daemon required" notice error is superseded by the current service state: when
-        // the daemon runs a check is possible again; when it is stopped the Updates page notice
-        // already explains the requirement.
-        let cleared_stale_error = self.snapshot.daemon_running
-            && matches!(
-                self.update_ui_error,
-                Some(UpdateUiError::Key("updates.daemon_required"))
-            );
-        if cleared_stale_error {
-            self.update_ui_error = None;
-        }
-        if !self.snapshot.daemon_running && self.downloads.interrupt_unfinished() {
-            cx.notify();
-        }
-        if changed || cleared_stale_error {
+        if changed {
             cx.notify();
         }
         if matches!(self.page, Page::Overview | Page::Settings)
-            && self.snapshot.daemon_running
             && self.settings.is_none()
             && !self.settings_loading
         {
@@ -958,29 +932,15 @@ impl Launcher {
         match page {
             Page::Overview => {
                 self.refresh_snapshot_async(cx);
-                if self.snapshot.daemon_running {
-                    self.refresh_settings_async(cx);
-                }
+                self.refresh_settings_async(cx);
             }
             Page::Settings => {
-                if self.snapshot.daemon_running {
-                    self.refresh_settings_async(cx);
-                }
+                self.refresh_settings_async(cx);
             }
             Page::Downloads => {}
             Page::Updates => {
-                if self.config.check_updates_on_startup
-                    && self.update_info.is_none()
-                    && !self.update_checking
-                    && !self.update_polling
-                {
-                    if self.can_request_update_check() {
-                        self.check_updates_async(false, cx);
-                    } else if !self.env.mock_update {
-                        // Opening the page with no result yet: pick up a cache the daemon wrote
-                        // even if the service has since stopped; the notice covers the rest.
-                        let _ = self.hydrate_update_from_cache(cx);
-                    }
+                if self.config.check_updates_on_startup && self.update_info.is_none() {
+                    self.check_updates_async(false, cx);
                 }
             }
             Page::About => {}
@@ -1122,6 +1082,7 @@ impl Launcher {
                 Some(we_dir) => {
                     let _ = this.update(cx, |this, cx| {
                         this.we_error_key = None;
+                        if this.downloads.has_work() { return; }
                         this.config.we_dir = Some(we_dir.clone());
                         if !this.persist_config() {
                             this.we_error_key = Some("common.error_generic");
@@ -1149,6 +1110,7 @@ impl Launcher {
         cx.spawn(async move |this, cx| {
             let detected = task.await;
             let _ = this.update(cx, |this, cx| {
+                if this.downloads.has_work() { return; }
                 this.config.we_dir = None;
                 let _ = this.persist_config();
                 this.we_dir = detected.clone();
@@ -1353,7 +1315,8 @@ impl Launcher {
         self.settings_error = None;
         cx.notify();
         let data_dir = self.env.data_dir.clone();
-        let task = cx.background_spawn(async move { api::accounts_select(&data_dir, index) });
+        let lang = self.lang;
+        let task = cx.background_spawn(async move { api::accounts_select(&data_dir, index, lang) });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |this, cx| this.finish_settings_action(result, cx));
@@ -1369,7 +1332,8 @@ impl Launcher {
         self.settings_error = None;
         cx.notify();
         let data_dir = self.env.data_dir.clone();
-        let task = cx.background_spawn(async move { api::accounts_remove(&data_dir, &username) });
+        let lang = self.lang;
+        let task = cx.background_spawn(async move { api::accounts_remove(&data_dir, &username, lang) });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |this, cx| this.finish_settings_action(result, cx));
@@ -1385,15 +1349,7 @@ impl Launcher {
         self.settings_error = None;
         cx.notify();
         let data_dir = self.env.data_dir.clone();
-        let task = cx.background_spawn(async move {
-            let plugins = api::plugins_ensure(&data_dir);
-            let dotnet = api::dotnet_ensure(&data_dir);
-            match (plugins, dotnet) {
-                (Err(error), _) => Err(error),
-                (_, Err(error)) => Err(error),
-                _ => Ok(()),
-            }
-        });
+        let task = cx.background_spawn(async move { api::plugins_ensure(&data_dir) });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |this, cx| this.finish_settings_action(result, cx));
@@ -1403,12 +1359,8 @@ impl Launcher {
 
     // ── Updates ─────────────────────────────────────────────────────────────────────────────
 
-    /// True when a release check can be requested right now: mock mode builds the synthetic
-    /// release locally, every other mode asks the running daemon. A staged update, an in-flight
-    /// download/install or an in-flight check is never disturbed.
     fn can_request_update_check(&self) -> bool {
-        (self.env.mock_update || self.snapshot.daemon_running)
-            && !self.update_checking
+        !self.update_checking
             && !self.update_polling
             && !matches!(
                 self.update_info.as_ref().map(|info| info.status),
@@ -1491,9 +1443,7 @@ impl Launcher {
             log_info!("Automatic update checks disabled");
         }
         cx.notify();
-        // The daemon owns periodic checks and re-reads the config on every wake; ask it for a
-        // check right away when it is running (or run the local mock). Never disturb a staged
-        // update or an in-flight download/install.
+        // Run an immediate local check. The daemon reads the periodic preference independently.
         if enabled && self.can_request_update_check() {
             self.check_updates_async(false, cx);
         }
@@ -1559,7 +1509,7 @@ impl Launcher {
     }
 
     pub(crate) fn check_updates_async(&mut self, force: bool, cx: &mut Context<Self>) {
-        if self.update_checking {
+        if !self.can_request_update_check() {
             return;
         }
         self.update_checking = true;
@@ -1568,63 +1518,18 @@ impl Launcher {
         cx.notify();
         let updater = Arc::clone(&self.env.updater);
         let mock = self.env.mock_update;
-        let data_dir = self.env.data_dir.clone();
-        let task = cx.background_spawn(async move {
-            if mock {
-                // Mock mode never contacts GitHub or the daemon: the synthetic release is built
-                // locally from the running executable.
-                return UpdateCheckOutcome::Info(updater.check_for_updates(force, true));
-            }
-            match api::check_update(&data_dir, force) {
-                Ok(info) => {
-                    if matches!(info.status, UpdateStatus::Error) {
-                        // A failed check leaves the last cached offer untouched; keep the returned
-                        // error instead of hydrating stale data over it.
-                        return UpdateCheckOutcome::Info(info);
-                    }
-                    // The daemon wrote update-cache.json; hydrate so the pending HTTP asset is
-                    // available for download/install. Fall back to the returned UpdateInfo when
-                    // no cache can be hydrated (for example an offer without a usable asset).
-                    let hydrated = updater.hydrate_from_cache().unwrap_or(info);
-                    UpdateCheckOutcome::Info(hydrated)
-                }
-                Err(error) => {
-                    if service::ping() {
-                        UpdateCheckOutcome::Failed(error)
-                    } else {
-                        UpdateCheckOutcome::DaemonOffline
-                    }
-                }
-            }
-        });
+        let task = cx.background_spawn(async move { updater.check_for_updates(force, mock) });
         cx.spawn(async move |this, cx| {
-            let outcome = task.await;
+            let info = task.await;
             let _ = this.update(cx, |this, cx| {
                 this.update_checking = false;
-                match outcome {
-                    UpdateCheckOutcome::Info(info) => {
-                        if !this.env.mock_update {
-                            this.last_cache_stamp =
-                                read_update_cache(&this.env.data_dir).map(|cache| cache.checked_at);
-                        }
-                        this.update_info = Some(info);
-                        this.update_ui_error = None;
-                        cx.notify();
-                    }
-                    UpdateCheckOutcome::DaemonOffline => {
-                        // Keep the existing UpdateInfo; only surface why the check could not run.
-                        this.update_ui_error =
-                            Some(UpdateUiError::Key("updates.daemon_required"));
-                        cx.notify();
-                    }
-                    UpdateCheckOutcome::Failed(error) => {
-                        this.update_ui_error = Some(UpdateUiError::Detail(error));
-                        cx.notify();
-                    }
+                if !mock {
+                    this.last_cache_stamp = read_update_cache(&this.env.data_dir).map(|cache| cache.checked_at);
                 }
+                this.update_info = Some(info);
+                cx.notify();
             });
-        })
-        .detach();
+        }).detach();
     }
 
     fn spawn_update_poll(&mut self, mode: UpdatePoll, cx: &mut Context<Self>) {
@@ -1789,7 +1694,7 @@ impl Launcher {
         self.update_ui_error = if covered_by_info {
             None
         } else {
-            Some(UpdateUiError::Detail(error))
+            Some(UpdateUiError(error))
         };
     }
 
@@ -1871,6 +1776,7 @@ impl Render for Launcher {
 
 /// Builds the `Updater` and configures logging, then runs the GPUI application.
 pub fn run(version: &str) -> Result<(), String> {
+    api::init(version);
     let program_dir = paths::current_program_dir();
     let data_dir = paths::current_data_dir();
     let exe_path = std::env::current_exe()
@@ -1923,7 +1829,7 @@ pub fn run(version: &str) -> Result<(), String> {
             })
             .detach_and_log_err(cx);
         });
-
+    api::shutdown();
     Ok(())
 }
 

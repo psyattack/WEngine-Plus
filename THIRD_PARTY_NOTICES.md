@@ -13,8 +13,8 @@ copy to use the overlay.
 
 ## Runtime downloads
 
-Runtime downloads are not Cargo packages and are not covered by the dependency table. The daemon
-downloads these tools and a runtime when they are missing; they are **not** bundled with WEngine-Plus
+Runtime downloads are not Cargo packages and are not covered by the dependency table. The launcher and daemon
+use the shared Rust services and Tokio to download missing tools and the runtime. They are **not** bundled with WEngine-Plus
 and are governed by their own licenses:
 
 | Component | Source | License |

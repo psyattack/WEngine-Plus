@@ -38,7 +38,7 @@
 //! digest, and the staged package is hashed again through a read-only lock immediately before it
 //! is extracted, launched or moved into place.
 //!
-//! [`Updater`] is blocking and thread-based (the launcher has no async runtime): [`Updater::check_for_updates`]
+//! [`Updater`] is blocking and thread-based: [`Updater::check_for_updates`]
 //! runs on the caller's thread, [`Updater::start_download`] and [`Updater::apply_update`] spawn
 //! worker threads and report through [`UpdateInfo`]. Progress is a percentage (`0.0..=100.0`):
 //! while downloading it is capped just below 100 and reaches `100.0` when the package is staged
@@ -144,7 +144,7 @@ pub const UPDATE_STATE_FILE: &str = "update-state.json";
 /// `update-state.json` stays the small, stable badge contract read by the daemon's
 /// `/api/app/status`. This richer sibling carries the release notes, install mode and the asset
 /// selected for this copy so the launcher can present the result and start a download without
-/// asking GitHub again: update checks are owned by the daemon, the launcher consumes its cache.
+/// asking GitHub again. Both the daemon and launcher publish successful checks.
 pub const UPDATE_CACHE_FILE: &str = "update-cache.json";
 /// Entry read from the portable archive: the launcher executable itself.
 pub const PORTABLE_ENTRY: &str = paths::APP_EXE_NAME;
@@ -360,7 +360,7 @@ pub struct UpdateCacheAsset {
 /// Full result of the last completed successful update check, persisted as
 /// `<data_dir>\update-cache.json` by the same check that writes [`UpdateStateFile`].
 ///
-/// The daemon performs the checks; the launcher reads this file (through
+/// Either process can check for updates. The launcher reads this file (through
 /// [`Updater::hydrate_from_cache`]) to show release notes and to download/install the offer without
 /// making its own release request. Missing, unreadable or malformed files read as `None`.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -817,7 +817,7 @@ fn evaluate_mock_release(
 ///
 /// One instance lives for the lifetime of the launcher process. The blocking
 /// [`check_for_updates`](Self::check_for_updates) is safe to call from a background thread; the
-/// download and apply workers are plain threads so the launcher needs no async runtime. All state
+/// download and apply workers are plain threads independent of async service tasks. All state
 /// is behind locks and [`UpdateInfo`] can be polled cheaply with [`get_info`](Self::get_info).
 pub struct Updater {
     /// Data directory (`%LOCALAPPDATA%\WEngine-Plus`): staging, installer log, update state.
@@ -902,11 +902,11 @@ impl Updater {
         self.info.read().clone()
     }
 
-    /// Loads the release offer persisted by the last successful daemon check
+    /// Loads the release offer persisted by the last successful check
     /// (`<data_dir>\update-cache.json`) into this updater without making a network request.
     ///
-    /// Update checks are owned by the daemon. The launcher calls this at start-up and whenever the
-    /// cache changes, so its UI and its download/apply workers share the daemon's result: the
+    /// The launcher calls this at start-up and whenever the
+    /// cache changes, so its UI and its download/apply workers share the latest result: the
     /// selected HTTP asset is rebuilt as the pending offer, which lets [`Self::start_download`]
     /// fetch and verify it without the launcher asking GitHub again.
     ///
@@ -1138,6 +1138,21 @@ impl Updater {
         if info.status == UpdateStatus::Error {
             return;
         }
+        // Keep the badge and the downloadable offer from different processes in sync.
+        let locks = self.data_dir.join("locks");
+        let writer = fs::create_dir_all(&locks).and_then(|_| {
+            let file = fs::File::options().create(true).truncate(false).read(true).write(true)
+                .open(locks.join("updates"))?;
+            file.lock()?;
+            Ok(file)
+        });
+        let _writer = match writer {
+            Ok(file) => file,
+            Err(error) => {
+                crate::log_warn!("Could not lock update state: {error}");
+                return;
+            }
+        };
         let checked_at = now_unix();
         let state = UpdateStateFile {
             current_version: Some(info.current_version.clone()),

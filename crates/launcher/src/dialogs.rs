@@ -766,9 +766,9 @@ impl AddAccountView {
         self.error = None;
         cx.notify();
         let data_dir = self.env.data_dir.clone();
+        let lang = self.lang;
         let task = cx.background_spawn(async move {
-            let _ = api::accounts_qr_cancel(&data_dir);
-            api::accounts_qr_start(&data_dir)
+            api::accounts_qr_start(&data_dir, lang)
         });
         cx.spawn(async move |this, cx| {
             let result = task.await;

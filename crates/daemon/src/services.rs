@@ -1,5 +1,3 @@
-pub mod dotnet;
-pub mod download;
 pub mod extract;
 pub mod metadata;
-pub mod plugins;
+pub use wengine_services::services::{dotnet,download,plugins};

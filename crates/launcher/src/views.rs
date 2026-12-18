@@ -25,7 +25,6 @@ use crate::app::{
     ActionKind, CONTRIBUTORS_URL, CREATOR_URL, DEPOT_DOWNLOADER_URL, DOCS_URL,
     DownloadDialogInfo, GPUI_KIT_URL, GPUI_URL, ISSUES_URL, LICENSE_URL, Launcher, Page,
     RELEASES_URL, REPKG_URL, REPO_URL, SettingsBusy, SettingsSnapshot, THIRD_PARTY_NOTICES_URL,
-    UpdateUiError,
 };
 use crate::assets::LOGO_PATH;
 use crate::downloads::{
@@ -313,20 +312,20 @@ impl Launcher {
 impl Launcher {
     pub(crate) fn render_downloads(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
-        let online = self.snapshot.daemon_running;
+        let folder_known = self.we_dir.is_some();
         let mut root = v_flex().w_full().gap(rems(1.0));
-        if online {
+        if folder_known {
             root = root.child(self.render_download_form(theme, cx));
         } else {
             root = root.child(
                 Alert::info(
-                    "downloads-daemon-required",
-                    t(lang, "downloads.daemon_required"),
+                    "downloads-folder-required",
+                    t(lang, "downloads.folder_required"),
                 )
                 .into_any_element(),
             );
         }
-        if online || !self.downloads.items.is_empty() {
+        if folder_known || !self.downloads.items.is_empty() {
             root = root.child(self.render_download_queue(theme, cx));
         }
         root.into_any_element()
@@ -515,12 +514,12 @@ impl Launcher {
 
     fn render_download_queue(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
-        let online = self.snapshot.daemon_running;
+        let folder_known = self.we_dir.is_some();
         let items = &self.downloads.items;
         let stats = DownloadStats::from_items(items);
         let mut body = v_flex().w_full().gap(rems(0.75));
 
-        if online {
+        if folder_known {
             if let Some(error) = &self.downloads.poll_error {
                 body = body.child(
                     Alert::warning(
@@ -636,7 +635,7 @@ impl Launcher {
                 .child(v_flex().w_full().gap(rems(0.5)).children(rows)),
         );
 
-        let show_retry = online && stats.failed > 0;
+        let show_retry = folder_known && stats.failed > 0;
         let show_clear = stats.has_finished();
         if show_retry || show_clear {
             let mut actions = h_flex().w_full().gap_2().items_center().flex_wrap();
@@ -678,7 +677,7 @@ impl Launcher {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let lang = self.lang;
-        let online = self.snapshot.daemon_running;
+        let folder_known = self.we_dir.is_some();
         let cancelling = item.cancel_requested
             && matches!(
                 item.phase,
@@ -763,7 +762,7 @@ impl Launcher {
                     {
                         item.status_text.clone()
                     }
-                    None => t(lang, "downloads.error.daemon_failed").to_string(),
+                    None => t(lang, "downloads.error.failed").to_string(),
                 };
                 detail = Some(line);
                 detail_color = theme.danger;
@@ -869,7 +868,7 @@ impl Launcher {
                         .into_any_element()
                 })
             }
-            DownloadPhase::Failed | DownloadPhase::Cancelled if online => {
+            DownloadPhase::Failed | DownloadPhase::Cancelled if folder_known => {
                 let id = item.id.clone();
                 Some(
                     Button::new(format!("downloads-retry-{}", item.id))
@@ -1133,7 +1132,7 @@ impl Launcher {
     fn render_we_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
         let patch = &self.snapshot.patch;
-        let busy = self.action_busy.is_some();
+        let busy = self.action_busy.is_some() || self.downloads.has_work();
         let mut body = v_flex().w_full().gap(rems(0.625));
         match &patch.we_dir {
             Some(dir) => {
@@ -1286,13 +1285,6 @@ impl Launcher {
         let title = card_title(theme, IconName::HardDrive, t(lang, "overview.runtime.title"));
         let mut body = v_flex().w_full().gap(rems(0.5));
 
-        if !self.snapshot.daemon_running {
-            return card(theme)
-                .child(title)
-                .child(muted(theme, t(lang, "overview.runtime.offline")))
-                .into_any_element();
-        }
-
         let Some(settings) = &self.settings else {
             return card(theme)
                 .child(title)
@@ -1343,7 +1335,7 @@ impl Launcher {
         let dotnet = &settings.dotnet;
         let dotnet_ready = plugins.dotnet_ready || matches!(dotnet, Ok(status) if status.ready());
         let dotnet_busy = matches!(dotnet, Ok(status) if status.busy());
-        let dotnet_failed = matches!(dotnet, Ok(status) if status.phase == "error");
+        let dotnet_failed = matches!(dotnet, Ok(status) if status.phase == wengine_services::services::dotnet::DotnetPhase::Error);
         let plugin_downloading = plugins.is_downloading;
         let downloading = plugin_downloading || dotnet_busy;
         let current = plugins.current_plugin.trim();
@@ -1491,38 +1483,6 @@ impl Launcher {
         root = root.child(self.render_appearance_card(theme, cx));
         root = root.child(self.render_language_card(theme, cx));
         root = root.child(self.render_update_settings_card(theme, cx));
-
-        if !self.snapshot.daemon_running {
-            // The daemon-off notice is informational: there is no Enable shortcut here (enabling
-            // lives on Overview). Only an unknown WE folder still offers the Overview shortcut.
-            let shortcut: Option<AnyElement> = if self.we_dir.is_none() {
-                Some(
-                    Button::new("settings-overview")
-                        .primary()
-                        .icon(IconName::FolderOpen)
-                        .label(t(lang, "settings.daemon_off.overview"))
-                        .on_click(cx.listener(|this, _, _, cx| this.set_page(Page::Overview, cx)))
-                        .into_any_element(),
-                )
-            } else {
-                None
-            };
-            let mut off = card(theme)
-                .child(card_title(
-                    theme,
-                    IconName::Info,
-                    t(lang, "settings.daemon_off.title"),
-                ))
-                .child(muted(theme, t(lang, "settings.daemon_off.body")));
-            if let Some(shortcut) = shortcut {
-                off = off.child(h_flex().gap_2().items_center().child(shortcut));
-            }
-            if let Some(error) = &self.action_error {
-                off = off.child(Alert::error("settings-action-error", error.text(lang)).into_any_element());
-            }
-            root = root.child(off);
-            return root.into_any_element();
-        }
 
         if let Some(error) = &self.settings_error {
             root = root.child(
@@ -1947,7 +1907,6 @@ impl Launcher {
         let latest_version = info
             .and_then(|i| i.latest_version.clone())
             .unwrap_or_else(|| "—".to_string());
-        let daemon_off = !self.snapshot.daemon_running && !self.env.mock_update;
 
         let mut content = v_flex().w_full().gap(rems(0.875));
 
@@ -1970,25 +1929,8 @@ impl Launcher {
                 ),
         );
 
-        // Release checks are performed by the daemon; with it stopped only a cached result can be
-        // shown and no new check can run (mock mode checks locally and is exempt).
-        if daemon_off {
-            content = content.child(
-                Alert::info("updates-daemon-required", t(lang, "updates.daemon_required"))
-                    .into_any_element(),
-            );
-        }
-
         if let Some(error) = &self.update_ui_error {
-            // While the daemon is stopped the notice above already explains the requirement; avoid
-            // showing the same sentence twice if a check raced with the service stopping.
-            let duplicate_notice = daemon_off
-                && matches!(error, UpdateUiError::Key("updates.daemon_required"));
-            if !duplicate_notice {
-                content = content.child(
-                    Alert::error("update-error", error.text(lang)).into_any_element(),
-                );
-            }
+            content = content.child(Alert::error("update-error", error.text(lang)).into_any_element());
         }
         if let Some(key) = self.update_ui_notice {
             content = content
@@ -2077,9 +2019,8 @@ impl Launcher {
             info.map(|i| i.status),
             Some(UpdateStatus::ReadyToInstall)
         );
-        // Checks need the daemon (except mock mode), and a new check must not discard a staged
-        // update or disturb a running download/install.
-        let check_disabled = checking || self.update_polling || installing || daemon_off || staged;
+        // A new check must not discard a staged update or disturb a running download/install.
+        let check_disabled = checking || self.update_polling || installing || staged;
         actions = actions.child(
             Button::new("update-check")
                 .outline()

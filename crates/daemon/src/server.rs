@@ -378,8 +378,7 @@ async fn handle_auth_cookie(
 }
 
 async fn handle_auth_logout(State(state): State<AppState>) -> Json<serde_json::Value> {
-    state.auth.logout();
-    Json(serde_json::json!({ "ok": true }))
+    Json(serde_json::json!({ "ok": state.auth.logout().is_ok() }))
 }
 
 #[derive(Deserialize)]
@@ -427,8 +426,10 @@ async fn handle_accounts_add(
     State(state): State<AppState>,
     Json(req): Json<AccountAddReq>,
 ) -> Json<serde_json::Value> {
-    let item = state.accounts.add_custom(req.username, req.password);
-    Json(serde_json::json!({ "ok": true, "account": item }))
+    match state.accounts.add_custom(req.username, req.password) {
+        Ok(item) => Json(serde_json::json!({ "ok": true, "account": item })),
+        Err(_) => Json(serde_json::json!({ "ok": false, "error": "Could not save account" })),
+    }
 }
 
 #[derive(Deserialize)]
@@ -1185,7 +1186,7 @@ async fn handle_workshop_download_cancel(
     Json(req): Json<CancelReq>,
 ) -> Json<serde_json::Value> {
     let ok = match api_security::sanitize_pubfileid(&req.pubfileid) {
-        Some(pubfileid) => state.download.cancel(&pubfileid, &state.we_dir).await,
+        Some(pubfileid) => state.download.cancel(&pubfileid).await,
         None => false,
     };
     Json(serde_json::json!({ "ok": ok, "pubfileid": req.pubfileid }))

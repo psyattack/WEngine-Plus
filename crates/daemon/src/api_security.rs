@@ -134,15 +134,7 @@ pub async fn guard_request(
     next.run(req).await
 }
 
-/// Steam published-file ids are decimal and at most 20 digits long. Anything
-/// else (`..`, absolute paths, junk) must never reach the file system.
-pub fn sanitize_pubfileid(raw: &str) -> Option<String> {
-    let value = raw.trim();
-    if value.is_empty() || value.len() > 20 || !value.chars().all(|c| c.is_ascii_digit()) {
-        return None;
-    }
-    Some(value.to_string())
-}
+pub use wengine_services::sanitize_pubfileid;
 
 /// Resolves `requested` against `base` and returns the canonical path when it
 /// is a strict descendant of `base`.

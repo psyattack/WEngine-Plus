@@ -10,6 +10,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
+use std::time::{Duration, Instant};
 
 use parking_lot::RwLock;
 use serde::Serialize;
@@ -25,7 +26,7 @@ pub const MIN_SYSTEM_DOTNET_MAJOR: u32 = 8;
 /// Progress callback used while downloading/extracting the runtime.
 pub type ProgressCallback = Arc<dyn Fn(f32, &str) + Send + Sync>;
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct DotnetStatus {
     pub phase: DotnetPhase,
     pub message: String,
@@ -44,6 +45,7 @@ pub enum DotnetPhase {
 
 pub struct DotnetManager {
     base_dir: PathBuf,
+    system_probe: parking_lot::Mutex<(Instant, bool)>,
     status: Arc<RwLock<DotnetStatus>>,
     is_working: Arc<AtomicBool>,
     http: reqwest::Client,
@@ -74,17 +76,28 @@ impl DotnetManager {
 
         Self {
             base_dir,
+            system_probe: parking_lot::Mutex::new((Instant::now(), is_sys)),
             status: Arc::new(RwLock::new(status)),
             is_working: Arc::new(AtomicBool::new(false)),
             http,
         }
     }
 
+    // A settings poll reads both plugin and runtime status. Coalesce the subprocess
+    // probes while still noticing a system runtime installed after launcher startup.
+    fn system_ready(&self) -> bool {
+        let mut probe = self.system_probe.lock();
+        if probe.0.elapsed() >= Duration::from_secs(30) {
+            *probe = (Instant::now(), is_system_dotnet_installed());
+        }
+        probe.1
+    }
+
     /// Returns the path to use for DOTNET_ROOT. If a compatible system .NET
     /// (8 or newer) is installed, returns None (use the system runtime).
     /// Otherwise, returns the portable runtime path if it exists.
     pub fn get_dotnet_root(&self) -> Option<PathBuf> {
-        if is_system_dotnet_installed() {
+        if self.system_ready() {
             return None;
         }
         let dotnet_dir = self.base_dir.join("dotnet");
@@ -96,17 +109,21 @@ impl DotnetManager {
     }
 
     pub fn is_ready(&self) -> bool {
-        is_system_dotnet_installed() || is_portable_runtime_valid(&self.base_dir.join("dotnet"))
+        self.system_ready() || is_portable_runtime_valid(&self.base_dir.join("dotnet"))
     }
 
     pub fn get_status(&self) -> DotnetStatus {
         let mut st = self.status.read().clone();
         if !self.is_working.load(Ordering::SeqCst)
             && !matches!(st.phase, DotnetPhase::Downloading | DotnetPhase::Extracting)
-            && self.is_ready()
         {
-            st.phase = DotnetPhase::Ready;
-            st.progress = Some(100.0);
+            if self.is_ready() {
+                st.phase = DotnetPhase::Ready;
+                st.progress = Some(100.0);
+            } else if st.phase == DotnetPhase::Ready {
+                st.phase = DotnetPhase::Checking;
+                st.progress = None;
+            }
         }
         st
     }
@@ -147,6 +164,23 @@ impl DotnetManager {
         &self,
         on_progress: Option<ProgressCallback>,
     ) -> anyhow::Result<Option<PathBuf>> {
+        let result = self.ensure_inner(on_progress).await;
+        if let Err(error) = &result {
+            let mut status = self.status.write();
+            status.phase = DotnetPhase::Error;
+            status.progress = None;
+            status.message = error.to_string();
+        }
+        result
+    }
+
+    async fn ensure_inner(
+        &self,
+        on_progress: Option<ProgressCallback>,
+    ) -> anyhow::Result<Option<PathBuf>> {
+        let dir = self.base_dir.clone();
+        let _lock =
+            tokio::task::spawn_blocking(move || crate::lock(&dir, "dotnet", true)).await??;
         // If system runtime is present, nothing to download
         if is_system_dotnet_installed() {
             let msg = "System .NET Runtime 8 or newer found".to_string();
@@ -180,7 +214,10 @@ impl DotnetManager {
         let zip_path = self.base_dir.join("dotnet-runtime.zip");
         std::fs::create_dir_all(&self.base_dir)?;
 
-        let start_msg = format!("Downloading .NET Runtime {} portable...", DOTNET_RUNTIME_VERSION);
+        let start_msg = format!(
+            "Downloading .NET Runtime {} portable...",
+            DOTNET_RUNTIME_VERSION
+        );
         {
             let mut guard = self.status.write();
             guard.phase = DotnetPhase::Downloading;
@@ -194,11 +231,15 @@ impl DotnetManager {
         let mut response = self
             .http
             .get(DOTNET_RUNTIME_URL)
+            .timeout(std::time::Duration::from_secs(900))
             .header(reqwest::header::USER_AGENT, crate::http::BROWSER_UA)
             .send()
             .await?;
         if !response.status().is_success() {
-            anyhow::bail!("Failed to download .NET Runtime: HTTP {}", response.status());
+            anyhow::bail!(
+                "Failed to download .NET Runtime: HTTP {}",
+                response.status()
+            );
         }
 
         let total_size = response.content_length().unwrap_or(0);
@@ -248,7 +289,10 @@ impl DotnetManager {
         file.flush().await?;
         drop(file);
 
-        let extract_msg = format!("Extracting .NET Runtime ({:.1} MB)...", downloaded as f32 / 1_048_576.0);
+        let extract_msg = format!(
+            "Extracting .NET Runtime ({:.1} MB)...",
+            downloaded as f32 / 1_048_576.0
+        );
         {
             let mut guard = self.status.write();
             guard.phase = DotnetPhase::Extracting;
@@ -352,6 +396,18 @@ fn extract_zip(zip_path: &Path, target_dir: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
+impl DotnetStatus {
+    pub fn ready(&self) -> bool {
+        self.phase == DotnetPhase::Ready
+    }
+    pub fn busy(&self) -> bool {
+        matches!(
+            self.phase,
+            DotnetPhase::Downloading | DotnetPhase::Extracting
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -369,8 +425,14 @@ mod tests {
         assert_eq!(runtime_line_major(RUNTIME_LINES[2]), Some(10));
         assert_eq!(runtime_line_major(RUNTIME_LINES[3]), Some(12));
         assert_eq!(runtime_line_major("Microsoft.NETCore.App"), None);
-        assert_eq!(runtime_line_major("Microsoft.AspNetCore.App 9.0.0 [x]"), None);
-        assert_eq!(runtime_line_major("Microsoft.NETCore.App unknown [x]"), None);
+        assert_eq!(
+            runtime_line_major("Microsoft.AspNetCore.App 9.0.0 [x]"),
+            None
+        );
+        assert_eq!(
+            runtime_line_major("Microsoft.NETCore.App unknown [x]"),
+            None
+        );
         assert_eq!(runtime_line_major(""), None);
     }
 

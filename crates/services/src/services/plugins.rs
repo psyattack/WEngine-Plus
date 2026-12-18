@@ -1,8 +1,8 @@
+use parking_lot::RwLock;
+use serde::Serialize;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
-use parking_lot::RwLock;
-use serde::Serialize;
 
 pub struct PluginDef {
     pub id: &'static str,
@@ -34,7 +34,7 @@ pub const PLUGINS: &[PluginDef] = &[
     },
 ];
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, PartialEq)]
 pub struct PluginStatus {
     pub ready: bool,
     pub depot_downloader_ready: bool,
@@ -101,9 +101,16 @@ impl PluginManager {
             st.repkg_ready = repkg_ready;
             st.dotnet_ready = dotnet_ready;
             st.ready = depot_ready && repkg_ready && dotnet_ready;
+            if st.ready {
+                st.error = None;
+            }
 
             let dn_st = self.dotnet.get_status();
-            if matches!(dn_st.phase, crate::services::dotnet::DotnetPhase::Downloading | crate::services::dotnet::DotnetPhase::Extracting) {
+            if matches!(
+                dn_st.phase,
+                crate::services::dotnet::DotnetPhase::Downloading
+                    | crate::services::dotnet::DotnetPhase::Extracting
+            ) {
                 st.is_downloading = true;
                 st.current_plugin = ".NET Runtime".to_string();
                 st.progress = dn_st.progress.unwrap_or(0.0);
@@ -129,15 +136,25 @@ impl PluginManager {
         None
     }
 
+    pub fn is_working(&self) -> bool {
+        self.is_working.load(Ordering::SeqCst)
+    }
+
     pub fn start_ensure(self: &Arc<Self>) {
         if self.is_working.swap(true, Ordering::SeqCst) {
             return;
         }
 
+        {
+            let mut status = self.status.write();
+            status.error = None;
+            status.is_downloading = true;
+            status.progress = 0.0;
+            status.current_plugin.clear();
+        }
         let mgr = Arc::clone(self);
         tokio::spawn(async move {
             let res = mgr.run_ensure().await;
-            mgr.is_working.store(false, Ordering::SeqCst);
             let mut guard = mgr.status.write();
             guard.is_downloading = false;
             if let Err(e) = res {
@@ -155,10 +172,14 @@ impl PluginManager {
                 guard.message = "All plugins ready".to_string();
                 guard.current_plugin.clear();
             }
+            mgr.is_working.store(false, Ordering::SeqCst);
         });
     }
 
     async fn run_ensure(&self) -> anyhow::Result<()> {
+        let dir = self.plugins_dir.parent().unwrap().to_owned();
+        let _lock =
+            tokio::task::spawn_blocking(move || crate::lock(&dir, "plugins", true)).await??;
         std::fs::create_dir_all(&self.plugins_dir)?;
 
         // Ensure .NET Runtime if not already available
@@ -168,7 +189,10 @@ impl PluginManager {
                 guard.is_downloading = true;
                 guard.current_plugin = ".NET Runtime".to_string();
                 guard.progress = 0.0;
-                guard.message = format!("Downloading .NET Runtime {} portable...", crate::services::dotnet::DOTNET_RUNTIME_VERSION);
+                guard.message = format!(
+                    "Downloading .NET Runtime {} portable...",
+                    crate::services::dotnet::DOTNET_RUNTIME_VERSION
+                );
             }
             let pm_status = Arc::clone(&self.status);
             let cb = Arc::new(move |pct: f32, msg: &str| {
@@ -205,16 +229,23 @@ impl PluginManager {
         std::fs::create_dir_all(&plugin_dir)?;
 
         let archive_ext = if plugin.is_zip { "zip" } else { "rar" };
-        let archive_path = self.plugins_dir.join(format!("{}.{}", plugin.id, archive_ext));
+        let archive_path = self
+            .plugins_dir
+            .join(format!("{}.{}", plugin.id, archive_ext));
 
         let mut response = self
             .http
             .get(plugin.download_url)
+            .timeout(std::time::Duration::from_secs(900))
             .header(reqwest::header::USER_AGENT, crate::http::BROWSER_UA)
             .send()
             .await?;
         if !response.status().is_success() {
-            anyhow::bail!("Failed to download {}: HTTP {}", plugin.name, response.status());
+            anyhow::bail!(
+                "Failed to download {}: HTTP {}",
+                plugin.name,
+                response.status()
+            );
         }
 
         let total_size = response.content_length().unwrap_or(0);
@@ -271,7 +302,12 @@ impl PluginManager {
         extract_res?;
 
         if !is_plugin_installed(&self.plugins_dir, plugin) {
-            anyhow::bail!("Plugin {} was extracted but binary {} not found in {:?}", plugin.name, plugin.binary_name, plugin_dir);
+            anyhow::bail!(
+                "Plugin {} was extracted but binary {} not found in {:?}",
+                plugin.name,
+                plugin.binary_name,
+                plugin_dir
+            );
         }
 
         Ok(())
@@ -295,9 +331,8 @@ fn extract_zip(
     let file = std::fs::File::open(zip_path)?;
     let mut archive = zip::ZipArchive::new(file)?;
 
-    let norm_strip_prefix = strip_prefix.map(|p| {
-        p.replace('\\', "/").trim_matches('/').to_string()
-    });
+    let norm_strip_prefix =
+        strip_prefix.map(|p| p.replace('\\', "/").trim_matches('/').to_string());
 
     for i in 0..archive.len() {
         let mut file = archive.by_index(i)?;
@@ -340,9 +375,8 @@ fn extract_rar(
 ) -> anyhow::Result<()> {
     let mut archive = unrar::Archive::new(rar_path).open_for_processing()?;
 
-    let norm_strip_prefix = strip_prefix.map(|p| {
-        p.replace('\\', "/").trim_matches('/').to_string()
-    });
+    let norm_strip_prefix =
+        strip_prefix.map(|p| p.replace('\\', "/").trim_matches('/').to_string());
 
     while let Some(header) = archive.read_header()? {
         if header.entry().is_directory() {
