@@ -2462,6 +2462,20 @@
           ge = angular.copy(u),
           fe = !1;
         let me = "trend_week";
+        // WEP delta: every browse source recycles its thumbnail tiles in place
+        // (and detaches them while a Workshop/Explore query is in flight).
+        // Whether the browser clamps the old offset to zero then depends on
+        // whether it painted while the grid was empty. Reset the actual scroll
+        // containers explicitly on each real page change instead of relying on
+        // that race. Reset only the active source's grid so the hidden Explore
+        // list keeps its own scroll position while another source is paged.
+        function resetBrowseScroll() {
+          if (W.sourceIsExplore) {
+            angular.element("#WallpaperBrowseInner2").scrollTop(0);
+          } else {
+            X.scrollTop(0);
+          }
+        }
         W.categoryOptions = [
           { value: "", label: "ui_browse_filter_all" },
           { value: "Wallpaper", label: "ui_browse_filter_category_wallpaper" },
@@ -11637,6 +11651,7 @@
                   !a && t && W.pushNavigationHistoryPagination(),
                   V.updatePagination(W.pagination, i, W.pagination.count),
                   m.cancel(Ca),
+                  resetBrowseScroll(),
                   W.sourceIsExplore
                     ? W.isUsingBackup
                       ? (Ca = m(function () {
@@ -11650,9 +11665,8 @@
                       : W.sourceIsCollections
                         ? (W.activeCollection
                             ? W.applyCollectionItems()
-                            : W.loadCollections(false),
-                          X.scrollTop(0))
-                        : (z(), X.scrollTop(0))));
+                            : W.loadCollections(false))
+                        : z()));
           }),
           (W.callbackCancelEvent = window.cancelEventBubble),
           (W.callbackToggleAllWallpapersInCurrentMonitorPlaylist = function (

@@ -1785,6 +1785,17 @@ edited: the filter watcher never touches Workshop's or Installed's saved page wh
 changes its filter, so closing a collection cannot snap the list pagination back to page 1 and
 changing a collection filter cannot lose the Workshop page.
 
+**Pagination scroll reset.** Every real page change (Workshop, Explore, Installed and both
+Collections pagers, including forced reloads and history-driven page changes routed through
+`callbackChangePage`) explicitly resets the active grid's scroll offset to zero before dispatching
+the new page. `resetBrowseScroll()` targets `#WallpaperBrowseInner2` for Explore and
+`#WallpaperBrowseInner1` for Workshop, Installed and both Collections pagers, leaving the hidden
+Explore list's saved position untouched while another source is paged. Clearing or recycling
+thumbnail tiles is not a reliable reset: the renderer reuses existing card nodes and swaps the rest
+in place, so the browser only clamps the old scroll offset when it happens to lay out while the
+grid is empty. An explicit reset is independent of query latency, cached responses, tile reuse and
+whether the details panel has a selected wallpaper.
+
 **Author view.** Steam's profile workshop pages honor tag filters but ignore search and sort query
 parameters and expose neither ratings nor update dates. `WengineHelper.browse` therefore aggregates
 the author's pages (bounded to 50 pages per request, cached for 300 s) when an author request carries

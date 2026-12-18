@@ -10,10 +10,10 @@ use sha2::{Digest, Sha256};
 
 const BUILTIN_ACCOUNT_BUNDLE_KEY: &[u8] = b"WegineHelper Steam accounts bundle";
 const BUILTIN_ACCOUNT_BUNDLE: &str = concat!(
-    "KioqKioqKioqKioq8sqxb7OzjvKhAeU7FHznrDxF5FDqMXMLWkQIoIRhNWcKxCqA14FRK6pnYld3i2/NjYC/WM9vr4It",
-    "wLNyr5HS/oCYK0TT/B53l2ARl+RoaYggRndOq4bp1NtFNBPzjnWfMSFG0Ii+GwjIkdbstu6dKDamH7PbQWh2QkG4j5pv",
-    "gsz1JKzu/3lwZOFR0Foq3kFFrC9Ct3dIWHOjPfm5XtrschtdP8sd01CkJHcQTjtV4+RcSvZQSMQWpR7kq2GvW6319Ojo",
-    "FCETN3gcjq97s/mfX5HRHsqVY8S6Uc0BU9pV0nR6yKZNuFM="
+    "muQK05/ENBtx5I7I4JOZ5HZb1PBCCrUvwtiqwfWNIwy9mhJ4YOBTKWCOeQYXmHsQxLKQEJ5jQpZoYbM69vie57C6UbEs",
+    "PLKiEYM+ktWvOdaft5OF2Tk6up3VcSbVfFOhG1TrfZ/zXO92I/3oS0wqT/HKvfDds3emZZPor9on/8lc8O78sVa98nAG",
+    "fZpO6MVYZSx/8HtCpaBDPzLDzVoSCU+1YLz9wCWLCkX+0+1IsilmyBl6bo9wGYPHaT+bFY3STDhlBlSEAuSA0mMlEvTp",
+    "YvKNTS2AUUvoUnU0LWmTPA=="
 );
 
 #[derive(Debug, Serialize, Deserialize, Default)]
@@ -202,6 +202,29 @@ impl AccountsManager {
         let json = serde_json::to_string_pretty(data)?;
         fs::write(&self.storage_path, json)?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashSet;
+
+    #[test]
+    fn builtin_download_bundle_is_well_formed() {
+        let bundle = load_builtin_bundle().expect("built-in bundle must decrypt");
+        assert!(!bundle.parser.0.is_empty());
+        assert!(!bundle.parser.1.is_empty());
+        assert!(!bundle.download.is_empty());
+        let mut usernames = HashSet::new();
+        for (username, password) in &bundle.download {
+            assert!(!username.trim().is_empty());
+            assert!(!password.is_empty());
+            assert!(
+                usernames.insert(username.to_ascii_lowercase()),
+                "duplicate built-in download username"
+            );
+        }
     }
 }
 
