@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.12.0](https://github.com/psyattack/WEngine-Plus/compare/v0.11.0...v0.12.0) - 2026-12-19
+
+The launcher now handles manual downloads, settings and update checks on its own, without the background service running. This release also introduces a multilingual project website and fixes Workshop page scrolling and the built-in download accounts.
+
+### Added
+- Downloads in the launcher only need a valid Wallpaper Engine folder; neither the frontend patch nor the background service is required. The launcher and Workshop keep separate queues, so track each download where it was started. Closing the launcher during an unfinished batch returns to Downloads instead of exiting.
+- A new multilingual project website covers features, installation and common questions in Russian, English and Simplified Chinese.
+
+### Changed
+- Steam Web Session sign-in, Download Accounts settings and runtime component installation are available in the launcher without the background service. Update checks started from the launcher also run directly; the background service keeps handling periodic checks and the overlay while enabled.
+
+### Fixed
+- Changing pages in Workshop, Explore, Installed or Collections now resets the active list's scroll position, so reused cards no longer carry over the previous offset.
+- Replaced bundled download accounts that could no longer complete downloads with working public accounts.
+
+<details><summary>Detailed Changelog</summary>
+
+### Added
+- **launcher:** run downloads and updates without the daemon (by @psyattack in 009977f)
+- **site:** add multilingual landing page and GitHub Pages deployment (by @psyattack in 0fface8)
+
+### Changed
+- **deps:** update zip and compatible transitive crates (by @psyattack in c488510)
+
+### Fixed
+- **workshop:** reset page scroll and refresh download accounts (by @psyattack in fedf3ac)
+
+</details>
+
 ## [0.11.0](https://github.com/psyattack/WEngine-Plus/compare/v0.10.0...v0.11.0) - 2026-12-16
 
 **Upgrading from 0.10.0:** WEngine-Plus now stores its launcher settings, download accounts and saved Steam session in `config.json`, `download-accounts.json` and `steam-session.json` inside `%LOCALAPPDATA%\WEngine-Plus`. The old `wengine-plus.json`, `download_accounts.json` and `steam_session.json` files are no longer read and are not migrated; rename them to the new names if you want to keep them. `scripts.js.bak` is also no longer created or used: existing backups are left untouched, and patch repair now recovers the original frontend from `scripts.js` alone.

@@ -20,8 +20,6 @@ Install Wallpaper Engine through Steam first. WEngine-Plus targets **Wallpaper E
 
 You can download from the launcher without enabling the patch or starting the service. Track each download where you started it. The launcher and Workshop have separate queues.
 
-> This guide follows the current source. If your build asks for the daemon on **Downloads**, enable the integration described below first.
-
 - **Download by link** — in the launcher’s **Downloads** tab, paste Steam Workshop item links or numeric IDs separated by spaces, commas or line breaks. Click **Download**. Each batch accepts up to 200 items and runs up to three downloads at once.
 - **Find your files** — look under `projects\myprojects\<id>` in the Wallpaper Engine folder.
 

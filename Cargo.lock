@@ -8327,7 +8327,7 @@ checksum = "a28ac98ddc8b9274cb41bb4d9d4d5c425b6020c50c46f25559911905610b4a88"
 
 [[package]]
 name = "wengine-core"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "chrono",
  "once_cell",
@@ -8345,7 +8345,7 @@ dependencies = [
 
 [[package]]
 name = "wengine-daemon"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -8366,7 +8366,7 @@ dependencies = [
 
 [[package]]
 name = "wengine-launcher"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "gpui-kit",
  "qrcode",
@@ -8379,7 +8379,7 @@ dependencies = [
 
 [[package]]
 name = "wengine-plus"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "wengine-core",
  "wengine-daemon",
@@ -8389,7 +8389,7 @@ dependencies = [
 
 [[package]]
 name = "wengine-services"
-version = "0.11.0"
+version = "0.12.0"
 dependencies = [
  "aes-gcm",
  "anyhow",

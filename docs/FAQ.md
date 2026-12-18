@@ -4,7 +4,7 @@
 
 ## Interface
 
-For downloads by link or ID, select the Wallpaper Engine folder on **Overview** and go straight to **Downloads**. If your installed build still requires a running daemon for manual downloads, enable the integration first. The steps below cover that integration. Save your work before changing the patch. The launcher may close and reopen Wallpaper Engine’s window.
+For downloads by link or ID, select the Wallpaper Engine folder on **Overview** and go straight to **Downloads**. The interface features below require the patch and service. Save your work before changing the patch. The launcher may close and reopen Wallpaper Engine’s window.
 
 | What you see | What to do |
 | --- | --- |
