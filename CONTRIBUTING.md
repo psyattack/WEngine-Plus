@@ -15,7 +15,7 @@ HTTP surface in [docs/API.md](docs/API.md) and release mechanics in
   `winres`. It ships with the MSVC build tools; without the Windows SDK the build fails before Rust
   code is compiled. The compatibility/DPI manifest comes from GPUI's Windows platform layer, not
   `build.rs`.
-- **Node.js** is needed only for the `node --check frontend/wengine-plus.js` syntax gate.
+- **Node.js** runs the syntax checks for the overlay and the project website.
 - **Wallpaper Engine** is needed for manual end-to-end testing of the overlay and patch, not for
   building or automated tests. No test may require a real Wallpaper Engine installation, the real
   API port, the real registry or a network connection.
@@ -166,6 +166,7 @@ these steps with care:
 | Launcher library entry, module wiring, `run(version)` | `crates/launcher/src/lib.rs` |
 | Runtime overlay: bridge (incl. `getAppStatus`, `openApp`), i18n (126 keys/table), stage-1 `wepVersionBadge` directive, 15 s poll, queue-patch, templates | `frontend/wengine-plus.js` |
 | Inno Setup installer/uninstaller script | `installer/setup.iss` |
+| Project website and GitHub Pages deployment | `site/`, `.github/workflows/pages.yml` |
 | CI gate and release automation | `.github/workflows/ci.yml`, `.github/workflows/release.yml` |
 | Documentation | `docs/`, READMEs, `CONTRIBUTING.md`, `SECURITY.md`, `THIRD_PARTY_NOTICES.md` |
 
@@ -231,6 +232,22 @@ cargo build
 The overlay has no bundler: `frontend/wengine-plus.js` is shipped as-is and embedded into
 `wengine-core` with `include_str!`; the launcher embeds `assets/logo.png` through its GPUI
 `AssetSource` and uses GPUI's kit assets for icons.
+
+## Project website
+
+Open [site/index.html](site/index.html) locally to preview the landing page. It uses plain HTML,
+CSS and JavaScript with relative asset paths and needs no build. Run `node --check site/site.js`
+and check the layout at desktop and mobile widths. Russian is the default in the HTML. Keep the
+English and Simplified Chinese translations in `site/site.js` in sync. When the project icon changes,
+copy `assets/logo.svg` to `site/assets/logo.svg`.
+
+The site reads the latest public GitHub release to link directly to the installer and portable
+ZIP. If the release API or a file is unavailable, the corresponding link opens the release page.
+Keep the asset names in sync with `.github/workflows/release.yml`.
+
+Select **GitHub Actions** as the source in **Settings → Pages** once. The Pages workflow publishes
+only `site/` when that directory or the workflow changes on `main`. It can also be run manually
+from `main`. Desktop builds and releases do not include the website.
 
 ## Frontend overlay conventions
 

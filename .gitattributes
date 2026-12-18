@@ -8,6 +8,7 @@
 # Binary assets: never convert these between text and binary.
 *.ico binary
 *.png binary
+*.webp binary
 *.ttf binary
 *.otf binary
 *.woff binary

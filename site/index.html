@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090e11">
+  <title>WEngine-Plus — обои из Steam Workshop для Wallpaper Engine</title>
+  <meta name="description" content="Ищите обои в Steam Workshop, скачивайте их и распаковывайте сцены прямо в Wallpaper Engine. Бесплатное расширение для Windows 10 и 11.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="WEngine-Plus">
+  <meta property="og:description" content="Поиск, загрузка и распаковка обоев из Steam Workshop прямо в Wallpaper Engine.">
+  <meta property="og:image" content="https://psyattack.github.io/WEngine-Plus/assets/moon.webp">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="globe" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/>
+    </symbol>
+    <symbol id="chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="github" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.67 22.6c.58.1.79-.25.79-.56v-2.16c-3.23.7-3.91-1.37-3.91-1.37-.52-1.34-1.3-1.69-1.3-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.04 1.77 2.71 1.26 3.38.96.1-.75.4-1.26.74-1.55-2.58-.29-5.3-1.29-5.3-5.73 0-1.27.45-2.31 1.2-3.12-.12-.29-.52-1.47.12-3.07 0 0 .98-.31 3.19 1.19a11 11 0 0 1 5.82 0C17.13 5.19 18.1 5.5 18.1 5.5c.64 1.6.24 2.78.12 3.07.75.81 1.2 1.85 1.2 3.12 0 4.46-2.73 5.44-5.32 5.72.42.37.79 1.07.79 2.16v3.16c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+    </symbol>
+    <symbol id="download" viewBox="0 0 24 24">
+      <path d="M12 2.7v12.5m-5-5 5 5 5-5M3 15v3.5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V15"/>
+    </symbol>
+    <symbol id="package" viewBox="0 0 24 24">
+      <path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5"/>
+    </symbol>
+    <symbol id="windows" viewBox="0 0 24 24">
+      <path fill="currentColor" stroke="none" d="M1 1h10v10H1zm12 0h10v10H13zM1 13h10v10H1zm12 0h10v10H13z"/>
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M4.5 12h15M12 4.5v15"/></symbol>
+  </svg>
+
+  <main>
+    <div class="hero" id="top" data-scene="moon">
+      <div class="backdrop" aria-hidden="true">
+        <img src="assets/moon.webp" fetchpriority="high" alt="">
+        <img src="assets/city.webp" fetchpriority="low" alt="">
+        <img src="assets/sunset.webp" fetchpriority="low" alt="">
+      </div>
+      <header class="container header">
+        <a class="brand" href="#top">
+          <img width="42" height="42" src="assets/logo.svg" alt="">
+          WEngine-Plus
+        </a>
+        <nav id="nav" aria-label="Навигация" data-label="nav">
+          <a href="#features" data-text="features">Возможности</a>
+          <a href="#install" data-text="install">Установка</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+        <div class="tools">
+          <details class="locale">
+            <summary>
+              <svg><use href="#globe"/></svg>
+              <span class="sr-only" data-text="language">Язык</span>
+              <span id="locale">RU</span>
+              <svg class="down"><use href="#chevron"/></svg>
+            </summary>
+            <div class="languages">
+              <a lang="ru" href="?lang=ru" aria-current="true">Русский</a>
+              <a lang="en" href="?lang=en">English</a>
+              <a lang="zh-Hans" href="?lang=zh">简体中文</a>
+            </div>
+          </details>
+          <a class="github" href="https://github.com/psyattack/WEngine-Plus" aria-label="GitHub">
+            <svg><use href="#github"/></svg>
+            <span>GitHub</span>
+            <svg class="arrow"><use href="#external"/></svg>
+          </a>
+          <button type="button" class="menu" hidden aria-controls="nav" aria-expanded="false" aria-label="Меню" data-label="menu">
+            <svg viewBox="0 0 24 24"><path d="M3 5.5h18M3 12h18M3 18.5h18"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section class="container intro" aria-labelledby="name">
+        <a class="version" href="https://github.com/psyattack/WEngine-Plus/releases/latest">
+          <span class="release-tag" hidden></span>
+          <span data-text="changes">Что нового</span>
+          <svg><use href="#chevron"/></svg>
+        </a>
+        <h1 id="name">WEngine<span>-Plus</span></h1>
+        <p class="lead" data-text="intro">Поиск, загрузка и распаковка обоев из Steam Workshop прямо в Wallpaper Engine.</p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/psyattack/WEngine-Plus/releases/latest" data-asset="setup">
+            <svg><use href="#download"/></svg>
+            <span data-text="download">Скачать для Windows</span>
+          </a>
+          <a class="button secondary" href="https://github.com/psyattack/WEngine-Plus/releases/latest" data-asset="portable">
+            <svg><use href="#package"/></svg>
+            <span data-text="zip">Portable ZIP</span>
+          </a>
+        </div>
+        <p class="compatibility">
+          <svg><use href="#windows"/></svg>Windows 10 / 11 x64
+          <span data-text="free">Бесплатно</span>
+          <span data-text="source">Открытый код</span>
+        </p>
+      </section>
+
+      <div class="container gallery" hidden role="group" aria-label="Сменить обои" data-label="gallery">
+        <button type="button" class="prev" aria-label="Предыдущие обои" data-label="prev">
+          <svg><use href="#chevron"/></svg>
+        </button>
+        <button type="button" class="thumb" data-scene="moon" aria-pressed="true" aria-label="Лунная долина" data-label="moon">
+          <img src="assets/moon.webp" alt="">
+        </button>
+        <button type="button" class="thumb" data-scene="city" aria-pressed="false" aria-label="Неоновый дождь" data-label="city">
+          <img src="assets/city.webp" alt="">
+        </button>
+        <button type="button" class="thumb" data-scene="sunset" aria-pressed="false" aria-label="Поезд на закате" data-label="sunset">
+          <img src="assets/sunset.webp" alt="">
+        </button>
+        <button type="button" class="next" aria-label="Следующие обои" data-label="next">
+          <svg><use href="#chevron"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <section class="container features" id="features" aria-label="Возможности" data-label="features">
+      <article>
+        <div class="icon">
+          <svg viewBox="0 0 32 32">
+            <circle cx="14" cy="14" r="10.5"/><path d="m22 22 6 6M10 12h8m-8 4h5"/>
+          </svg>
+        </div>
+        <h2 data-text="browse">Поиск в Мастерской</h2>
+        <p data-text="browseInfo">Фильтруйте обои по тегам, изучайте коллекции и находите другие работы любимых авторов.</p>
+      </article>
+      <article>
+        <div class="icon">
+          <svg viewBox="0 0 32 32">
+            <path d="M16 3v15m-6-6 6 6 6-6M4 17v4a2 2 0 0 0 2 2h20a2 2 0 0 0 2-2v-4M7 28h18"/>
+          </svg>
+        </div>
+        <h2 data-text="batch">Пакетная загрузка</h2>
+        <p data-text="batchInfo">Вставьте в лаунчер до 200 ссылок или ID из Workshop. Он скачает до трёх работ одновременно.</p>
+      </article>
+      <article>
+        <div class="icon">
+          <svg viewBox="0 0 32 32">
+            <path d="m16 3 13 7-13 7-13-7zM3 16l13 7 13-7M3 22l13 7 13-7"/>
+          </svg>
+        </div>
+        <h2 data-text="extract">Распаковка сцен</h2>
+        <p data-text="extractInfo">Извлекайте текстуры и другие файлы из пакетов .pkg для одной или нескольких сцен сразу.</p>
+      </article>
+    </section>
+
+    <section class="container install" id="install" aria-labelledby="installation">
+      <h2 id="installation" data-text="how">Как установить</h2>
+      <ol>
+        <li data-text="step1">Запустите установщик или распакуйте ZIP и откройте WEngine-Plus.exe.</li>
+        <li data-text="step2">На вкладке «Обзор» проверьте путь к Wallpaper Engine. Если лаунчер не нашёл папку, укажите её вручную.</li>
+        <li data-text="step3">Нажмите «Включить WEngine-Plus». Лаунчер обновит файлы интерфейса и перезапустит Wallpaper Engine, если он открыт.</li>
+      </ol>
+      <a class="link readme" href="https://github.com/psyattack/WEngine-Plus/blob/main/README.ru.md">
+        <span data-text="guide">Подробная инструкция</span>
+        <svg class="arrow"><use href="#external"/></svg>
+      </a>
+    </section>
+
+    <section class="container faq" id="faq" aria-labelledby="questions">
+      <h2 id="questions" data-text="questions">Частые вопросы</h2>
+      <div>
+        <details>
+          <summary><span data-text="requirements">Какие версии поддерживаются?</span><svg><use href="#plus"/></svg></summary>
+          <p data-text="requirementsInfo">Нужны Windows 10 или 11 (x64) и установленный через Steam Wallpaper Engine. Гарантирована поддержка версии 2.9.23. На других версиях отдельные функции могут работать иначе.</p>
+        </details>
+        <details>
+          <summary><span data-text="steam">Нужно ли запускать Steam?</span><svg><use href="#plus"/></svg></summary>
+          <p data-text="steamInfo">Клиент Steam можно закрыть. Для поиска и загрузки обоев нужен интернет. Для просмотра некоторых работ Мастерской потребуется вход в Steam через настройки лаунчера.</p>
+        </details>
+        <details>
+          <summary><span data-text="portable">Чем отличается Portable?</span><svg><use href="#plus"/></svg></summary>
+          <p data-text="portableInfo">Версию Portable можно запустить из распакованной папки. Установщик добавляет ярлык в меню «Пуск» и программу удаления. В обоих вариантах настройки хранятся в %LOCALAPPDATA%\WEngine-Plus.</p>
+        </details>
+        <details>
+          <summary><span data-text="disable">Как вернуть исходный интерфейс?</span><svg><use href="#plus"/></svg></summary>
+          <p data-text="disableInfo">На вкладке «Обзор» нажмите «Отключить WEngine-Plus». Лаунчер восстановит исходные файлы интерфейса, остановит фоновую службу и уберёт её из автозапуска. Обои и настройки сохранятся.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div class="footer-row">
+      <a class="brand" href="#top"><img width="34" height="34" src="assets/logo.svg" alt="">WEngine-Plus</a>
+      <div class="footer-links">
+        <a href="https://github.com/psyattack/WEngine-Plus/releases" data-text="releases">Все версии</a>
+        <a href="https://github.com/psyattack/WEngine-Plus/issues" data-text="issues">Сообщить об ошибке</a>
+        <a href="https://github.com/psyattack/WEngine-Plus/blob/main/LICENSE">MIT</a>
+        <a href="https://github.com/psyattack/WEngine-Plus">GitHub <svg class="arrow"><use href="#external"/></svg></a>
+      </div>
+    </div>
+    <p data-text="disclaimer">Независимый проект. WEngine-Plus не связан с Valve или разработчиками Wallpaper Engine.</p>
+  </footer>
+</body>
+</html>

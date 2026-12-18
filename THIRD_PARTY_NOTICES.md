@@ -30,6 +30,12 @@ Engine are trademarks of their respective owners and are not part of this projec
 extracting and listing RAR archives but forbids using the library to create a RAR-compatible
 archiver. WEngine-Plus only extracts the archives it downloads.
 
+## Project website
+
+The website serves the Latin and Cyrillic subsets of [Onest](https://github.com/simpals/onest)
+from Fontsource. Copyright 2021 The Onest Project Authors. The SIL Open Font License 1.1 is
+included in `site/assets/onest-OFL.txt`. The desktop application does not bundle these fonts.
+
 ## Dependencies
 
 | Crate | Version | License | Upstream |
