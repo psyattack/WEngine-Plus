@@ -65,7 +65,7 @@ included in `site/assets/onest-OFL.txt`. The desktop application does not bundle
 | **url** | 2.5.9 | MIT OR Apache-2.0 | [github.com/servo/rust-url](https://github.com/servo/rust-url) |
 | **windows-sys** | 0.101.0 | MIT OR Apache-2.0 | [github.com/microsoft/windows-rs](https://github.com/microsoft/windows-rs) |
 | **winres** | 0.1.12 | MIT | [github.com/mxre/winres](https://github.com/mxre/winres) |
-| **zip** | 9.9.0 | MIT | [github.com/zip-rs/zip2](https://github.com/zip-rs/zip2) |
+| **zip** | 9.10.0 | MIT | [github.com/zip-rs/zip2](https://github.com/zip-rs/zip2) |
 
 `winres` is a build-time dependency and `tower` is a dev-dependency; neither is compiled into the
 release executable. Every other entry is compiled into the executable. `gpui-kit` is used by the
