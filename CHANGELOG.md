@@ -1,5 +1,36 @@
 # Changelog
 
+## [0.13.0](https://github.com/psyattack/WEngine-Plus/compare/v0.12.0...v0.13.0) - 2026-12-19
+
+### Added
+- Workshop and collections searches accept Steam search expressions, including quoted phrases, `AND`, `OR`, `NOT`, unary `+`/`-` and parentheses. A scope selector inside the search field limits results to titles or descriptions, or searches all fields. The same syntax and scope apply to searches within an author's catalog. Exact match still turns a plain query into an exact phrase.
+- Installed wallpapers show a Workshop button next to the author's name when local metadata includes a numeric Steam ID or profile link. Clicking it opens that author's catalog in the Workshop browser.
+
+### Changed
+- Refreshed launcher navigation and layouts. The sidebar can be expanded or collapsed from the header. Overview places patch, background service and autostart indicators alongside the main actions, and moves Open Wallpaper Engine into the header when the installation is known. Settings groups Theme, Language and Automatic update checks in a single card. When Wallpaper Engine is not detected, Downloads offers Choose folder directly on the tab.
+- Download accounts are presented as radio options with their description below the account name. Positive status tags share one style, while downloading and missing components use neutral tags.
+- The application and website have a new wave-and-sun icon, and the About logo renders more smoothly.
+
+### Fixed
+- Removed the obsolete Application type from the overlay's wallpaper-type filter.
+
+<details><summary>Detailed Changelog</summary>
+
+### Added
+- **branding:** replace the app and site icons with a wave and sun (by @psyattack in 7ae03d3)
+- **launcher:** refresh navigation and page layouts (by @psyattack in 3f0259a)
+- **workshop:** add search expressions and scope selection (by @psyattack in 227d82b)
+- **overlay:** link installed author to Workshop (by @psyattack in d8a49ef)
+
+### Changed
+- **launcher:** simplify account options and status tags (by @psyattack in b29cc43)
+
+### Fixed
+- **launcher:** smooth the about logo with a prefiltered 2x image (by @psyattack in 42a87c2)
+- **overlay:** remove stale Application type and center README header (by @psyattack in 60515bb)
+
+</details>
+
 ## [0.12.0](https://github.com/psyattack/WEngine-Plus/compare/v0.11.0...v0.12.0) - 2026-12-19
 
 The launcher now handles manual downloads, settings and update checks on its own, without the background service running. This release also introduces a multilingual project website and fixes Workshop page scrolling and the built-in download accounts.
