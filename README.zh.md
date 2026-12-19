@@ -29,7 +29,7 @@
 ## 在 Wallpaper Engine 中浏览创意工坊
 
 1. 保存工作后点击**启用 WEngine-Plus**。程序会修改 Wallpaper Engine 的界面文件，重新打开已运行的界面，并启动本地服务。此后服务会在登录 Windows 时自动启动。Windows 可能会请求管理员权限。
-2. 点击**打开 Wallpaper Engine**，进入创意工坊，筛选壁纸或浏览合集。点击标题栏中的 **WEngine+** 即可返回启动器。
+2. 点击**打开 Wallpaper Engine**，进入创意工坊，筛选壁纸或浏览合集。创意工坊搜索支持 Steam 搜索表达式，例如 `anime AND girl`、`(anime OR car) AND night -girl` 以及带引号的短语；在旁边的搜索范围下拉框中可选择全部、仅标题或仅描述。点击标题栏中的 **WEngine+** 即可返回启动器。
 
 ## 更新与卸载
 

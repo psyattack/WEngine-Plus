@@ -61,16 +61,21 @@ fn map_sort<'a>(sort: &'a str, text: &str, empty_is_search: bool) -> SortMapping
     }
 }
 
-/// Appends `searchtext` and, for a quoted query, `search_text_mode=1`. Surrounding
-/// quotes are stripped; everything else is passed through URL-encoded.
-fn append_search_text(serializer: &mut form_urlencoded::Serializer<'_, String>, text: &str) {
+/// Appends the search expression verbatim (trimmed and URL-encoded). Steam
+/// interprets quotes, `AND`/`OR`/`NOT`, unary `+`/`-` and parentheses itself, so
+/// stripping quotes or wrapping the expression would change its meaning.
+/// `search_text_target` is only meaningful together with non-empty text and only
+/// the values 1 (title) and 2 (description) are forwarded; 0 means all fields.
+fn append_search_text(
+    serializer: &mut form_urlencoded::Serializer<'_, String>,
+    text: &str,
+    target: Option<u8>,
+) {
     let search_trimmed = text.trim();
     if !search_trimmed.is_empty() {
-        let is_exact = search_trimmed.starts_with('"') && search_trimmed.ends_with('"');
-        let clean_text = search_trimmed.trim_matches('"');
-        serializer.append_pair("searchtext", clean_text);
-        if is_exact {
-            serializer.append_pair("search_text_mode", "1");
+        serializer.append_pair("searchtext", search_trimmed);
+        if let Some(target) = target {
+            serializer.append_pair("search_text_target", &target.to_string());
         }
     }
 }
@@ -153,7 +158,11 @@ pub fn build_browse_url(query: &BrowseQuery) -> String {
             .append_pair("browsesort", sort_param);
     }
 
-    append_search_text(&mut serializer, &query.text);
+    append_search_text(
+        &mut serializer,
+        &query.text,
+        query.normalized_search_text_target(),
+    );
 
     if let Some(ref req) = query.required_tags {
         for tag in req.split(',') {
@@ -216,7 +225,11 @@ pub fn build_collections_url(query: &CollectionsQuery) -> String {
         serializer.append_pair("childpublishedfileid", &child);
     }
 
-    append_search_text(&mut serializer, &query.text);
+    append_search_text(
+        &mut serializer,
+        &query.text,
+        query.normalized_search_text_target(),
+    );
 
     format!("{BASE_URL}?{}", serializer.finish())
 }
@@ -237,6 +250,7 @@ mod tests {
             page: 1,
             sort: "trend".to_string(),
             text: String::new(),
+            search_text_target: None,
             required_tags: None,
             excluded_tags: None,
             required_flags: None,
@@ -253,6 +267,7 @@ mod tests {
             page: 1,
             sort: sort.to_string(),
             text: String::new(),
+            search_text_target: None,
             childpublishedfileid: String::new(),
             token: 0,
             num_per_page: 50,
@@ -306,14 +321,59 @@ mod tests {
 
         let url = build_browse_url(&query);
         for expected in [
-            "searchtext=night+city",
-            "search_text_mode=1",
+            "searchtext=%22night+city%22",
             "requiredtags%5B%5D=Anime",
             "excludedtags%5B%5D=Cartoon",
             "requiredflags%5B%5D=incompatible",
         ] {
             assert!(url.contains(expected), "missing {expected} in {url}");
         }
+        assert!(!url.contains("search_text_mode"), "{url}");
+    }
+
+    #[test]
+    fn search_expressions_are_forwarded_verbatim() {
+        let mut query = base_query();
+        query.text = "  (\"neon city\" OR car) AND night -girl +4k  ".to_string();
+
+        let params = query_params(&build_browse_url(&query));
+        assert_eq!(
+            param(&params, "searchtext"),
+            Some("(\"neon city\" OR car) AND night -girl +4k")
+        );
+        assert_eq!(param(&params, "search_text_mode"), None);
+        assert_eq!(param(&params, "search_text_target"), None);
+    }
+
+    #[test]
+    fn search_target_selects_title_or_description_only() {
+        for (target, expected) in [
+            (None, None),
+            (Some(0), None),
+            (Some(1), Some("1")),
+            (Some(2), Some("2")),
+            (Some(3), None),
+            (Some(255), None),
+        ] {
+            let mut query = base_query();
+            query.text = "anime".to_string();
+            query.search_text_target = target;
+            let params = query_params(&build_browse_url(&query));
+            assert_eq!(param(&params, "searchtext"), Some("anime"));
+            assert_eq!(
+                param(&params, "search_text_target"),
+                expected,
+                "target={target:?}"
+            );
+        }
+
+        // A scope without search text is omitted too.
+        let mut empty = base_query();
+        empty.text = "   ".to_string();
+        empty.search_text_target = Some(1);
+        let params = query_params(&build_browse_url(&empty));
+        assert_eq!(param(&params, "searchtext"), None);
+        assert_eq!(param(&params, "search_text_target"), None);
     }
 
     #[test]
@@ -409,23 +469,30 @@ mod tests {
         query.num_per_page = 12;
         query.childpublishedfileid = " 1275921440 ".to_string();
         query.text = "  \"winter wallpapers\"  ".to_string();
+        query.search_text_target = Some(2);
 
         let params = query_params(&build_collections_url(&query));
         assert_eq!(param(&params, "p"), Some("3"));
         assert_eq!(param(&params, "num_per_page"), Some("12"));
         assert_eq!(param(&params, "childpublishedfileid"), Some("1275921440"));
-        assert_eq!(param(&params, "searchtext"), Some("winter wallpapers"));
-        assert_eq!(param(&params, "search_text_mode"), Some("1"));
+        assert_eq!(
+            param(&params, "searchtext"),
+            Some("\"winter wallpapers\"")
+        );
+        assert_eq!(param(&params, "search_text_target"), Some("2"));
+        assert_eq!(param(&params, "search_text_mode"), None);
         assert_eq!(param(&params, "browsesort"), Some("toprated"));
         assert_eq!(param(&params, "days"), None);
 
-        // Plain text is searched without exact mode; an empty filter is dropped.
+        // Plain text without a valid scope drops both optional parameters.
         let mut plain = collections_query("trend_month");
         plain.text = "  winter  ".to_string();
+        plain.search_text_target = Some(9);
         plain.childpublishedfileid = "   ".to_string();
         let params = query_params(&build_collections_url(&plain));
         assert_eq!(param(&params, "searchtext"), Some("winter"));
         assert_eq!(param(&params, "search_text_mode"), None);
+        assert_eq!(param(&params, "search_text_target"), None);
         assert_eq!(param(&params, "childpublishedfileid"), None);
         assert_eq!(param(&params, "days"), Some("30"));
     }

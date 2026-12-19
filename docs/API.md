@@ -39,7 +39,9 @@ A check defaults to forced. Use `?force=false` to allow reuse of a recent result
 
 Both page queries default to `page=1`, `num_per_page=50`, empty `text` and `token=0`. For wallpapers only, the alias `numperpage` takes precedence. Collections clamp the page size to 1–50. URL-encode text and filter values.
 
-- Wallpapers default to `sort=trend`. Optional filters include `required_tags`, `excluded_tags`, `required_flags`, `incompatible` and `itemid`. Separate multiple tags with commas.
+Search `text` is forwarded to Steam as an expression: quoted phrases, uppercase `AND`, `OR`, `NOT`, unary `+`/`-` and parentheses are preserved. Optional `search_text_target` selects the search scope for both page queries: `0` or omitted searches all fields, `1` searches titles and `2` searches descriptions. Other values are ignored, and the scope is only sent together with non-empty text.
+
+- Wallpapers default to `sort=trend`. Optional filters include `required_tags`, `excluded_tags`, `required_flags`, `incompatible`, `itemid` and `search_text_target`. Separate multiple tags with commas.
 - Collections default to `sort=trend_week`. Pass `childpublishedfileid` to find collections containing a wallpaper.
 - A page contains `action`, `wallpapers`, `pagecount`, `total_items`, `token` and `isbackup`. Failed page fetches can return HTTP 500 with an empty backup page. Keep this distinct from a successful search with no results.
 - Read `workshopid` from an item and pass it as `id` for details or `pubfileid` for tasks. Common fields include `title`, `preview`, `author`, `tags`, `type`, `file` and `status`. Collection cards set `is_collection` and expose `item_count`. A collection response uses `collection_id`. See [all item and query fields](../crates/daemon/src/steam/types.rs).

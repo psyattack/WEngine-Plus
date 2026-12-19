@@ -82,6 +82,10 @@ pub struct BrowseQuery {
     pub sort: String,
     #[serde(default)]
     pub text: String,
+    /// Steam Workshop search scope: 0 or absent = all fields, 1 = title,
+    /// 2 = description. Other values are ignored when building the URL.
+    #[serde(default)]
+    pub search_text_target: Option<u8>,
     #[serde(default)]
     pub required_tags: Option<String>, // comma separated or single
     #[serde(default)]
@@ -103,6 +107,18 @@ pub struct BrowseQuery {
 impl BrowseQuery {
     pub fn get_num_per_page(&self) -> u32 {
         self.numperpage.unwrap_or(self.num_per_page)
+    }
+
+    pub fn normalized_search_text_target(&self) -> Option<u8> {
+        normalize_search_text_target(self.search_text_target)
+    }
+}
+
+fn normalize_search_text_target(target: Option<u8>) -> Option<u8> {
+    match target {
+        Some(1) => Some(1),
+        Some(2) => Some(2),
+        _ => None,
     }
 }
 
@@ -128,6 +144,10 @@ pub struct CollectionsQuery {
     pub sort: String,
     #[serde(default)]
     pub text: String,
+    /// Steam Workshop search scope: 0 or absent = all fields, 1 = title,
+    /// 2 = description. Other values are ignored when building the URL.
+    #[serde(default)]
+    pub search_text_target: Option<u8>,
     /// Only a decimal published-file id is forwarded as `childpublishedfileid`.
     #[serde(default)]
     pub childpublishedfileid: String,
@@ -142,6 +162,10 @@ impl CollectionsQuery {
     /// clamped into that range and defaulted to 50.
     pub fn clamped_num_per_page(&self) -> u32 {
         self.num_per_page.clamp(1, 50)
+    }
+
+    pub fn normalized_search_text_target(&self) -> Option<u8> {
+        normalize_search_text_target(self.search_text_target)
     }
 
     /// Trimmed decimal published-file id, or an empty string when the caller did

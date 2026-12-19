@@ -29,7 +29,7 @@ Start with **Auto**. If you need a different download account, open **Settings â
 ## Browse inside Wallpaper Engine
 
 1. Save your work and click **Enable WEngine-Plus**. This changes Wallpaper Engineâ€™s interface files, restarts its window if open and starts a local service that runs at Windows sign-in. Windows may ask for administrator permission.
-2. Click **Open Wallpaper Engine**, open Workshop and filter wallpapers or explore collections. Click **WEngine+** in the title bar to return to the launcher.
+2. Click **Open Wallpaper Engine**, open Workshop and filter wallpapers or explore collections. Workshop search accepts Steam expressions such as `anime AND girl`, `(anime OR car) AND night -girl` and quoted phrases; use the search-scope dropdown to search everywhere, titles only or descriptions only. Click **WEngine+** in the title bar to return to the launcher.
 
 ## Update or remove
 

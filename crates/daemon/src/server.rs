@@ -525,11 +525,12 @@ fn make_browse_cache_key(query: &BrowseQuery) -> String {
         50
     };
     format!(
-        "p={}&n={}&s={}&t={}&rt={}&et={}&id={}&inc={}&rf={}",
+        "p={}&n={}&s={}&t={}&st={}&rt={}&et={}&id={}&inc={}&rf={}",
         query.page.max(1),
         per_page,
         query.sort.trim(),
         query.text.trim().to_lowercase(),
+        query.normalized_search_text_target().unwrap_or(0),
         query.required_tags.as_deref().unwrap_or(""),
         query.excluded_tags.as_deref().unwrap_or(""),
         query.itemid.as_deref().unwrap_or(""),
@@ -686,11 +687,12 @@ async fn handle_workshop_browse(
 /// these entries disjoint from regular browse keys in the shared page cache.
 fn make_collections_cache_key(query: &CollectionsQuery) -> String {
     format!(
-        "collections:p={}&n={}&s={}&t={}&c={}",
+        "collections:p={}&n={}&s={}&t={}&st={}&c={}",
         query.page.max(1),
         query.clamped_num_per_page(),
         query.sort.trim(),
         query.text.trim().to_lowercase(),
+        query.normalized_search_text_target().unwrap_or(0),
         query.normalized_childpublishedfileid()
     )
 }
@@ -1519,6 +1521,7 @@ mod tests {
             page: 1,
             sort: "trend_week".to_string(),
             text: "Winter".to_string(),
+            search_text_target: Some(1),
             childpublishedfileid: "1275921440".to_string(),
             token: 5,
             num_per_page: 50,
@@ -1531,6 +1534,7 @@ mod tests {
             page: 1,
             sort: " trend_week ".to_string(),
             text: "  winter ".to_string(),
+            search_text_target: Some(1),
             childpublishedfileid: " 1275921440 ".to_string(),
             token: 99,
             num_per_page: 50,
@@ -1542,6 +1546,7 @@ mod tests {
             CollectionsQuery { page: 2, ..base.clone() },
             CollectionsQuery { sort: "top_rated".to_string(), ..base.clone() },
             CollectionsQuery { text: "summer".to_string(), ..base.clone() },
+            CollectionsQuery { search_text_target: Some(2), ..base.clone() },
             CollectionsQuery { childpublishedfileid: String::new(), ..base.clone() },
             CollectionsQuery { num_per_page: 10, ..base.clone() },
         ] {
@@ -1556,6 +1561,57 @@ mod tests {
         assert_eq!(
             make_collections_cache_key(&bad_filter),
             make_collections_cache_key(&empty_filter)
+        );
+
+        // Unknown search scopes are ignored just like the URL builder does.
+        let mut bad_target = base.clone();
+        bad_target.search_text_target = Some(9);
+        let mut no_target = base.clone();
+        no_target.search_text_target = None;
+        assert_eq!(
+            make_collections_cache_key(&bad_target),
+            make_collections_cache_key(&no_target)
+        );
+    }
+
+    #[test]
+    fn browse_cache_key_separates_search_targets() {
+        let base = BrowseQuery {
+            page: 1,
+            sort: "trend_week".to_string(),
+            text: "(anime OR car) AND night".to_string(),
+            search_text_target: Some(1),
+            required_tags: None,
+            excluded_tags: None,
+            required_flags: None,
+            incompatible: None,
+            itemid: None,
+            token: 5,
+            num_per_page: 50,
+            numperpage: None,
+        };
+        let title = make_browse_cache_key(&base);
+
+        let mut normalized = base.clone();
+        normalized.sort = " trend_week ".to_string();
+        normalized.text = " (anime OR car) AND night ".to_string();
+        normalized.token = 99;
+        assert_eq!(title, make_browse_cache_key(&normalized));
+
+        let mut description = base.clone();
+        description.search_text_target = Some(2);
+        assert_ne!(title, make_browse_cache_key(&description));
+
+        let mut all_fields = base.clone();
+        all_fields.search_text_target = None;
+        assert_ne!(title, make_browse_cache_key(&all_fields));
+
+        // Unknown scopes collapse to the all-fields cache entry.
+        let mut invalid = base.clone();
+        invalid.search_text_target = Some(9);
+        assert_eq!(
+            make_browse_cache_key(&invalid),
+            make_browse_cache_key(&all_fields)
         );
     }
 
