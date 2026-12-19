@@ -26,7 +26,7 @@ use crate::app::{
     DownloadDialogInfo, GPUI_KIT_URL, GPUI_URL, ISSUES_URL, LICENSE_URL, Launcher, Page,
     RELEASES_URL, REPKG_URL, REPO_URL, SettingsBusy, SettingsSnapshot, THIRD_PARTY_NOTICES_URL,
 };
-use crate::assets::LOGO_PATH;
+use crate::assets::{ABOUT_LOGO_SIZE, LOGO_PATH};
 use crate::downloads::{
     DownloadError, DownloadItem, DownloadPhase, DownloadStats, MAX_BATCH_ITEMS,
     MAX_PARALLEL_DOWNLOADS,
@@ -2142,7 +2142,7 @@ impl Launcher {
                 .w_full()
                 .gap_4()
                 .items_start()
-                .child(img(LOGO_PATH).size(px(64.)).rounded(theme.radius_lg).flex_none())
+                .child(img(LOGO_PATH).size(px(ABOUT_LOGO_SIZE as f32)).flex_none())
                 .child(
                     v_flex()
                         .flex_1()

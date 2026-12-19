@@ -1,7 +1,6 @@
 //! Embedded assets for the launcher: the full Lucide/GPUI Kit icon catalog plus the project logo.
 //!
-//! The logo is the same file the executable icon is generated from, embedded so the launcher is a
-//! single self-contained executable (no asset directory next to it).
+//! The embedded PNG and the executable icon are exports of the same SVG.
 
 use std::borrow::Cow;
 
@@ -10,6 +9,9 @@ use gpui_kit::{AssetSource, Result, SharedString};
 
 /// Asset path used with `img("logo.png")`.
 pub const LOGO_PATH: &str = "logo.png";
+
+/// Logical size of the logo on the About page.
+pub const ABOUT_LOGO_SIZE: u32 = 64;
 
 /// Bytes of `assets/logo.png`, embedded at compile time.
 pub const LOGO_PNG: &[u8] = include_bytes!("../../../assets/logo.png");
@@ -40,10 +42,14 @@ mod tests {
     use super::*;
 
     #[test]
-    fn logo_is_embedded_and_is_a_png() {
+    fn about_logo_is_embedded_at_twice_its_display_size() {
         assert!(LOGO_PNG.starts_with(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]));
         let loaded = AppAssets.load(LOGO_PATH).unwrap().unwrap();
         assert_eq!(loaded.as_ref(), LOGO_PNG);
+        // GPUI's D3D atlas has no mipmaps. Keep a prefiltered 2x export for the 64 px logo.
+        let size = (2 * ABOUT_LOGO_SIZE).to_be_bytes();
+        assert_eq!(&loaded[16..20], &size);
+        assert_eq!(&loaded[20..24], &size);
     }
 
     #[test]
