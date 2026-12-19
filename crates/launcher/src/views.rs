@@ -9,6 +9,7 @@ use gpui_kit::component::{
     input::Textarea,
     label::Label,
     progress::Progress,
+    radio::Radio,
     resizable::{HandleEdge, resize_handle},
     spinner::Spinner,
     switch::Switch,
@@ -58,6 +59,11 @@ fn tag(tone: Tone, label: impl Into<SharedString>) -> Tag {
         Tone::Neutral => Tag::secondary(),
     };
     tag.child(label.into())
+}
+
+fn positive_status(theme: &Theme, label: impl Into<SharedString>) -> Tag {
+    Tag::custom(theme.success.opacity(0.14), theme.foreground, theme.success.opacity(0.3))
+        .child(label.into())
 }
 
 fn card(theme: &Theme) -> Div {
@@ -1207,19 +1213,14 @@ impl Launcher {
         let lang = self.lang;
         let snapshot = &self.snapshot;
 
-        // Keep the summary readable in both themes, even with three positive states.
-        let positive = |key| {
-            Tag::custom(theme.success.opacity(0.14), theme.foreground, theme.success.opacity(0.3))
-                .child(t(lang, key))
-        };
         let daemon_tag = if snapshot.daemon_running {
-            positive("status.running")
+            positive_status(theme, t(lang, "status.running"))
         } else {
             tag(Tone::Neutral, t(lang, "status.stopped"))
         };
         let (autostart_tag, autostart_detail) = match &snapshot.autostart {
             AutostartView::Missing => (tag(Tone::Neutral, t(lang, "status.missing")), None),
-            AutostartView::Current => (positive("status.current"), None),
+            AutostartView::Current => (positive_status(theme, t(lang, "status.current")), None),
             AutostartView::Stale(value) => (
                 tag(Tone::Warning, t(lang, "status.stale")),
                 Some(fmt(
@@ -1234,7 +1235,7 @@ impl Launcher {
             ),
         };
         let patch_tag = match snapshot.patch.state {
-            PatchStateView::Installed => positive("status.installed"),
+            PatchStateView::Installed => positive_status(theme, t(lang, "status.installed")),
             PatchStateView::NotInstalled => tag(Tone::Neutral, t(lang, "status.not_installed")),
             PatchStateView::RepairRequired => tag(Tone::Warning, t(lang, "status.repair_required")),
         };
@@ -1331,11 +1332,11 @@ impl Launcher {
 
         let component_tag = |ready: bool, downloading_now: bool| -> Tag {
             if ready {
-                tag(Tone::Success, t(lang, "status.ready"))
+                positive_status(theme, t(lang, "status.ready"))
             } else if downloading_now {
-                tag(Tone::Info, t(lang, "status.downloading"))
+                tag(Tone::Neutral, t(lang, "status.downloading"))
             } else {
-                tag(Tone::Warning, t(lang, "status.component_missing"))
+                tag(Tone::Neutral, t(lang, "status.component_missing"))
             }
         };
 
@@ -1795,48 +1796,38 @@ impl Launcher {
                 account.username.clone()
             };
 
-            let mut tags = h_flex().gap_2().items_center();
-            if is_auto {
-                tags = tags.child(tag(Tone::Neutral, t(lang, "settings.accounts.auto_desc")));
+            let description = if is_auto {
+                t(lang, "settings.accounts.auto_desc")
             } else {
-                tags = tags.child(tag(Tone::Neutral, t(lang, "settings.accounts.custom")));
-            }
-
-            let select_area = h_flex()
-                .id(format!("account-select-{index}"))
+                t(lang, "settings.accounts.custom")
+            };
+            let select_area = Radio::new(format!("account-select-{index}"))
+                .checked(selected)
+                .disabled(busy_all)
+                .accessibility_label(name.clone())
                 .flex_1()
                 .min_w_0()
-                .items_center()
-                .gap_2()
-                .when(!busy_all, |this| this.cursor_pointer())
-                .on_click(cx.listener(move |this, _, _, cx| this.select_account(index, cx)))
-                .child(
-                    Icon::new(if selected {
-                        IconName::CircleCheck
-                    } else {
-                        IconName::CircleUser
-                    })
-                    .text_color(if selected {
-                        theme.primary
-                    } else {
-                        theme.muted_foreground
-                    }),
-                )
+                .px_3()
+                .py_2()
+                .on_change(cx.listener(move |this, _, _, cx| this.select_account(index, cx)))
                 .child(
                     div()
                         .text_sm()
+                        .truncate()
                         .when(selected, |this| this.font_semibold())
                         .child(name),
                 )
-                .child(tags);
+                .child(
+                    div()
+                        .text_xs()
+                        .text_color(theme.muted_foreground)
+                        .child(description),
+                );
 
             let mut row = h_flex()
                 .w_full()
-                .justify_between()
                 .items_center()
-                .gap_3()
-                .px(rems(0.5))
-                .py(rems(0.25))
+                .when(account.is_custom && !is_auto, |this| this.pr_2())
                 .rounded(theme.radius)
                 .when(selected, |this| this.bg(theme.list_active))
                 .hover(|style| {
@@ -1864,7 +1855,7 @@ impl Launcher {
         if data.accounts.is_empty() {
             list = list.child(muted(theme, t(lang, "settings.loading")));
         }
-        soft_box(theme).child(list).into_any_element()
+        list.into_any_element()
     }
 
 }

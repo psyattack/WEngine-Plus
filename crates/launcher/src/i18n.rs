@@ -163,7 +163,7 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("overview.hero_active.title", "WEngine-Plus is active", "WEngine-Plus активен", "WEngine-Plus 已启用"),
     ("overview.hero_active.body", "You can browse the Workshop and download wallpapers in Wallpaper Engine.", "Откройте Мастерскую в Wallpaper Engine, чтобы выбрать и скачать обои.", "可在 Wallpaper Engine 中浏览创意工坊并下载壁纸。"),
     ("overview.hero_disabled.title", "WEngine-Plus is disabled", "WEngine-Plus отключён", "WEngine-Plus 未启用"),
-    ("overview.hero_disabled.body", "Enable WEngine-Plus to download Workshop wallpapers and access mature content in Wallpaper Engine.", "Включите WEngine-Plus, чтобы скачивать обои из Мастерской и просматривать контент 18+ в Wallpaper Engine.", "启用后即可在 Wallpaper Engine 中下载创意工坊壁纸并查看成人内容。"),
+    ("overview.hero_disabled.body", "Enable WEngine-Plus to download Workshop wallpapers in Wallpaper Engine.", "Включите WEngine-Plus, чтобы скачивать обои из Мастерской в Wallpaper Engine.", "启用后即可在 Wallpaper Engine 中下载创意工坊壁纸。"),
     ("overview.hero_repair.title", "Patch repair required", "Требуется восстановление патча", "需要修复补丁"),
     ("overview.hero_repair.body", "Some files in the Wallpaper Engine frontend don't match this version of WEngine-Plus.", "Некоторые файлы интерфейса Wallpaper Engine не соответствуют этой версии WEngine-Plus.", "Wallpaper Engine 前端的部分文件与此版本的 WEngine-Plus 不匹配。"),
     ("overview.hero_locate.title", "Locate Wallpaper Engine", "Укажите папку Wallpaper Engine", "请选择 Wallpaper Engine 文件夹"),
@@ -311,7 +311,7 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
 
     // ── Settings: Steam Web Session ────────────────────────────────────────────────────────
     ("settings.steam.title", "Steam Web Session", "Веб-сессия Steam", "Steam 网页会话"),
-    ("settings.steam.desc", "Used only to view Workshop data, such as age-restricted content. Downloads use Download Accounts and do not depend on this session.", "Используется только для просмотра данных Мастерской, например контента с возрастными ограничениями. Для загрузок используются аккаунты для загрузок — эта сессия на них не влияет.", "仅用于查看创意工坊数据，例如受年龄限制的内容。下载使用下载账户，不依赖此会话。"),
+    ("settings.steam.desc", "Used only to view Workshop data, such as age-restricted content.", "Используется только для просмотра данных Мастерской, например контента с возрастными ограничениями.", "仅用于查看创意工坊数据，例如受年龄限制的内容。"),
     ("settings.steam.not_signed_in", "Not signed in", "Вход не выполнен", "未登录"),
     ("settings.steam.steamid", "SteamID", "SteamID", "SteamID"),
     ("settings.steam.load_failed", "Couldn't load the Steam session: {error}", "Не удалось загрузить сессию Steam: {error}", "无法加载 Steam 会话：{error}"),
@@ -348,7 +348,7 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
 
     // ── Settings: Download Accounts ────────────────────────────────────────────────────────
     ("settings.accounts.title", "Download Accounts", "Аккаунты для загрузок", "下载账户"),
-    ("settings.accounts.desc", "Accounts that DepotDownloaderMod uses for workshop downloads. Auto is the built-in fallback.", "Аккаунты, которые DepotDownloaderMod использует для загрузки из Мастерской. «Авто» — встроенный запасной вариант.", "DepotDownloaderMod 用于创意工坊下载的账户。“自动”为内置后备方案。"),
+    ("settings.accounts.desc", "Accounts that DepotDownloaderMod uses for workshop downloads.", "Аккаунты, которые DepotDownloaderMod использует для загрузки из Мастерской.", "DepotDownloaderMod 用于创意工坊下载的账户。"),
     ("settings.accounts.auto", "Auto", "Авто", "自动"),
     ("settings.accounts.auto_desc", "Built-in account pool", "Встроенный пул аккаунтов", "内置账户池"),
     ("settings.accounts.custom", "Custom", "Свой", "自定义"),
