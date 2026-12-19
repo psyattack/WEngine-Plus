@@ -1,12 +1,13 @@
 <p align="center"><img src="assets/logo.svg" width="88" alt=""></p>
 
-# WEngine-Plus
+<h1 align="center">WEngine-Plus</h1>
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh.md)
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh.md">简体中文</a><br>
+  <strong><a href="https://github.com/psyattack/WEngine-Plus/releases/latest">下载 Windows 10/11 x64 版</a></strong> · <a href="docs/FAQ.md">常见问题</a> · <a href="CHANGELOG.md">更新记录</a>
+</p>
 
-在 Wallpaper Engine 中浏览 Steam 创意工坊合集，通过链接或 ID 下载壁纸，还可以解包场景以便编辑。
-
-**[下载 Windows 10/11 x64 版](https://github.com/psyattack/WEngine-Plus/releases/latest)** · [常见问题](docs/FAQ.md) · [更新记录](CHANGELOG.md)
+在 Wallpaper Engine 中浏览创意工坊合集，通过链接或 ID 下载壁纸，还可以解包场景以便编辑。
 
 请先通过 Steam 安装 Wallpaper Engine。WEngine-Plus 保证支持 **Wallpaper Engine 2.9.23**。其他版本也可以尝试，但部分界面功能可能无法正常使用。
 

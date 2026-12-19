@@ -1,12 +1,13 @@
 <p align="center"><img src="assets/logo.svg" width="88" alt=""></p>
 
-# WEngine-Plus
+<h1 align="center">WEngine-Plus</h1>
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh.md)
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh.md">简体中文</a><br>
+  <strong><a href="https://github.com/psyattack/WEngine-Plus/releases/latest">Скачать для Windows 10/11 x64</a></strong> · <a href="docs/FAQ.md">Решение проблем</a> · <a href="CHANGELOG.md">История версий</a>
+</p>
 
 Ищите обои и просматривайте коллекции Мастерской Steam прямо в Wallpaper Engine, загружайте обои по ссылке или ID и распаковывайте сцены для редактирования.
-
-**[Скачать для Windows 10/11 x64](https://github.com/psyattack/WEngine-Plus/releases/latest)** · [Решение проблем](docs/FAQ.md) · [История версий](CHANGELOG.md)
 
 Сначала установите Wallpaper Engine через Steam. Гарантированная совместимость — с **Wallpaper Engine 2.9.23**. На других версиях некоторые элементы интерфейса могут работать некорректно.
 

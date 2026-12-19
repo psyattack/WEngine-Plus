@@ -2486,7 +2486,6 @@
           { value: "", label: "ui_wep_filter_any" },
           { value: "Scene", label: "ui_browse_filter_type_scene" },
           { value: "Video", label: "ui_browse_filter_type_video" },
-          { value: "Application", label: "ui_browse_filter_type_application" },
           { value: "Web", label: "ui_browse_filter_type_web" }
         ];
         W.ageRatingOptions = [

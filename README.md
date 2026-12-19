@@ -1,12 +1,13 @@
 <p align="center"><img src="assets/logo.svg" width="88" alt=""></p>
 
-# WEngine-Plus
+<h1 align="center">WEngine-Plus</h1>
 
-[English](README.md) · [Русский](README.ru.md) · [简体中文](README.zh.md)
+<p align="center">
+  <a href="README.md">English</a> · <a href="README.ru.md">Русский</a> · <a href="README.zh.md">简体中文</a><br>
+  <strong><a href="https://github.com/psyattack/WEngine-Plus/releases/latest">Download for Windows 10/11 x64</a></strong> · <a href="docs/FAQ.md">Troubleshooting</a> · <a href="CHANGELOG.md">Release history</a>
+</p>
 
 Browse Steam Workshop collections inside Wallpaper Engine, download wallpapers by link or ID, and unpack scene packages for editing.
-
-**[Download for Windows 10/11 x64](https://github.com/psyattack/WEngine-Plus/releases/latest)** · [Troubleshooting](docs/FAQ.md) · [Release history](CHANGELOG.md)
 
 Install Wallpaper Engine through Steam first. WEngine-Plus targets **Wallpaper Engine 2.9.23**. You can try other versions, but some controls may break.
 
