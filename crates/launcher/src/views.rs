@@ -2,7 +2,7 @@
 //! [`Launcher`] defined in `app.rs`.
 
 use gpui_kit::component::{
-    ColorName, Disableable as _, Icon, IconName, Sizable as _, StyledExt as _, Theme,
+    ColorName, Disableable as _, Selectable as _, Icon, IconName, Sizable as _, StyledExt as _, Theme,
     alert::Alert,
     button::{Button, ButtonVariants},
     h_flex,
@@ -63,29 +63,27 @@ fn tag(tone: Tone, label: impl Into<SharedString>) -> Tag {
 fn card(theme: &Theme) -> Div {
     v_flex()
         .w_full()
-        .gap(rems(0.875))
-        .p(rems(1.25))
+        .gap_3()
+        .p_4()
         .rounded(theme.radius_lg)
-        .border_1()
-        .border_color(theme.border)
-        .bg(theme.secondary)
-}
-
-fn soft_box(theme: &Theme) -> Div {
-    v_flex()
-        .w_full()
-        .gap(rems(0.625))
-        .p(rems(0.875))
-        .rounded(theme.radius)
         .border_1()
         .border_color(theme.border)
         .bg(theme.background)
 }
 
+fn soft_box(theme: &Theme) -> Div {
+    v_flex()
+        .w_full()
+        .gap_2()
+        .p_3()
+        .rounded(theme.radius)
+        .bg(theme.muted.opacity(0.5))
+}
+
 fn card_title(theme: &Theme, icon: IconName, title: impl Into<SharedString>) -> AnyElement {
     h_flex()
         .gap_2()
-        .child(Icon::new(icon).text_color(theme.primary))
+        .child(Icon::new(icon).text_color(theme.muted_foreground))
         .child(
             div()
                 .text_size(rems(0.9375))
@@ -110,7 +108,7 @@ fn status_row(
     tag_element: Tag,
     detail: Option<String>,
 ) -> AnyElement {
-    let mut left = v_flex().gap(rems(0.125)).child(div().text_sm().child(label.into()));
+    let mut left = v_flex().flex_1().min_w_0().gap(rems(0.125)).child(div().text_sm().child(label.into()));
     if let Some(detail) = detail {
         left = left.child(
             div()
@@ -190,6 +188,7 @@ impl Launcher {
                     .gap(rems(0.25))
                     .child(self.nav_item(Page::Overview, IconName::LayoutDashboard, theme, cx))
                     .child(self.nav_item(Page::Downloads, IconName::ArrowDown, theme, cx))
+                    .child(div().my_2().h(px(1.)).bg(theme.border))
                     .child(self.nav_item(Page::Settings, IconName::Settings, theme, cx))
                     .child(self.nav_item(Page::Updates, IconName::RefreshCw, theme, cx))
                     .child(self.nav_item(Page::About, IconName::Info, theme, cx)),
@@ -228,81 +227,77 @@ impl Launcher {
             Page::Updates => "nav-updates",
             Page::About => "nav-about",
         };
-        let fg = if active {
-            theme.sidebar_accent_foreground
-        } else {
-            theme.sidebar_foreground
-        };
-        h_flex()
-            .id(id)
+        let label = t(lang, page.nav_key());
+        Button::new(id)
+            .ghost()
+            .selected(active)
+            .toggled(active)
+            .accessibility_label(label)
             .w_full()
-            .h(rems(2.25))
-            .items_center()
-            .rounded(theme.radius)
-            .cursor_pointer()
-            .when(collapsed, |this| this.justify_center())
-            .when(!collapsed, |this| this.gap_2().px(rems(0.75)))
-            .when(active, |this| this.bg(theme.sidebar_accent))
-            .when(!active, |this| {
-                this.hover(|style| style.bg(theme.sidebar_accent.opacity(0.55)))
-            })
-            .child(Icon::new(icon).text_color(fg))
-            .when(!collapsed, |this| {
-                this.child(
-                    div()
+            .h_9()
+            .when(active, |button| button.bg(theme.sidebar_accent))
+            .when(collapsed, |button| button.icon(icon.clone()).tooltip(label))
+            .when(!collapsed, |button| {
+                button.px_3().child(
+                    h_flex()
+                        .w_full()
+                        .gap_2()
                         .text_sm()
-                        .text_color(fg)
-                        .when(active, |this| this.font_semibold())
-                        .child(t(lang, page.nav_key())),
+                        .text_color(if active {
+                            theme.sidebar_accent_foreground
+                        } else {
+                            theme.sidebar_foreground
+                        })
+                        .when(active, |row| row.font_semibold())
+                        .child(Icon::new(icon))
+                        .child(label),
                 )
             })
             .on_click(cx.listener(move |this, _, _, cx| this.set_page(page, cx)))
             .into_any_element()
     }
 
-    pub(crate) fn render_page_header(&self, theme: &Theme, _cx: &mut Context<Self>) -> AnyElement {
-        let lang = self.lang;
-        let daemon_tag = if self.snapshot.daemon_running {
-            tag(Tone::Success, t(lang, "status.running"))
+    pub(crate) fn render_page_header(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+        let (icon, key) = if self.sidebar.is_collapsed() {
+            (IconName::PanelLeftOpen, "nav.expand")
         } else {
-            tag(Tone::Neutral, t(lang, "status.stopped"))
+            (IconName::PanelLeftClose, "nav.collapse")
         };
+        let label = t(self.lang, key);
         h_flex()
             .w_full()
-            .justify_between()
-            .items_start()
-            .gap_4()
-            .px(rems(1.75))
-            .pt(rems(1.5))
-            .pb(rems(1.0))
+            .flex_none()
+            .gap_3()
+            .px_6()
+            .py_3()
+            .border_b_1()
+            .border_color(theme.border)
             .child(
-                v_flex()
-                    .gap(rems(0.25))
-                    .min_w_0()
-                    .child(
-                        div()
-                            .text_size(rems(1.5))
-                            .font_bold()
-                            .child(t(lang, self.page.title_key())),
-                    )
-                    .child(
-                        div()
-                            .text_sm()
-                            .text_color(theme.muted_foreground)
-                            .whitespace_normal()
-                            .child(t(lang, self.page.subtitle_key())),
-                    ),
+                Button::new("sidebar-toggle")
+                    .ghost()
+                    .icon(icon)
+                    .accessibility_label(label)
+                    .tooltip(label)
+                    .on_click(cx.listener(|this, _, _, cx| this.toggle_sidebar_collapsed(cx))),
             )
             .child(
-                h_flex()
-                    .gap_2()
-                    .flex_none()
-                    .child(
-                        Icon::new(IconName::CircleUser)
-                            .text_color(theme.muted_foreground),
-                    )
-                    .child(daemon_tag),
+                div()
+                    .flex_1()
+                    .text_xl()
+                    .font_semibold()
+                    .child(t(self.lang, self.page.title_key())),
             )
+            .when(self.page == Page::Overview && self.snapshot.patch.we_dir.is_some(), |row| {
+                row.child(
+                    Button::new("overview-open-we")
+                        .outline()
+                        .icon(IconName::ExternalLink)
+                        .label(t(self.lang, "overview.open_we"))
+                        .loading(self.open_we_busy)
+                        .disabled(self.action_busy.is_some() || self.open_we_busy)
+                        .on_click(cx.listener(|this, _, _, cx| this.open_we(cx))),
+                )
+            })
             .into_any_element()
     }
 }
@@ -312,17 +307,31 @@ impl Launcher {
 impl Launcher {
     pub(crate) fn render_downloads(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
+        if !self.initialized {
+            return self.render_loading(theme);
+        }
         let folder_known = self.we_dir.is_some();
         let mut root = v_flex().w_full().gap(rems(1.0));
+        if let Some(error) = self.we_error_text() {
+            root = root.child(Alert::warning("downloads-we-error", error));
+        }
         if folder_known {
             root = root.child(self.render_download_form(theme, cx));
         } else {
             root = root.child(
-                Alert::info(
-                    "downloads-folder-required",
-                    t(lang, "downloads.folder_required"),
-                )
-                .into_any_element(),
+                card(theme)
+                    .child(card_title(theme, IconName::FolderOpen, t(lang, "overview.hero_locate.title")))
+                    .child(muted(theme, t(lang, "downloads.folder_required")))
+                    .child(
+                        h_flex().child(
+                            Button::new("downloads-choose-folder")
+                                .primary()
+                                .icon(IconName::FolderOpen)
+                                .label(t(lang, "overview.primary.locate"))
+                                .disabled(self.action_busy.is_some() || self.downloads.has_work())
+                                .on_click(cx.listener(|this, _, _, cx| this.choose_folder(cx))),
+                        ),
+                    ),
             );
         }
         if folder_known || !self.downloads.items.is_empty() {
@@ -338,15 +347,9 @@ impl Launcher {
             .child(card_title(
                 theme,
                 IconName::Plus,
-                t(lang, "downloads.form.title"),
+                t(lang, "downloads.input.label"),
             ))
             .child(muted(theme, t(lang, "downloads.form.desc")))
-            .child(
-                div()
-                    .text_sm()
-                    .font_medium()
-                    .child(t(lang, "downloads.input.label")),
-            )
             .child(
                 Textarea::new(&self.downloads_input)
                     .w_full()
@@ -917,17 +920,21 @@ impl Launcher {
 // ── Overview ─────────────────────────────────────────────────────────────────────────────────
 
 impl Launcher {
+    fn render_loading(&self, theme: &Theme) -> AnyElement {
+        v_flex()
+            .w_full()
+            .items_center()
+            .gap_3()
+            .py_12()
+            .child(Spinner::new().large().color(theme.primary))
+            .child(muted(theme, t(self.lang, "common.loading")))
+            .into_any_element()
+    }
+
     pub(crate) fn render_overview(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
         if !self.initialized {
-            return v_flex()
-                .w_full()
-                .items_center()
-                .gap_3()
-                .py(rems(3.0))
-                .child(Spinner::new().large().color(theme.primary))
-                .child(muted(theme, t(lang, "common.loading")))
-                .into_any_element();
+            return self.render_loading(theme);
         }
 
         let state = self.action_state();
@@ -945,11 +952,12 @@ impl Launcher {
         if !self.snapshot.patch.issues.is_empty() {
             root = root.child(self.render_mismatches(theme));
         }
-        root = root.child(self.render_we_card(theme, cx));
+        if let Some(dir) = &self.snapshot.patch.we_dir {
+            root = root.child(self.render_we_card(theme, dir, cx));
+        }
         if let Some(alert) = self.compatibility_alert() {
             root = root.child(alert);
         }
-        root = root.child(self.render_status_card(theme));
         root = root.child(self.render_runtime_card(theme, cx));
         root.into_any_element()
     }
@@ -995,14 +1003,13 @@ impl Launcher {
                 t(lang, key).to_string()
             }
         };
-        let action_state = self.action_state();
 
-        let primary: AnyElement = match action_state.primary {
+        let primary: AnyElement = match state.primary {
             PrimaryAction::Locate => Button::new("overview-primary-locate")
                 .primary()
                 .icon(IconName::FolderOpen)
                 .label(t(lang, "overview.primary.locate"))
-                .disabled(busy)
+                .disabled(busy || self.downloads.has_work())
                 .on_click(cx.listener(|this, _, _, cx| this.choose_folder(cx)))
                 .into_any_element(),
             PrimaryAction::Enable => Button::new("overview-primary-enable")
@@ -1018,11 +1025,11 @@ impl Launcher {
                 .icon(IconName::RefreshCw)
                 .label(label_for(fix_busy, "overview.primary.fix"))
                 .loading(fix_busy)
-                .disabled(busy || !action_state.primary_enabled)
+                .disabled(busy || !state.primary_enabled)
                 .on_click(cx.listener(|this, _, _, cx| this.start_action(ActionKind::Fix, cx)))
                 .into_any_element(),
             PrimaryAction::Disable => Button::new("overview-primary-disable")
-                .danger()
+                .outline()
                 .icon(IconName::Square)
                 .label(label_for(disable_busy, "overview.primary.disable"))
                 .loading(disable_busy)
@@ -1032,7 +1039,7 @@ impl Launcher {
         };
 
         let mut actions = h_flex().gap_2().items_center().flex_wrap().child(primary);
-        if action_state.secondary_disable && action_state.primary != PrimaryAction::Disable {
+        if state.secondary_disable && state.primary != PrimaryAction::Disable {
             actions = actions.child(
                 Button::new("overview-secondary-disable")
                     .ghost()
@@ -1043,25 +1050,14 @@ impl Launcher {
                     .on_click(cx.listener(|this, _, _, cx| this.start_action(ActionKind::Disable, cx))),
             );
         }
-        if we_known {
-            actions = actions.child(
-                Button::new("overview-open-we")
-                    .ghost()
-                    .icon(IconName::ExternalLink)
-                    .label(t(lang, "overview.open_we"))
-                    .disabled(busy || self.open_we_busy)
-                    .on_click(cx.listener(|this, _, _, cx| this.open_we(cx))),
-            );
+
+        if !we_known {
+            actions = actions.child(self.detect_button(cx));
         }
 
-        let hero = v_flex()
-            .w_full()
-            .gap(rems(0.75))
-            .p(rems(1.5))
-            .rounded(theme.radius_lg)
-            .border_1()
-            .border_color(theme.border)
-            .bg(theme.secondary)
+        let hero = card(theme)
+            .gap_4()
+            .border_color(accent.opacity(0.4))
             .child(
                 h_flex()
                     .gap_3()
@@ -1104,7 +1100,8 @@ impl Launcher {
                             ),
                     ),
             )
-            .child(actions);
+            .child(actions)
+            .child(self.render_service_status(theme));
 
         hero.into_any_element()
     }
@@ -1129,34 +1126,28 @@ impl Launcher {
             .into_any_element()
     }
 
-    fn render_we_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+    fn detect_button(&self, cx: &mut Context<Self>) -> Button {
+        Button::new("we-detect")
+            .ghost()
+            .icon(IconName::RefreshCw)
+            .label(t(self.lang, "overview.we.detect"))
+            .disabled(self.action_busy.is_some() || self.downloads.has_work())
+            .on_click(cx.listener(|this, _, _, cx| this.detect_we(cx)))
+    }
+
+    fn render_we_card(&self, theme: &Theme, dir: &std::path::Path, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
-        let patch = &self.snapshot.patch;
         let busy = self.action_busy.is_some() || self.downloads.has_work();
-        let mut body = v_flex().w_full().gap(rems(0.625));
-        match &patch.we_dir {
-            Some(dir) => {
-                body = body
-                    .child(kv_row(theme, t(lang, "overview.we.path"), dir.display().to_string()))
-                    .child(kv_row(
-                        theme,
-                        t(lang, "overview.we.version"),
-                        patch
-                            .we_version
-                            .clone()
-                            .unwrap_or_else(|| t(lang, "status.unknown").to_string()),
-                    ));
-            }
-            None => {
-                body = body.child(
-                    Alert::warning("we-not-found", t(lang, "overview.we.not_found")).into_any_element(),
-                );
-            }
-        }
+        let version = self.snapshot.patch.we_version.as_deref().unwrap_or(t(lang, "status.unknown"));
+        let mut body = v_flex()
+            .w_full()
+            .gap_2()
+            .child(kv_row(theme, t(lang, "overview.we.path"), dir.display().to_string()))
+            .child(kv_row(theme, t(lang, "overview.we.version"), version.to_owned()));
         body = body.child(
             h_flex()
                 .gap_2()
-                .mt(rems(0.25))
+                .flex_wrap()
                 .child(
                     Button::new("we-change-folder")
                         .outline()
@@ -1165,14 +1156,7 @@ impl Launcher {
                         .disabled(busy)
                         .on_click(cx.listener(|this, _, _, cx| this.choose_folder(cx))),
                 )
-                .child(
-                    Button::new("we-detect")
-                        .ghost()
-                        .icon(IconName::RefreshCw)
-                        .label(t(lang, "overview.we.detect"))
-                        .disabled(busy)
-                        .on_click(cx.listener(|this, _, _, cx| this.detect_we(cx))),
-                ),
+                .child(self.detect_button(cx)),
         );
         card(theme)
             .child(card_title(theme, IconName::FolderOpen, t(lang, "overview.we.title")))
@@ -1219,18 +1203,23 @@ impl Launcher {
         }
     }
 
-    fn render_status_card(&self, theme: &Theme) -> AnyElement {
+    fn render_service_status(&self, theme: &Theme) -> AnyElement {
         let lang = self.lang;
         let snapshot = &self.snapshot;
 
+        // Keep the summary readable in both themes, even with three positive states.
+        let positive = |key| {
+            Tag::custom(theme.success.opacity(0.14), theme.foreground, theme.success.opacity(0.3))
+                .child(t(lang, key))
+        };
         let daemon_tag = if snapshot.daemon_running {
-            tag(Tone::Success, t(lang, "status.running"))
+            positive("status.running")
         } else {
             tag(Tone::Neutral, t(lang, "status.stopped"))
         };
         let (autostart_tag, autostart_detail) = match &snapshot.autostart {
             AutostartView::Missing => (tag(Tone::Neutral, t(lang, "status.missing")), None),
-            AutostartView::Current => (tag(Tone::Success, t(lang, "status.current")), None),
+            AutostartView::Current => (positive("status.current"), None),
             AutostartView::Stale(value) => (
                 tag(Tone::Warning, t(lang, "status.stale")),
                 Some(fmt(
@@ -1245,40 +1234,35 @@ impl Launcher {
             ),
         };
         let patch_tag = match snapshot.patch.state {
-            PatchStateView::Installed => tag(Tone::Success, t(lang, "status.installed")),
+            PatchStateView::Installed => positive("status.installed"),
             PatchStateView::NotInstalled => tag(Tone::Neutral, t(lang, "status.not_installed")),
             PatchStateView::RepairRequired => tag(Tone::Warning, t(lang, "status.repair_required")),
         };
 
-        card(theme)
-            .child(card_title(theme, IconName::Info, t(lang, "overview.status.title")))
-            .child(
-                v_flex()
-                    .w_full()
-                    .gap(rems(0.5))
-                    .child(status_row(
-                        theme,
-                        t(lang, "overview.status.daemon"),
-                        daemon_tag,
-                        None,
-                    ))
-                    .child(status_row(
-                        theme,
-                        t(lang, "overview.status.autostart"),
-                        autostart_tag,
-                        autostart_detail,
-                    ))
-                    .child(status_row(
-                        theme,
-                        t(lang, "overview.status.patch"),
-                        patch_tag,
-                        None,
-                    )),
-            )
+        let mut indicators = h_flex().w_full().flex_wrap().gap_4();
+        for (key, value) in [
+            ("overview.status.patch", patch_tag),
+            ("overview.status.daemon", daemon_tag),
+            ("overview.status.autostart", autostart_tag),
+        ] {
+            indicators = indicators.child(
+                h_flex()
+                    .flex_none()
+                    .gap_2()
+                    .child(div().text_sm().child(t(lang, key)))
+                    .child(value),
+            );
+        }
+        v_flex()
+            .border_t_1()
+            .border_color(theme.border)
+            .pt_3()
+            .gap_2()
+            .child(indicators)
+            .when_some(autostart_detail, |panel, detail| panel.child(muted(theme, detail)))
             .into_any_element()
     }
 
-    /// Runtime components card on Overview, styled like the Service status card above it.
     /// Refreshed by the same settings snapshot poll while Overview is visible.
     fn render_runtime_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
@@ -1480,9 +1464,15 @@ impl Launcher {
     pub(crate) fn render_settings(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
         let mut root = v_flex().w_full().gap(rems(1.0));
-        root = root.child(self.render_appearance_card(theme, cx));
-        root = root.child(self.render_language_card(theme, cx));
-        root = root.child(self.render_update_settings_card(theme, cx));
+        root = root.child(
+            card(theme)
+                .gap_4()
+                .child(self.render_appearance_row(theme, cx))
+                .child(div().h(px(1.)).bg(theme.border))
+                .child(self.render_language_row(theme, cx))
+                .child(div().h(px(1.)).bg(theme.border))
+                .child(self.render_update_settings_row(theme, cx)),
+        );
 
         if let Some(error) = &self.settings_error {
             root = root.child(
@@ -1514,16 +1504,16 @@ impl Launcher {
         root.into_any_element()
     }
 
-    fn render_language_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+    fn render_language_row(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
-        let mut buttons = h_flex().gap_2();
+        let mut buttons = h_flex().gap_1().flex_wrap();
         for candidate in Lang::ALL {
             let selected = candidate == lang;
-            let button = if selected {
-                Button::new(lang_button_id(candidate)).small().primary()
-            } else {
-                Button::new(lang_button_id(candidate)).small().ghost()
-            };
+            let button = Button::new(lang_button_id(candidate))
+                .outline()
+                .when(selected, |button| button.icon(IconName::Check))
+                .selected(selected)
+                .toggled(selected);
             buttons = buttons.child(
                 button
                     .label(candidate.native_name())
@@ -1532,79 +1522,66 @@ impl Launcher {
                     })),
             );
         }
-        card(theme)
+        h_flex()
+            .flex_wrap()
+            .gap_3()
+            .justify_between()
             .child(card_title(theme, IconName::Globe, t(lang, "settings.language.title")))
-            .child(muted(theme, t(lang, "settings.language.desc")))
             .child(buttons)
             .into_any_element()
     }
 
-    fn render_appearance_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+    fn render_appearance_row(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
         let options = [
             (ThemePreference::System, "settings.theme.system", "theme-system"),
             (ThemePreference::Dark, "settings.theme.dark", "theme-dark"),
             (ThemePreference::Light, "settings.theme.light", "theme-light"),
         ];
-        let mut buttons = h_flex().gap_2().flex_wrap();
+        let mut buttons = h_flex().gap_1().flex_wrap();
         for (preference, label_key, id) in options {
             let selected = self.config.theme == preference;
-            let button = if selected {
-                Button::new(id).small().primary()
-            } else {
-                Button::new(id).small().ghost()
-            };
+            let button = Button::new(id)
+                .outline()
+                .when(selected, |button| button.icon(IconName::Check))
+                .selected(selected)
+                .toggled(selected);
             buttons = buttons.child(button.label(t(lang, label_key)).on_click(
                 cx.listener(move |this, _, window, cx| this.set_theme(preference, window, cx)),
             ));
         }
-        card(theme)
-            .child(card_title(
-                theme,
-                IconName::Palette,
-                t(lang, "settings.appearance.title"),
-            ))
-            .child(muted(theme, t(lang, "settings.appearance.desc")))
+        h_flex()
+            .flex_wrap()
+            .gap_3()
+            .justify_between()
+            .child(card_title(theme, IconName::Palette, t(lang, "settings.appearance.title")))
             .child(buttons)
             .into_any_element()
     }
 
-    fn render_update_settings_card(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
+    fn render_update_settings_row(&self, theme: &Theme, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.lang;
         let auto_check = self.config.check_updates_on_startup;
+        let title = t(lang, "settings.updates.auto_check.title");
         let check_switch = Switch::new("settings-auto-check")
+            .accessibility_label(title)
             .checked(auto_check)
             .on_click(
                 cx.listener(|this, checked: &bool, _, cx| this.set_auto_update_checks(*checked, cx)),
             );
 
-        card(theme)
-            .child(card_title(
-                theme,
-                IconName::Bell,
-                t(lang, "settings.updates.title"),
-            ))
+        h_flex()
+            .items_start()
+            .gap_4()
             .child(
-                h_flex()
-                    .w_full()
-                    .justify_between()
-                    .items_start()
-                    .gap_4()
-                    .child(
-                        v_flex()
-                            .flex_1()
-                            .min_w_0()
-                            .gap(rems(0.125))
-                            .child(
-                                div()
-                                    .text_sm()
-                                    .font_medium()
-                                    .child(t(lang, "settings.updates.auto_check.title")),
-                            )
-                            .child(muted(theme, t(lang, "settings.updates.auto_check.desc"))),
-                    )
-                    .child(check_switch),
+                v_flex()
+                    .flex_1()
+                    .min_w_0()
+                    .gap_1()
+                    .child(card_title(theme, IconName::Bell, title))
+                    .child(muted(theme, t(lang, "settings.updates.auto_check.desc"))),
             )
+            .child(check_switch)
             .into_any_element()
     }
 

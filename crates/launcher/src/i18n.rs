@@ -120,6 +120,8 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("app.name", "WEngine-Plus", "WEngine-Plus", "WEngine-Plus"),
     ("app.version", "Version {version}", "Версия {version}", "版本 {version}"),
     ("app.built_for", "Guaranteed support: Wallpaper Engine 2.9.23", "Гарантированная поддержка: Wallpaper Engine 2.9.23", "保证支持：Wallpaper Engine 2.9.23"),
+    ("nav.expand", "Expand sidebar", "Развернуть боковую панель", "展开侧边栏"),
+    ("nav.collapse", "Collapse sidebar", "Свернуть боковую панель", "收起侧边栏"),
     ("nav.overview", "Overview", "Обзор", "概览"),
     ("nav.downloads", "Downloads", "Загрузки", "下载"),
     ("nav.settings", "Settings", "Настройки", "设置"),
@@ -137,22 +139,17 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
 
     // ── Page headings ──────────────────────────────────────────────────────────────────────
     ("page.overview.title", "Overview", "Обзор", "概览"),
-    ("page.overview.subtitle", "Manage the WEngine-Plus integration with Wallpaper Engine.", "Управление интеграцией WEngine-Plus с Wallpaper Engine.", "管理 WEngine-Plus 与 Wallpaper Engine 的集成。"),
     ("page.downloads.title", "Downloads", "Загрузки", "下载"),
-    ("page.downloads.subtitle", "Download Workshop wallpapers by link or ID.", "Загрузка обоев из Мастерской по ссылкам или ID.", "通过链接或 ID 下载创意工坊壁纸。"),
     ("page.settings.title", "Settings", "Настройки", "设置"),
-    ("page.settings.subtitle", "Appearance, updates, Steam session and download accounts.", "Оформление, обновления, сессия Steam и аккаунты для загрузок.", "外观、更新、Steam 会话和下载账户。"),
     ("page.updates.title", "Updates", "Обновления", "更新"),
-    ("page.updates.subtitle", "Keep WEngine-Plus up to date.", "Следите за актуальностью WEngine-Plus.", "让 WEngine-Plus 保持最新。"),
     ("page.about.title", "About", "О программе", "关于"),
-    ("page.about.subtitle", "Version, links and project information.", "Версия, ссылки и информация о проекте.", "版本、链接和项目信息。"),
 
     // ── Status words ───────────────────────────────────────────────────────────────────────
-    ("status.running", "Running", "Запущен", "运行中"),
-    ("status.stopped", "Stopped", "Остановлен", "已停止"),
-    ("status.current", "Current", "Актуально", "正常"),
-    ("status.missing", "Not set", "Не задано", "未设置"),
-    ("status.stale", "Outdated", "Устарело", "已过期"),
+    ("status.running", "Running", "Работает", "运行中"),
+    ("status.stopped", "Stopped", "Остановлена", "已停止"),
+    ("status.current", "Enabled", "Включён", "已启用"),
+    ("status.missing", "Off", "Выключен", "已关闭"),
+    ("status.stale", "Outdated", "Устарел", "已过期"),
     ("status.installed", "Installed", "Установлен", "已安装"),
     ("status.not_installed", "Not installed", "Не установлен", "未安装"),
     ("status.repair_required", "Repair required", "Требуется восстановление", "需要修复"),
@@ -164,13 +161,13 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
 
     // ── Overview: hero ─────────────────────────────────────────────────────────────────────
     ("overview.hero_active.title", "WEngine-Plus is active", "WEngine-Plus активен", "WEngine-Plus 已启用"),
-    ("overview.hero_active.body", "The Wallpaper Engine frontend is patched and the daemon is running.", "Интерфейс Wallpaper Engine пропатчен, демон запущен.", "Wallpaper Engine 前端已应用补丁，守护进程正在运行。"),
+    ("overview.hero_active.body", "You can browse the Workshop and download wallpapers in Wallpaper Engine.", "Откройте Мастерскую в Wallpaper Engine, чтобы выбрать и скачать обои.", "可在 Wallpaper Engine 中浏览创意工坊并下载壁纸。"),
     ("overview.hero_disabled.title", "WEngine-Plus is disabled", "WEngine-Plus отключён", "WEngine-Plus 未启用"),
-    ("overview.hero_disabled.body", "Enable it to unlock workshop downloads and mature content in Wallpaper Engine.", "Включите его, чтобы открыть загрузки из Мастерской и контент 18+ в Wallpaper Engine.", "启用后即可在 Wallpaper Engine 中下载创意工坊内容并访问成人内容。"),
+    ("overview.hero_disabled.body", "Enable WEngine-Plus to download Workshop wallpapers and access mature content in Wallpaper Engine.", "Включите WEngine-Plus, чтобы скачивать обои из Мастерской и просматривать контент 18+ в Wallpaper Engine.", "启用后即可在 Wallpaper Engine 中下载创意工坊壁纸并查看成人内容。"),
     ("overview.hero_repair.title", "Patch repair required", "Требуется восстановление патча", "需要修复补丁"),
     ("overview.hero_repair.body", "Some files in the Wallpaper Engine frontend don't match this version of WEngine-Plus.", "Некоторые файлы интерфейса Wallpaper Engine не соответствуют этой версии WEngine-Plus.", "Wallpaper Engine 前端的部分文件与此版本的 WEngine-Plus 不匹配。"),
     ("overview.hero_locate.title", "Locate Wallpaper Engine", "Укажите папку Wallpaper Engine", "请选择 Wallpaper Engine 文件夹"),
-    ("overview.hero_locate.body", "WEngine-Plus couldn't find Wallpaper Engine automatically. Choose its installation folder to continue.", "WEngine-Plus не смог автоматически найти Wallpaper Engine. Укажите папку с игрой, чтобы продолжить.", "WEngine-Plus 未能自动找到 Wallpaper Engine。请选择其安装文件夹以继续。"),
+    ("overview.hero_locate.body", "Select the installation folder that contains the ui directory.", "Выберите папку установки, в которой находится каталог ui.", "请选择包含 ui 目录的安装文件夹。"),
     ("overview.primary.enable", "Enable WEngine-Plus", "Включить WEngine-Plus", "启用 WEngine-Plus"),
     ("overview.primary.fix", "Fix patch", "Исправить патч", "修复补丁"),
     ("overview.primary.disable", "Disable WEngine-Plus", "Отключить WEngine-Plus", "停用 WEngine-Plus"),
@@ -209,7 +206,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("overview.we.title", "Wallpaper Engine", "Wallpaper Engine", "Wallpaper Engine"),
     ("overview.we.path", "Location", "Расположение", "位置"),
     ("overview.we.version", "Application version", "Версия приложения", "应用版本"),
-    ("overview.we.not_found", "Wallpaper Engine was not found automatically.", "Wallpaper Engine не найден автоматически.", "未能自动找到 Wallpaper Engine。"),
     ("overview.we.change", "Change folder…", "Изменить папку…", "更改文件夹…"),
     ("overview.we.detect", "Detect automatically", "Найти автоматически", "自动检测"),
     ("overview.we.detect_none", "Wallpaper Engine wasn't found automatically. Choose its folder manually.", "Wallpaper Engine не найден автоматически. Укажите папку вручную.", "未能自动找到 Wallpaper Engine。请手动选择其文件夹。"),
@@ -220,9 +216,8 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("overview.we.newer", "Wallpaper Engine {detected} is newer than the version with guaranteed support ({expected}). WEngine-Plus can still work with it, but some features may behave unexpectedly.", "Версия Wallpaper Engine {detected} новее версии с гарантированной поддержкой ({expected}). WEngine-Plus может с ней работать, но некоторые функции могут вести себя непредсказуемо.", "Wallpaper Engine {detected} 晚于保证支持的版本（{expected}）。WEngine-Plus 仍可能正常工作，但部分功能可能表现异常。"),
     ("overview.we.unknown", "Couldn't detect the Wallpaper Engine version. Make sure version.json exists in the game folder.", "Не удалось определить версию Wallpaper Engine. Убедитесь, что в папке игры есть version.json.", "无法检测 Wallpaper Engine 版本。请确认游戏文件夹中存在 version.json。"),
 
-    // ── Overview: service status card ──────────────────────────────────────────────────────
-    ("overview.status.title", "Service status", "Состояние службы", "服务状态"),
-    ("overview.status.daemon", "Daemon", "Демон", "守护进程"),
+    // ── Overview: service indicators ──────────────────────────────────────────────────────
+    ("overview.status.daemon", "Background service", "Фоновая служба", "后台服务"),
     ("overview.status.autostart", "Autostart", "Автозапуск", "开机自启"),
     ("overview.status.patch", "Frontend patch", "Патч интерфейса", "前端补丁"),
     ("overview.status.autostart_stale_detail", "Outdated entry: {value}", "Устаревшая запись: {value}", "已过期的启动项：{value}"),
@@ -256,12 +251,11 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     // ── Downloads ──────────────────────────────────────────────────────────────────────────
     ("overview.runtime.required", "Wait for the runtime components to finish installing on Overview, then retry.", "Дождитесь установки компонентов на вкладке «Обзор» и повторите попытку.", "请等待“概览”中的运行组件安装完成，然后重试。"),
     ("settings.accounts.change_failed", "Couldn’t change the download account. Check the account list and try again.", "Не удалось изменить аккаунт для загрузок. Проверьте список аккаунтов и повторите попытку.", "无法更改下载账户。请检查账户列表后重试。"),
-    ("downloads.folder_required", "Choose the Wallpaper Engine folder on Overview to download wallpapers.", "Чтобы скачивать обои, выберите папку Wallpaper Engine на вкладке «Обзор».", "请在“概览”中选择 Wallpaper Engine 文件夹以下载壁纸。"),
-    ("downloads.form.title", "Add wallpapers", "Добавить обои", "添加壁纸"),
-    ("downloads.form.desc", "Download wallpapers straight to Wallpaper Engine's local projects folder using your selected download account, just like regular Workshop downloads.", "Загружайте обои напрямую в локальную папку проектов Wallpaper Engine с выбранным аккаунтом для загрузок — так же, как при обычной загрузке из Мастерской.", "使用所选下载账户将壁纸直接下载到 Wallpaper Engine 的本地项目文件夹，与常规创意工坊下载相同。"),
+    ("downloads.folder_required", "Choose the installation folder so the launcher can save wallpapers to your local projects.", "Укажите папку установки, чтобы лаунчер мог сохранять обои в локальные проекты.", "请选择安装文件夹，以便启动器将壁纸保存到本地项目。"),
+    ("downloads.form.desc", "Wallpapers are saved to local projects in Wallpaper Engine.", "Обои сохранятся в локальных проектах Wallpaper Engine.", "壁纸将保存到 Wallpaper Engine 的本地项目中。"),
     ("downloads.input.label", "Workshop links or IDs", "Ссылки или ID из Мастерской", "创意工坊链接或 ID"),
     ("downloads.input.placeholder", "For example: 1234567890\nhttps://steamcommunity.com/sharedfiles/filedetails/?id=1234567890", "Например: 1234567890\nhttps://steamcommunity.com/sharedfiles/filedetails/?id=1234567890", "例如：1234567890\nhttps://steamcommunity.com/sharedfiles/filedetails/?id=1234567890"),
-    ("downloads.input.hint", "Mix links and numeric IDs; separate them with spaces, commas or new lines. Up to {max_items} items per batch, {parallel} downloads run at once.", "Ссылки и числовые ID можно смешивать; разделяйте их пробелами, запятыми или переносами строк. До {max_items} элементов в пакете, одновременно выполняется не более {parallel} загрузок.", "链接和数字 ID 可混用；用空格、逗号或换行分隔。每批最多 {max_items} 项，最多同时进行 {parallel} 个下载。"),
+    ("downloads.input.hint", "Separate entries with spaces, commas or line breaks. Up to {max_items} per batch and {parallel} at a time.", "Разделяйте ссылки и ID пробелами, запятыми или переносами строк. До {max_items} обоев за раз, до {parallel} загрузок одновременно.", "用空格、逗号或换行分隔。每批最多 {max_items} 项，最多同时下载 {parallel} 项。"),
     ("downloads.submit", "Download", "Загрузить", "下载"),
     ("downloads.ready", "Ready to download: {count}", "Готово к загрузке: {count}", "可下载：{count}"),
     ("downloads.duplicates_skipped", "duplicates skipped: {count}", "повторов пропущено: {count}", "已跳过重复项：{count}"),
@@ -271,7 +265,7 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("downloads.notice.already_active", "Those wallpapers are already queued or downloading.", "Эти обои уже стоят в очереди или загружаются.", "这些壁纸已在队列中或正在下载。"),
     ("downloads.notice.some_already_active", "Already queued or downloading, so skipped: {count}", "Уже в очереди или загружаются, поэтому пропущено: {count}", "已在队列中或正在下载，已跳过：{count}"),
     ("downloads.queue.title", "Download queue", "Очередь загрузок", "下载队列"),
-    ("downloads.queue.empty", "No downloads yet. Queued wallpapers appear here with their progress and status.", "Загрузок пока нет. Добавленные обои появятся здесь с прогрессом и статусом.", "暂无下载。加入的壁纸会在此显示进度和状态。"),
+    ("downloads.queue.empty", "Add links or IDs above to start downloading.", "Вставьте ссылки или ID выше и нажмите «Загрузить».", "在上方输入链接或 ID，然后点击“下载”。"),
     ("downloads.queue.completed_count", "{completed} of {total} completed", "Завершено {completed} из {total}", "已完成 {completed}/{total}"),
     ("downloads.queue.active_count", "{count} in progress", "Выполняется: {count}", "进行中：{count}"),
     ("downloads.queue.pending_count", "{count} waiting", "Ожидает: {count}", "等待中：{count}"),
@@ -299,7 +293,6 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
 
     // ── Settings: shell / daemon gate / language ───────────────────────────────────────────
     ("settings.language.title", "Language", "Язык", "语言"),
-    ("settings.language.desc", "Interface language. By default it follows the Windows display language.", "Язык интерфейса. По умолчанию совпадает с языком Windows.", "界面语言。默认跟随 Windows 显示语言。"),
     ("language.en", "English", "English", "English"),
     ("language.ru", "Русский", "Русский", "Русский"),
     ("language.zh", "中文", "中文", "中文"),
@@ -307,16 +300,14 @@ pub const STRINGS: &[(&str, &str, &str, &str)] = &[
     ("settings.action_error", "Action failed: {error}", "Действие не выполнено: {error}", "操作失败：{error}"),
 
     // ── Settings: appearance ───────────────────────────────────────────────────────────────
-    ("settings.appearance.title", "Appearance", "Оформление", "外观"),
-    ("settings.appearance.desc", "Interface theme. System follows the Windows app mode.", "Тема интерфейса. «Системная» следует режиму приложений Windows.", "界面主题。“跟随系统”会跟随 Windows 应用模式。"),
+    ("settings.appearance.title", "Theme", "Тема", "主题"),
     ("settings.theme.system", "System", "Системная", "跟随系统"),
     ("settings.theme.dark", "Dark", "Тёмная", "深色"),
     ("settings.theme.light", "Light", "Светлая", "浅色"),
 
     // ── Settings: automatic updates ────────────────────────────────────────────────────────
-    ("settings.updates.title", "Updates", "Обновления", "更新"),
     ("settings.updates.auto_check.title", "Automatic update checks", "Автоматическая проверка обновлений", "自动检查更新"),
-    ("settings.updates.auto_check.desc", "The background service checks for updates shortly after it starts and then every 6 hours.", "Служба WEngine-Plus проверяет обновления вскоре после запуска, а затем каждые 6 часов.", "后台服务在启动后不久检查更新，此后每 6 小时检查一次。"),
+    ("settings.updates.auto_check.desc", "The background service checks for updates shortly after it starts and then every 6 hours.", "Служба проверяет обновления после запуска и каждые 6 часов.", "后台服务在启动后不久检查更新，此后每 6 小时检查一次。"),
 
     // ── Settings: Steam Web Session ────────────────────────────────────────────────────────
     ("settings.steam.title", "Steam Web Session", "Веб-сессия Steam", "Steam 网页会话"),

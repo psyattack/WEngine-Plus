@@ -100,16 +100,6 @@ impl Page {
             Page::About => "page.about.title",
         }
     }
-
-    pub(crate) fn subtitle_key(self) -> &'static str {
-        match self {
-            Page::Overview => "page.overview.subtitle",
-            Page::Downloads => "page.downloads.subtitle",
-            Page::Settings => "page.settings.subtitle",
-            Page::Updates => "page.updates.subtitle",
-            Page::About => "page.about.subtitle",
-        }
-    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -776,6 +766,8 @@ impl Launcher {
                 this.snapshot_loading = false;
                 this.we_dir = we_dir;
                 this.initialized = true;
+                // A missing installation can match the initial snapshot and still end loading.
+                cx.notify();
                 this.apply_snapshot(snapshot, cx);
             });
         })
@@ -1752,14 +1744,14 @@ impl Render for Launcher {
                     .child(self.render_page_header(&theme, cx))
                     .child(
                         div()
-                            .id("launcher-page-scroll")
+                            .id(page.nav_key())
+                            .bg(theme.muted.opacity(0.35))
                             .flex_1()
                             .min_h_0()
                             .overflow_y_scroll()
                             .child(
                                 v_flex()
-                                    .px(rems(1.75))
-                                    .pb(rems(1.75))
+                                    .p_6()
                                     .gap(rems(1.0))
                                     .child(match page {
                                         Page::Overview => self.render_overview(&theme, cx),
